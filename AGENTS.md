@@ -6,7 +6,7 @@ is still open; full 3D remains gated on G2D. Existing 3D types and visual previe
 are scaffolding, not a completed 3D runtime. Historical milestone claims below
 must be checked against the authoritative plan and recorded evidence.
 
-## Crate map (planned)
+## Workspace crate map
 
 | Crate | Job |
 | --- | --- |
@@ -33,10 +33,10 @@ must be checked against the authoritative plan and recorded evidence.
 | `kiln-gameplay` | Gameplay |
 | `samples/` | Tutorial + sample games |
 
-## Commands (placeholders until M0)
+## Development commands
 
 ```text
-just check    # fmt + clippy + build
+just check    # fmt + clippy + type checks
 just test     # cargo nextest
 just run      # editor or demo window
 just web      # wasm demo in browser

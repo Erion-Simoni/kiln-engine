@@ -4,7 +4,9 @@
 * [Getting Started](GETTING_STARTED.md)
 * [Tutorial](TUTORIAL.md)
 * [Architecture](ARCHITECTURE.md)
+* [Repository guide](REPOSITORY_GUIDE.md)
 * [Engine completion plan](ENGINE_COMPLETION_PLAN.md)
+* [Implementation and acceptance progress](PLAN_PROGRESS.md)
 * [Historical roadmap](ROADMAP.md)
 * [API Reference](API_REFERENCE.md)
 
@@ -30,7 +32,11 @@
 
 ## Animation
 
-* [Animation Integration](ANIMATION_INTEGRATION.md)
+* [Character animation states](ANIMATION_STATES_2D.md)
+* [Cutscene composer](CUTSCENE_COMPOSER.md)
+* [Preview, cues and cutout rigs](A07_ANIMATION_WORKFLOWS.md)
+* [Soft skins, crossfades and blend trees](ADVANCED_ANIMATION_2D.md)
+* [Animation integration design](ANIMATION_INTEGRATION.md)
 
 ## Visual Effects
 

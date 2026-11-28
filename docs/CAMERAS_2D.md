@@ -34,9 +34,10 @@ viewport extrapolation remains available for tools; callers must still choose an
 clip the correct viewport for gameplay input. Offset/scale and Y orientation are
 covered by round-trip tests; split-view routing remains separate work.
 
-Runtime tools now require kiln-authoring-v16. Rebuild matching editor/CLI/player and
-browser bundles; older runtimes lack current camera effects, parallax or pointer validity and are rejected by the new
-exporter. VM-memory/save-slot layout is unchanged. See samples/camera_dead_zone and
+Use matching editor, CLI, player and browser bundles. The current contract is
+`RUNTIME_CONTRACT` in [kiln-core/src/export.rs](../kiln-core/src/export.rs).
+The exporter rejects mismatched bundles before delivery. VM-memory/save-slot
+layout is unchanged by these camera controls. See samples/camera_dead_zone and
 [evidence](evidence/A05_CAMERA_DEAD_ZONES.md).
 
 ## Scripted shake

@@ -27,9 +27,10 @@ def main():
         # Keep the source panel open: it deliberately exposes a longer title
         # segment behind the newly opened animation panel.
         editor.panel(80, 214); editor.shot('foreground_panel_positioned')
-        editor.held_click(173, 216)
-        editor.text(180, 244, 'origin_probe'); editor.text(225, 272, 'hero.png')
-        editor.held_click(59, 300)
+        # The rig shortcut occupies the first row above the clip editor.
+        editor.held_click(173, 244)
+        editor.text(180, 272, 'origin_probe'); editor.text(225, 300, 'hero.png')
+        editor.held_click(59, 328)
         # Source Editor intentionally remains open; choose project Save explicitly
         # so its own Ctrl+S handling cannot consume this verification step.
         editor.panel(18, 102)

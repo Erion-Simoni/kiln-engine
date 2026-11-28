@@ -1,79 +1,73 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current A07 advanced-animation checkpoint, 2026-11-28,
-following c9dc49f. User explicitly requested soft mesh skinning, texture crossfades
-and automatic blend trees; those bounded 2D workflows are now implemented.
-A05/A06/A07 release acceptance remains PARTIAL. Do not advance to A08 unasked.
-At most three focused attempts per blocked check; record and move on. A03/A04
-gates remain deferred. Full 3D remains behind G2D.
+Branch fix/a01-ci-baseline. Current checkpoint: project cleanup batch 2,
+2026-11-28, following 4295412. User asked to continue and clean the project.
+This is maintenance of the current 2D/A07 checkpoint; A08 was not started.
+A05/A06/A07 release acceptance stays PARTIAL; full 3D remains behind G2D.
+At most three focused attempts per blocked check. A03/A04 gates remain deferred.
 
 ## Done
 
-- ADR-0118: actual soft triangle skins with world mesh/bone bind poses, inverse
-  binds and four normalized influences per vertex. Bounds: 64 bones, 256 vertices,
-  512 triangles. Inspector Soft Mesh Skinning generates a grid, captures binds,
-  edits references/positions/UVs/weights, normalizes and applies through undoable
-  component transactions. Bone deletion/Transform removal rejects if referenced.
-  Scene projection, export and logical save retain mesh data.
-- Shared sprite renderer submits deformed triangles/per-corner UVs and blends two
-  textures in premultiplied color. Correct transparent crossfade demonstrated by
-  GPU readback. Compact attributes fit the downlevel limit. Existing culling,
-  painter order/materials, prepared views and MAX_SPRITES warnings retained.
-  Bounded 1024 texture-pair cache; native Arc/WASM Rc handles. Custom fragments
-  call sample_sprite to honor fades. Each mesh triangle uses a queue entry.
-- Authored graph transition Crossfade seconds and queued script API
-  crossfade_animation(entity,clip,seconds), ID 142. Saved source/target clocks,
-  exact endpoints, paused hold, seek cancellation and manual cuts. Destination
-  owns events; old source keeps advancing silently. Active fade finishes before
-  another graph edge, preventing unsupported three-texture interruption.
-- Automatic per-state 1D blend trees use a declared parameter and 2..16 sorted
-  clip thresholds. Adjacent clips mix without restarting time, normalized to the
-  reference clip clock; reference owns events. Inspector authors thresholds and
-  parameters through existing graph Apply/undo. Timed edges involving trees reject
-  because each tree already uses two samples. Logical saves retain parameters.
-- Restore applies the saved animation sample to Sprite immediately, including
-  paused fades/trees. Legacy optional fade/tree fields default empty. Runtime
-  contract v17; matching native/browser tools rebuilt; actual prior v16 SDK rejects.
-  No dependency or VM layout change. New sample advanced_animation and CI checks
-  observe both intermediate texture blends and final soft mesh deformation.
-- Existing cutout FK/IK, audio/signal cues, Scene View preview, composer, saved
-  tweens, character states, tilemaps and camera/view functionality retained.
-  Guide: ADVANCED_ANIMATION_2D.md; evidence/A07_ADVANCED_ANIMATION.md.
+- Split kiln-editor/src/app.rs from 7555 to 995 lines. Shared state, construction
+  and window lifecycle remain in app.rs; private modules hold document commands,
+  play sessions, interaction, rendering and existing play tests. A small dock
+  dispatcher routes the 27 widget bodies to scene, inspector, project, scripting,
+  animation, gameplay and tool modules. Ownership and public APIs are unchanged.
+- Isolated legacy kiln-anim helper primitives in compat.rs, retaining the same
+  root re-exports and field layouts. No dependency, ABI or save format change.
+  Runtime contract remains v17. ADR-0119 records the maintenance boundaries.
+- Replaced 30 repeated CI steps with two serial runner invocations backed by one
+  19-scenario JSON catalog. Preserved all 38 native/browser case environments,
+  assertion flags, evidence paths and execution order, including stress/camera
+  setup, browser audio, intermediate blends and keyboard/pointer phases. All
+  unrelated CI actions/jobs/widget checks and generated-atlas workflow remain.
+  Runner is standard-library Python; no new dependency or assertion relaxation.
+- Added six runner guardrail tests covering environment isolation, first-failure
+  handling, generated fixtures, malformed cases and backend differences.
+- Reconciled getting-started instructions, updated REPOSITORY_GUIDE.md and added
+  tests/exports/README.md. Previous cleanup corrected release status/navigation
+  and extracted animation host calls; these changes remain intact.
+- Pruned one additionally identified nested v2 SDK after archiving its manifest.
+  Across both cleanup batches, 14 obsolete SDK copies removed, 687.7 MiB freed.
+  Current v17, previous v16, toolchains/build caches, evidence and user state kept.
+  Inventories target/cleanup-obsolete-runtime-report.json and
+  target/cleanup2-obsolete-runtime-report.json; manifests target/cleanup-runtime-manifests/.
 
 ## Executed validation
 
-- Locked Rust workspace: 953 passing, zero failed, 104 suites. Five new editor
-  integration tests cover multi-weight bind/deform, crossfade pause/seek/snapshot,
-  automatic thresholds/time, editor Apply/undo/reopen and mesh/fade logical saves.
-  GPU tests verify transparent blend readback and deformed triangle bounds, plus
-  all prior renderer/material/prepared-view/capacity regressions.
-- just check, strict WASM default/opt-out, 49 Python helper tests, Node syntax,
-  py_compile and whitespace pass. Native and SDK builds complete before replays.
-- Native/browser advanced sample passes: observed fade and tree mixed-pixel phases,
-  final mesh green 6144 at [80,104,272,136], blue 64. Prior rig sample passes both:
-  green tip 1024 at [224,104,256,136], blue 64, browser audio starts exactly once.
-  Four final replays serial, relocated/authoring hidden; native PATH lacks tools.
-- Logs target/a07-advanced-{focused,render,quality,workspace,wasm,wasm-optout,tools,
-  web,python,stale}.log. Receipts/screenshots target/a07-advanced-{native,browser},
-  target/a07-advanced-rig-{native,browser}. Final pre-commit check receipt:
-  target/a07-advanced-precommit.log. Generated outputs are untracked.
+- just check passes. Full locked Rust workspace: 953 tests passed. Native Python
+  discovery: 55 tests passed. Strict default and opt-out WASM Clippy both pass.
+  Native editor/CLI/player builds pass.
+- Editor startup replay passes, including delayed first render and floating Source
+  reopen. Foreground Animation panel replay passes: real clip saved, source files
+  unchanged. First attempt exposed stale test click coordinates predating the rig
+  shortcut; corrected only those coordinates and the second attempt passed.
+- CI parity audit confirms all 38 case configurations and unrelated CI settings
+  match the previous workflow. Widget-body comparison confirms extraction with
+  formatting-only differences. Local documentation link audit: 418 paths, none missing.
+  Final pre-commit just check and whitespace checks pass.
+- All 19 native and 17 browser catalog exports pass. Browser sprite_offscreen/sprite_overflow
+  screenshot stabilization timeouts remain blocked (one attempt each). Continued
+  other cases serially via explicit selection; CI retains strict first-failure behavior.
+- Export replay results and final pre-commit validation are recorded in
+  evidence/PROJECT_CLEANUP.md. Generated logs/receipts remain under target/cleanup2-*.
 
 ## Open / deferred
 
-- Full OS authoring/reimport acceptance, external Spine/DragonBones import and
-  physical device/DPI/performance acceptance remain separate A07 release gates.
-  Implemented automatic trees are 1D sprite-clip trees; bone pose tracks keep
-  their existing two-take and IK/FK mixing. Renderer uses at most two texture
-  samples per draw, with documented crossfade interruption/graph restrictions.
-- A05 full split-screen authoring/host and remaining rendering/capacity acceptance;
-  A06 stamps/streaming and complete level-authoring acceptance remain open.
-  Animation 4096-cycle cap/extreme overload and physical performance acceptance
-  remain open; no budgets bypassed. Direct camera-effect history stays transient.
+- Cleanup preserves feature and release status. A07 has soft multi-influence meshes,
+  texture crossfades, automatic 1D clip trees, property timelines, audio/signal cues,
+  Scene View preview and FK/IK. Full OS authoring/reimport, external rig import and
+  physical hardware/performance acceptance remain open. Two-texture/1D limits are
+  documented in ADVANCED_ANIMATION_2D.md. Earlier A05/A06 acceptance gaps remain.
 - A04 source widget gate stopped after three attempts; saved-physics pose divergence
   remains. A03 identity/override/crash-transaction and A02 combined inspector gates
-  deferred. No release/certification or full 3D acceptance claimed.
+  stay deferred. No release/certification or full 3D acceptance claimed.
+- Further API migration or host decomposition can be separate maintenance work.
+  Do not delete compatibility APIs, small regression samples, historical evidence,
+  caches or recovery/user-save state just to reduce repository size.
 
 ## Next
 
-Consolidate A07 authoring/reimport acceptance or follow explicit user direction.
-Preserve bounded attempts and deferred gates; do not advance past A07 unasked.
+The requested editor/CI/compatibility/documentation cleanup is implemented. Resume
+user-directed feature or acceptance work from ENGINE_COMPLETION_PLAN.md; do not
+start A08 or retry deferred gates without direction. Full 3D requires G2D.
