@@ -51,7 +51,8 @@ entities. Tint needs a Sprite; channels must be 0..1. Scale axes must be positiv
 and at least 0.000001. Other destinations must be finite and f32-representable.
 The metadata comment stores decimal strings to preserve authored values exactly;
 source numeric literals avoid unsupported exponent notation. Legacy unextended documents keep their canonical source. New IK/sound calls
-require matching v16 tools; no new dependency is introduced.
+require matching tools as declared by `RUNTIME_CONTRACT` in
+[kiln-core/src/export.rs](../kiln-core/src/export.rs); no new dependency is introduced.
 
 [samples/authored_cutscene](../samples/authored_cutscene/README.md) demonstrates
 multi-key motion, a 450-degree spin, squash/stretch, tint and a camera-follow dolly.

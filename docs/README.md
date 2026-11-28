@@ -4,6 +4,8 @@ Kiln is a native editor and runtime for authoring and exporting games. The curre
 engine supports small 2D games; production acceptance and broader 2D tools remain
 in progress. The 3D preview is scaffolding for future integrated 3D work.
 
+For code, samples and documentation navigation, see [Repository Guide](REPOSITORY_GUIDE.md).
+
 Start with [Getting Started](GETTING_STARTED.md), then follow the
 [Tutorial](TUTORIAL.md). See [Engine Overview](ENGINE_OVERVIEW.md) for the engine
 structure and [API Reference](API_REFERENCE.md) for supported APIs.

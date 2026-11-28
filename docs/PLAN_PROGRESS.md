@@ -1,15 +1,22 @@
-# A02–A05 implementation and acceptance progress
+# Implementation and acceptance progress
 
-2026-11-25, branch `fix/a01-ci-baseline`. Authoritative gates remain in
-ENGINE_COMPLETION_PLAN.md. This summarizes implemented work; it does not convert
-local feature checks into milestone acceptance. A01 accepted baseline is 6de428b.
+Updated 2026-11-28 on `fix/a01-ci-baseline`, after d1cf356. The
+[engine completion plan](ENGINE_COMPLETION_PLAN.md) owns milestone status and
+release gates. This summary separates available features from acceptance work.
+G2D has not passed; full 3D remains paused. Historical checkpoints below retain
+their original dates and claims as evidence of incremental work.
 
-| Milestone | Implemented and checked | Remaining acceptance / decision |
+| Area | Available capabilities | Remaining acceptance / work |
 | --- | --- | --- |
-| A02 authoring | Scene/hierarchy composition, reference guards, copy/paste/duplicate/history, property-preserving projection, project persistence/Save As rescue, whole-project/two-scene crash recovery and component coverage | Every-inspector-property combined widget acceptance and cross-platform GUI remain open. A02 PARTIAL. |
-| A03 assets/prefabs | Stable loaded IDs/presets, dependency-aware asset/source moves, source-import rewriting, art refresh, saved deterministic atlases/static clips, staging-only native/browser rebuilds, interrupted atlas recovery, prefab color/texture/geometry/material/clip overrides, reference-safe joint propagation | Nested/variant prefab identity/runtime contract, arbitrary component overrides, general multi-file crash transactions and combined prefab/multi-scene/atlas/export visual acceptance remain open. Deferred by user 2026-11-21. |
-| A04 scripting/graphs/debugging | Shared host registry; functions/modules, loops/dictionaries/enums, explicit tasks/timers; source tools; editable connected gameplay graph lowering through the same frontend; staged saved-source restart; actual VM named allocated-local inspection and read-only nested data and bounded read-only expression watches; aggregate tick budgets across scene/entity/event/UI work; shared callable bodies and actual imported-function frames; bounded shared-dependency graph generation with guarded v1 migration; text/graph projectile range and same-tick despawn lifecycle correction | Scene/attachment source breakpoints and resumable statement stepping are implemented; saved-screen UI callbacks remain atomic. Current-frame lexical inspection is implemented. Allocated and strict lexical read-only expression watches are implemented. Equivalent enemy/projectile/trigger game is implemented; full export/debug production acceptance and exact physics-save continuation remain open. A04 PARTIAL; remaining gates deferred under the bounded-attempt policy. |
-| A05 rendering/cameras | Shared transformed-quad culling before sprite submission; per-frame queue/drop/missing-texture diagnostics; visible editor/player/browser warnings; real GPU queue and dense export checks; authored dead zones, recoverable finite camera updates and coordinate conversions | Camera shake/transitions/parallax, split view/input, remaining sorting/mask/outline/blend/material/capacity acceptance remain open. A05 PARTIAL and active; A03/A04 gates remain deferred. |
+| A01 baseline | Configured baseline accepted in the plan | Current-source CI/release evidence remains required for delivery. |
+| A02 project editing | Scene editing, transactions, undo, guarded saves and recovery | Combined inspector, multi-scene and crash/recovery acceptance. |
+| A03 assets/prefabs | Asset refresh, atlases, dependency-aware moves and sprite overrides | Identity/variant propagation, arbitrary overrides and multi-file crash transactions; deferred gates remain open. |
+| A04 scripting | Shared VM/host registry, functions/modules, collections/tasks, gameplay graphs and source debugging | Full debug/export acceptance and saved-physics pose divergence; bounded-attempt deferrals retained. |
+| A05 rendering | Culling/capacity diagnostics, camera effects, parallax, prepared views and pointer mapping | Full split-screen authoring/host and remaining rendering/hardware acceptance. |
+| A06 tilemaps | Sparse chunk traversal, terrain/collision and saved editing | Stamps/streaming and complete level-authoring/reimport acceptance. |
+| A07 animation | State graphs, property timelines, cues, Scene View preview, soft skins, FK/IK, texture fades and automatic 1D trees | Full OS authoring/reimport and hardware/performance acceptance; external rig import is separate. See [advanced animation](ADVANCED_ANIMATION_2D.md). |
+| A08–A12 | Existing physics, UI, audio, VFX and gameplay foundations | Complete the required character, input/UI/localization, persistence, lighting/VFX and navigation/content workflows in the plan. |
+| A13–A15 | Existing diagnostics, export and reference-game checks | Soak/performance/independent usability, clean-machine delivery and named G2D sign-off. |
 
 Recent checkpoint history:
 

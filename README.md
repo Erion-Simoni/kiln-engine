@@ -2,19 +2,22 @@
 
 A lightweight standalone desktop game engine: editor + runtime + CLI.
 
-**Status:** M0–M28 and the 2D-first gate (G-1 through G-6) are complete —
-textured sprites, real tilemaps, VM maturity, a vertical-slice sample, and
-roadmap reconciliation all ship in `samples/vertical_slice/`. M29 (3D
-foundation) is in progress: the `3d` feature and mesh/material types landed
-in `kiln-core` (commit `4556431`). See `docs/ROADMAP.md` for milestones and
-`docs/STATE.md` for the current session handoff.
+**Status:** Active 2D development. Soft skinning, animation graphs/blend trees,
+cutscene authoring, native/browser exports and other implemented workflows are
+available; the dependable 2D release gate **G2D remains open**. Full 3D starts after
+G2D. Existing 3D types and visual preview are scaffolding.
 
-For remaining production workflow gaps and test evidence, see [the 2D completion plan](docs/2D_COMPLETION_PLAN.md). Earlier milestone completion does not establish that every authoring/export workflow is ready.
+- [Current completion plan](docs/ENGINE_COMPLETION_PLAN.md): authoritative scope,
+  milestone status and release gates.
+- [Implementation and acceptance progress](docs/PLAN_PROGRESS.md): capabilities
+  and remaining acceptance, with checkpoint history.
+- [Session handoff](docs/STATE.md): latest work and deferred checks.
+- [Repository guide](docs/REPOSITORY_GUIDE.md): code, docs, samples and generated files.
 
 ## Goals
 
 - **Portable:** Native and browser exports use prebuilt runtimes; package size is not a release goal
-- **Fast:** 60 FPS on 2015 laptops with integrated GPUs
+- **Performance target:** 60 FPS on 2015 laptops with integrated GPUs; hardware acceptance remains open
 - **Beautiful:** Art-directed 2D/2.5D with render tiers
 - **One codebase:** Export to Web (WASM), desktop, and later mobile
 - **Two ways to code:** Visual node graphs and text scripts compile to the same IR
@@ -23,7 +26,7 @@ For remaining production workflow gaps and test evidence, see [the 2D completion
 
 ```bash
 # Install just, cargo-nextest
-just check    # fmt + clippy + build
+just check    # fmt + clippy + type checks
 just test     # run tests
 just run      # native editor
 just demo     # standalone demo

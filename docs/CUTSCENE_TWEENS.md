@@ -61,8 +61,9 @@ invalid or missing saved bindings reject before replacing the running session.
 For a saved camera dolly, follow a Transform-only rig with zero smoothing and
 tween its position. The sample saves the rig pose and its active track, preserving
 view continuity. Existing direct camera transitions/shake can be composed with
-sequences, but their controller history remains transient. Runtime contract
-`kiln-authoring-v16` requires matching editor, CLI, player and browser SDK.
+sequences, but their controller history remains transient. The contract declared by `RUNTIME_CONTRACT` in
+[kiln-core/src/export.rs](../kiln-core/src/export.rs) requires matching editor,
+CLI, player and browser SDK.
 
 Use **Animation Editor → Cutscene Composer** for saved source-backed property
 keyframes, easing, value scrubbing and draft undo/redo. See the

@@ -2,20 +2,16 @@
 
 Kiln is a lightweight standalone desktop game engine: editor, runtime and CLI. The recommended way to make a 2D game is **data-driven**: create a project, add PNG art, author your scene in `kiln.toml`, write your rules in **KilnScript**, then run it in the player or the editor. No Rust code is required for a complete 2D game.
 
-## What's Already Built (2D-first gate, complete)
+## Available workflows and release status
 
-The 2D-first gate (G-1 … G-6) is done:
+Kiln provides a native scene editor, PNG sprites, tilemaps, KilnScript/graphs,
+animation/cutscene tools and native/browser export. Follow this walkthrough for a
+small 2D game. Full production acceptance is still in progress; **G2D is open**.
+Full 3D remains gated on G2D, and the 3D preview/types are scaffolding.
 
-| Gate | What it means |
-|------|---------------|
-| G-1 Asset → GPU | PNG → GPU textures, sprite batching, texture-bound sprites |
-| G-2 Real tilemap | Chunked tilemaps, camera culling, solid-tile collision, editor painting |
-| G-3 VM maturity | KilnScript with `I64`/`F64`/`Bool`/`Str`, strings, locals, tests |
-| G-4 Vertical slice | `samples/vertical_slice/` — a complete, script-driven 2D game |
-| G-5 Roadmap reconciled | Milestone verdicts match the honesty audit |
-| G-6 Editor truth | Engine-drawn scene view, inspector save/load, undo/redo, PIE |
-
-M29 (3D foundation) is in progress — see `ROADMAP_FULL_M14_PLUS.md`.
+Use the [engine completion plan](ENGINE_COMPLETION_PLAN.md) for current milestones,
+[progress summary](PLAN_PROGRESS.md) for implemented capabilities and remaining
+acceptance, and [repository guide](REPOSITORY_GUIDE.md) to navigate the project.
 
 ## Step 1: Prerequisites
 
@@ -184,7 +180,7 @@ guidance, not a claim that the CLI creates installers today.
 | Android export | `docs/ANDROID.md` |
 | iOS export | `docs/IOS.md` |
 | Architecture / crate map | `docs/ARCHITECTURE.md` |
-| Roadmap (M29 = 3D) | `ROADMAP_FULL_M14_PLUS.md` |
+| Current milestones and 3D gate | [Engine completion plan](ENGINE_COMPLETION_PLAN.md) |
 | Performance/resource goals and optional size observations | `docs/BUDGETS.md` |
 | Session handoff / status | `docs/STATE.md` |
 

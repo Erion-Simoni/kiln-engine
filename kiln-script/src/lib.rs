@@ -15,9 +15,8 @@ pub use diagnostic::{Diagnostic, Span};
 
 use kiln_ir::Program;
 
-// Note: Tween functions are still deferred. The VM now supports `Value::F64`
-// (added with F4), but the tween *language surface* (lerp/ease builtins) has
-// not been wired into the script frontend yet.
+// Engine host calls, including tween and animation APIs, share registry::BUILTINS.
+// The runtime supplies their implementations; this frontend lowers calls to IR.
 
 /// Trait for language frontends that compile to Kiln IR.
 pub trait LanguageFrontend {
