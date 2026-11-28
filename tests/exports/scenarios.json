@@ -1,0 +1,261 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "id": "function_calls",
+      "project": "samples/function_calls",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "function-calls"
+      },
+      "evidence": {
+        "native": "target/a04-functions-native",
+        "browser": "target/a04-functions-browser"
+      }
+    },
+    {
+      "id": "projectile_range",
+      "project": "samples/projectile_range",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "projectile_range"
+      },
+      "evidence": {
+        "native": "target/a04-range-native-projectile_range",
+        "browser": "target/a04-range-browser-projectile_range"
+      }
+    },
+    {
+      "id": "projectile_range_graph",
+      "project": "samples/projectile_range_graph",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "projectile_range_graph"
+      },
+      "evidence": {
+        "native": "target/a04-range-native-projectile_range_graph",
+        "browser": "target/a04-range-browser-projectile_range_graph"
+      }
+    },
+    {
+      "id": "sprite_offscreen",
+      "project": "target/a05-{backend}-offscreen-project",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "sprite-offscreen",
+        "KILN_EXPECT_SPRITE_DROPS": "0"
+      },
+      "evidence": {
+        "native": "target/a05-offscreen-native",
+        "browser": "target/a05-offscreen-browser"
+      },
+      "setup": {
+        "kind": "sprite_stress",
+        "visible": false
+      }
+    },
+    {
+      "id": "sprite_overflow",
+      "project": "target/a05-{backend}-overflow-project",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "sprite-overflow",
+        "KILN_EXPECT_SPRITE_DROPS": "1"
+      },
+      "evidence": {
+        "native": "target/a05-overflow-native",
+        "browser": "target/a05-overflow-browser"
+      },
+      "setup": {
+        "kind": "sprite_stress",
+        "visible": true
+      }
+    },
+    {
+      "id": "advanced_animation",
+      "project": "samples/advanced_animation",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "advanced-animation",
+        "KILN_PIXEL_REQUIRE_BLUE_READY": "1",
+        "KILN_PIXEL_REQUIRE_BLEND": "1",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "80,104,272,136"
+      },
+      "evidence": {
+        "native": "target/a07-advanced-native",
+        "browser": "target/a07-advanced-browser"
+      }
+    },
+    {
+      "id": "rigged_cutscene",
+      "project": "samples/rigged_cutscene",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "rigged-cutscene",
+        "KILN_PIXEL_REQUIRE_BLUE_READY": "1",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "224,104,256,136"
+      },
+      "evidence": {
+        "native": "target/a07-complete-native",
+        "browser": "target/a07-complete-browser"
+      },
+      "overrides": {
+        "browser": {
+          "KILN_PIXEL_EXPECT_AUDIO_STARTS": "1"
+        }
+      }
+    },
+    {
+      "id": "authored_cutscene",
+      "project": "samples/authored_cutscene",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "authored-cutscene",
+        "KILN_PIXEL_REQUIRE_BLUE_READY": "1",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "192,56,256,184"
+      },
+      "evidence": {
+        "native": "target/a07-composer-native",
+        "browser": "target/a07-composer-browser"
+      }
+    },
+    {
+      "id": "transform_tweens",
+      "project": "samples/transform_tweens",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "transform-tweens",
+        "KILN_PIXEL_REQUIRE_BLUE_READY": "1",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "192,56,256,184"
+      },
+      "evidence": {
+        "native": "target/a07-transform-native",
+        "browser": "target/a07-transform-browser"
+      }
+    },
+    {
+      "id": "cutscene_tweens",
+      "project": "samples/cutscene_tweens",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "cutscene-tweens",
+        "KILN_PIXEL_REQUIRE_BLUE_READY": "1",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "192,88,256,152"
+      },
+      "evidence": {
+        "native": "target/a07-tween-rig-native",
+        "browser": "target/a07-tween-rig-browser"
+      }
+    },
+    {
+      "id": "character_states",
+      "project": "samples/character_states",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "character-states",
+        "KILN_PIXEL_TEST_ANIMATION_STATES": "1",
+        "KILN_PIXEL_REQUIRE_BLUE_READY": "1",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "128,88,192,152"
+      },
+      "evidence": {
+        "native": "target/a07-graph-native",
+        "browser": "target/a07-graph-browser"
+      }
+    },
+    {
+      "id": "sparse_tilemap",
+      "project": "samples/sparse_tilemap",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "sparse_tilemap",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "128,112,192,176"
+      },
+      "evidence": {
+        "native": "target/a07-sparse_tilemap-native",
+        "browser": "target/a07-sparse_tilemap-browser"
+      }
+    },
+    {
+      "id": "ping_pong",
+      "project": "samples/ping_pong",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "ping_pong",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "128,88,192,152"
+      },
+      "evidence": {
+        "native": "target/a07-ping_pong-native",
+        "browser": "target/a07-ping_pong-browser"
+      }
+    },
+    {
+      "id": "world_pointer",
+      "project": "samples/world_pointer",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "clipped-pointer",
+        "KILN_PIXEL_TEST_POINTER": "1",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "288,88,352,152"
+      },
+      "evidence": {
+        "native": "target/a05-views-pointer-native",
+        "browser": "target/a05-views-pointer-browser"
+      }
+    },
+    {
+      "id": "parallax",
+      "project": "samples/parallax",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "sprite-parallax",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "78,104,142,168",
+        "KILN_PIXEL_REQUIRE_MOTION": "1",
+        "KILN_PIXEL_REQUIRE_BLUE_READY": "1"
+      },
+      "evidence": {
+        "native": "target/a05-parallax-native",
+        "browser": "target/a05-parallax-browser"
+      }
+    },
+    {
+      "id": "camera_transition",
+      "project": "samples/camera_transition",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "camera-transition",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "96,16,224,144",
+        "KILN_PIXEL_REQUIRE_MOTION": "1",
+        "KILN_PIXEL_REQUIRE_BLUE_READY": "1"
+      },
+      "evidence": {
+        "native": "target/a05-transition-native",
+        "browser": "target/a05-transition-browser"
+      }
+    },
+    {
+      "id": "camera_shake",
+      "project": "samples/camera_shake",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "camera-shake",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "128,88,192,152",
+        "KILN_PIXEL_REQUIRE_MOTION": "1",
+        "KILN_PIXEL_REQUIRE_BLUE_READY": "1"
+      },
+      "evidence": {
+        "native": "target/a05-shake-native",
+        "browser": "target/a05-shake-browser"
+      }
+    },
+    {
+      "id": "camera_inside",
+      "project": "samples/camera_dead_zone",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "camera-inside",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "128,88,192,152"
+      },
+      "evidence": {
+        "native": "target/a05-camera-inside-native",
+        "browser": "target/a05-camera-inside-browser"
+      }
+    },
+    {
+      "id": "camera_edge",
+      "project": "target/a05-camera-{backend}-edge-project",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "camera-edge",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "100,88,164,152"
+      },
+      "evidence": {
+        "native": "target/a05-camera-edge-native",
+        "browser": "target/a05-camera-edge-browser"
+      },
+      "setup": {
+        "kind": "camera_edge"
+      }
+    }
+  ]
+}

@@ -37,11 +37,22 @@ historical results. G2D remains open and full 3D stays gated on it.
   optional gameplay/platform capabilities; their existence does not prove a
   completed production workflow. See [Architecture](ARCHITECTURE.md).
 
+The editor's [app.rs](../kiln-editor/src/app.rs) owns shared state, construction
+and window lifecycle. Its private [app/ modules](../kiln-editor/src/app/) separate
+documents/commands, play sessions, interactions and GPU frame orchestration.
+[Panel dispatch](../kiln-editor/src/app/panels/mod.rs) routes widgets to focused
+scene, inspector, project, scripting, animation, gameplay and tool modules.
+
 The script host delegates animation/IK/fade calls to
 [slice/animation.rs](../kiln-runtime/src/slice/animation.rs), tween commands to
 [slice/tweens.rs](../kiln-runtime/src/slice/tweens.rs), and saves, debugging,
 UI callbacks and tick scheduling to sibling modules. Shared registry argument
 checks and callback command commit remain in the common host/scheduler.
+
+Legacy standalone animation helper types live in
+[kiln-anim/compat.rs](../kiln-anim/src/compat.rs), re-exported at their original
+paths. Their old field layouts remain supported. New engine ECS code should use
+canonical core/runtime types rather than extend those compatibility helpers.
 
 ## Samples and checks
 
@@ -58,10 +69,27 @@ may use it to isolate a particular contract.
 | Timeline/rig/skin workflows | `authored_cutscene`, `rigged_cutscene`, `advanced_animation`, `*_tweens` |
 
 [Native checks](../tests/native/) and [browser checks](../tests/web/) describe
-actual execution. Reference-game checks also generate projects under `target/`;
-retain the source generators and committed evidence summaries. There are separate
-Rust sample crates as well as `kiln.toml` projects. `samples/audio` has its own
-workspace/build cache; its generated cache is not game content.
+actual execution. Both CI backends use the same
+[export catalog](../tests/exports/scenarios.json) with 19 scenarios, including
+stress generation, camera variants, intermediate blends, keyboard/pointer phases
+and browser-only audio assertions. The
+[serial runner](../tests/exports/run_scenarios.py) preserves evidence paths and
+stops at the first failure. It clears inherited per-case flags to avoid leaks.
+The generated-atlas editor workflow and other widget checks remain separate.
+
+```bash
+# Inspect plans without starting a player or writing a generated project.
+python3 tests/exports/run_scenarios.py --backend native --dry-run
+# Run a single case; use --backend browser for browser exports.
+python3 tests/exports/run_scenarios.py --backend native --case advanced_animation
+# Keep local replay output separate from the catalog's CI evidence paths.
+python3 tests/exports/run_scenarios.py --backend browser --case rigged_cutscene --evidence-root target/local-checks
+```
+
+Reference-game checks also generate projects under `target/`; retain the source
+generators and committed evidence summaries. There are separate Rust sample crates
+as well as `kiln.toml` projects. `samples/audio` has its own workspace/build cache;
+its generated cache is not game content.
 
 For current animation tools, start with [Character States](ANIMATION_STATES_2D.md),
 [Cutscene Composer](CUTSCENE_COMPOSER.md), [Rig/Cue Workflows](A07_ANIMATION_WORKFLOWS.md)
@@ -80,17 +108,18 @@ from `runtime.json`; retain their small manifests and cleanup inventory. Leave
 unrecognized folders untouched. Keep useful receipts/screenshots and committed
 evidence summaries; no test depends on old scratch binaries remaining forever.
 
-The 2026-11-28 cleanup pruned 13 obsolete SDK copies (contracts v6–v15), freeing
-639.2 MiB. Current v17 and the v16 compatibility fixture were preserved, as were
+The 2026-11-28 cleanup pruned 14 obsolete SDK copies (contracts v2 and v6–v15), freeing
+687.7 MiB. Current v17 and the v16 compatibility fixture were preserved, as were
 build caches and validation receipts. Local inventory:
-`target/cleanup-obsolete-runtime-report.json`; archived manifests:
+`target/cleanup-obsolete-runtime-report.json` and
+`target/cleanup2-obsolete-runtime-report.json`; archived manifests:
 `target/cleanup-runtime-manifests/`. These generated inventories are not committed.
 
-## Next cleanup batches
+## Maintenance contract
 
-Continue extracting coherent inspector/host API groups from large files, one
-behavior-preserving change at a time. Audit overlapping primitive types before
-changing public APIs. Consolidate repeated CI scenario settings while retaining
-all current assertions, artifacts and serial GUI execution. Keep historical
-evidence stable and current user-facing status accurate. These are maintenance
-items, not additional feature milestones or permission to retry deferred gates.
+The large editor file and duplicated export scenario settings have been split
+without changing feature behavior or accepting release gates. Keep future changes
+inside the appropriate focused module, update a scenario once in the shared
+catalog, and preserve meaningful assertions and evidence. Public compatibility
+helpers remain explicit instead of being silently deleted. Review broader API
+migration and performance changes as separate work, not incidental cleanup.

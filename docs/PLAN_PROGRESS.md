@@ -1,6 +1,6 @@
 # Implementation and acceptance progress
 
-Updated 2026-11-28 on `fix/a01-ci-baseline`, after d1cf356. The
+Updated 2026-11-28 on `fix/a01-ci-baseline`, after d1cf356 and the project cleanup checkpoints. The
 [engine completion plan](ENGINE_COMPLETION_PLAN.md) owns milestone status and
 release gates. This summary separates available features from acceptance work.
 G2D has not passed; full 3D remains paused. Historical checkpoints below retain
@@ -17,6 +17,10 @@ their original dates and claims as evidence of incremental work.
 | A07 animation | State graphs, property timelines, cues, Scene View preview, soft skins, FK/IK, texture fades and automatic 1D trees | Full OS authoring/reimport and hardware/performance acceptance; external rig import is separate. See [advanced animation](ADVANCED_ANIMATION_2D.md). |
 | A08–A12 | Existing physics, UI, audio, VFX and gameplay foundations | Complete the required character, input/UI/localization, persistence, lighting/VFX and navigation/content workflows in the plan. |
 | A13–A15 | Existing diagnostics, export and reference-game checks | Soak/performance/independent usability, clean-machine delivery and named G2D sign-off. |
+
+Project maintenance now separates editor orchestration/panels, isolates legacy
+animation helpers and shares native/browser export scenario configuration. This
+does not change milestone acceptance; see [cleanup evidence](evidence/PROJECT_CLEANUP.md).
 
 Recent checkpoint history:
 

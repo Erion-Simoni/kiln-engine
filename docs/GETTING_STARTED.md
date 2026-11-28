@@ -1,6 +1,10 @@
 # Getting Started with Kiln — Make a 2D Game
 
-Kiln is a lightweight standalone desktop game engine: editor, runtime and CLI. The recommended way to make a 2D game is **data-driven**: create a project, add PNG art, author your scene in `kiln.toml`, write your rules in **KilnScript**, then run it in the player or the editor. No Rust code is required for a complete 2D game.
+Kiln is a lightweight standalone desktop game engine: editor, runtime and CLI.
+Use the native editor for [visual authoring](VISUAL_AUTHORING_2D.md), or follow
+this walkthrough for the manifest-and-script workflow: add PNG art, describe a
+scene in `kiln.toml`, and write its rules in KilnScript. Small supported 2D games
+can run through either route without changing engine Rust code.
 
 ## Available workflows and release status
 

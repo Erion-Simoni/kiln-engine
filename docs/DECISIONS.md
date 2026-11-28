@@ -2707,3 +2707,21 @@ involving a tree is rejected rather than silently dropping a third sample.
 Editor controls author thresholds, parameter and transition fade duration.
 Runtime contract v17 gates renderer/mesh/graph data and crossfade builtin.
 A07 scope only; no physical performance or external rig importer claim.
+
+## ADR-0119 — Cleanup boundaries and shared export scenario catalog (2026-11-28)
+
+Keep the editor's existing document/command and runtime service ownership intact,
+but split orchestration, play sessions, document actions, interactions and panels
+into private app submodules. Panel dispatch stays in one small trait adapter;
+widget bodies move unchanged. No public editor API, runtime contract or save
+format change. Legacy kiln-anim helper types move to an explicit compatibility
+module with their old public paths and field layouts preserved.
+
+Replace duplicated native/browser static export scenarios in CI with a checked-in
+stdlib JSON catalog and serial Python runner. Preserve platform-specific evidence
+paths and assertions, generated stress/camera-edge setup, execution order and
+first-failure status. Setup is an explicit allowlist, not shell evaluation. Keep
+the generated-atlas workflow and all unrelated editor/widget checks in place.
+Dry-run plans and runner tests cover environment isolation, malformed cases,
+platform differences and failure handling; actual native/browser replays validate
+execution. No dependency, feature expansion or acceptance-gate relaxation.
