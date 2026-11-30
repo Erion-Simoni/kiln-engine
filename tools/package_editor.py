@@ -253,6 +253,7 @@ def installation_readme(platform):
         'Browser output must be served over HTTP(S); open index.html through that server.\n'
         'Authored physics and materials require matching capable prepared runtimes.\n'
         'Open examples/browser_physics2d/kiln.toml or examples/materials2d/kiln.toml for playgrounds.\n'
+        'Open examples/collider_shapes/kiln.toml for saved capsule/polygon collider authoring.\n'
         + system +
         'This candidate does not certify physical-device compatibility.\n'
         'Keep all project and third-party license texts; provenance limits are recorded in bundle.json.\n'
@@ -331,6 +332,7 @@ def prepare(args):
         copy_tree(REPO/'templates', root/'templates')
         copy_tree(REPO/'samples/ui2d_editor', root/'examples/ui2d_editor')
         copy_tree(REPO/'samples/browser_physics2d', root/'examples/browser_physics2d')
+        copy_tree(REPO/'samples/collider_shapes', root/'examples/collider_shapes')
         copy_tree(REPO/'samples/materials2d', root/'examples/materials2d')
         copy_file(REPO/'Cargo.lock', root/'Cargo.lock')
         if identity['platform'] == 'linux':

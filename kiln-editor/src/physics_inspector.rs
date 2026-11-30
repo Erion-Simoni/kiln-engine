@@ -4,11 +4,17 @@ use kiln_core::physics_data::*;
 /// Closed world-space outline matching the collider scale/rotation convention.
 pub fn collider_outline(pose: kiln_core::Transform, shape: ColliderShape) -> Vec<[f32; 2]> {
     use kiln_core::Vec2;
+    if !pose.position.is_finite() || !pose.rotation.is_finite() {
+        return Vec::new();
+    }
+    let Ok(shape) = shape.scaled(pose.scale.to_array()) else {
+        return Vec::new();
+    };
     let points: Vec<Vec2> = match shape {
         ColliderShape::Circle { radius } => (0..24)
             .map(|index| {
                 let angle = index as f32 * std::f32::consts::TAU / 24.0;
-                Vec2::new(angle.cos(), angle.sin()) * radius * pose.scale.abs().max_element()
+                Vec2::new(angle.cos(), angle.sin()) * radius
             })
             .collect(),
         ColliderShape::Rectangle {
@@ -21,8 +27,27 @@ pub fn collider_outline(pose: kiln_core::Transform, shape: ColliderShape) -> Vec
             [-half_width, half_height],
         ]
         .into_iter()
-        .map(|point| Vec2::from_array(point) * pose.scale.abs())
+        .map(Vec2::from_array)
         .collect(),
+        ColliderShape::Capsule {
+            half_height,
+            radius,
+        } => (0..=12)
+            .map(|i| {
+                let angle = i as f32 * std::f32::consts::PI / 12.0;
+                Vec2::new(angle.cos() * radius, half_height + angle.sin() * radius)
+            })
+            .chain((0..=12).map(|i| {
+                let angle = std::f32::consts::PI + i as f32 * std::f32::consts::PI / 12.0;
+                Vec2::new(angle.cos() * radius, -half_height + angle.sin() * radius)
+            }))
+            .collect(),
+        ColliderShape::ConvexPolygon { vertices } => vertices
+            .as_slice()
+            .iter()
+            .copied()
+            .map(Vec2::from_array)
+            .collect(),
     };
     let mut outline: Vec<_> = points
         .into_iter()
@@ -60,15 +85,53 @@ pub fn body_ui(ui: &mut egui::Ui, body: &mut RigidBody2D, collider: &mut Collide
         ui.add(egui::DragValue::new(&mut body.gravity_scale).speed(0.01));
     });
     ui.checkbox(&mut body.can_sleep, "Allow sleeping");
-    let circle = matches!(collider.shape, ColliderShape::Circle { .. });
-    ui.horizontal(|ui| {
-        if ui.selectable_label(circle, "Circle").clicked() && !circle {
+    ui.horizontal_wrapped(|ui| {
+        if ui
+            .selectable_label(
+                matches!(collider.shape, ColliderShape::Circle { .. }),
+                "Circle",
+            )
+            .clicked()
+            && !matches!(collider.shape, ColliderShape::Circle { .. })
+        {
             collider.shape = ColliderShape::Circle { radius: 16.0 };
         }
-        if ui.selectable_label(!circle, "Rectangle").clicked() && circle {
+        if ui
+            .selectable_label(
+                matches!(collider.shape, ColliderShape::Rectangle { .. }),
+                "Rectangle",
+            )
+            .clicked()
+            && !matches!(collider.shape, ColliderShape::Rectangle { .. })
+        {
             collider.shape = ColliderShape::Rectangle {
                 half_width: 16.0,
                 half_height: 16.0,
+            };
+        }
+        if ui
+            .selectable_label(
+                matches!(collider.shape, ColliderShape::Capsule { .. }),
+                "Capsule",
+            )
+            .clicked()
+            && !matches!(collider.shape, ColliderShape::Capsule { .. })
+        {
+            collider.shape = ColliderShape::Capsule {
+                half_height: 16.0,
+                radius: 8.0,
+            };
+        }
+        if ui
+            .selectable_label(
+                matches!(collider.shape, ColliderShape::ConvexPolygon { .. }),
+                "Convex Polygon",
+            )
+            .clicked()
+            && !matches!(collider.shape, ColliderShape::ConvexPolygon { .. })
+        {
+            collider.shape = ColliderShape::ConvexPolygon {
+                vertices: PolygonVertices::default(),
             };
         }
     });
@@ -94,6 +157,24 @@ pub fn body_ui(ui: &mut egui::Ui, body: &mut RigidBody2D, collider: &mut Collide
                     .prefix("Half height ")
                     .range(0.001..=8192.0),
             );
+        }
+        ColliderShape::Capsule {
+            half_height,
+            radius,
+        } => {
+            ui.add(
+                egui::DragValue::new(radius)
+                    .prefix("Radius ")
+                    .range(0.001..=8192.0),
+            );
+            ui.add(
+                egui::DragValue::new(half_height)
+                    .prefix("Straight half height ")
+                    .range(0.0..=8192.0),
+            );
+        }
+        ColliderShape::ConvexPolygon { vertices } => {
+            polygon_ui(ui, vertices);
         }
     }
     ui.checkbox(
@@ -124,6 +205,61 @@ pub fn body_ui(ui: &mut egui::Ui, body: &mut RigidBody2D, collider: &mut Collide
             .speed(0.1),
     );
     before != (*body, *collider)
+}
+
+fn polygon_ui(ui: &mut egui::Ui, vertices: &mut PolygonVertices) {
+    let mut points = vertices.as_slice().to_vec();
+    let mut remove = None;
+    for (i, point) in points.iter_mut().enumerate() {
+        ui.push_id(i, |ui| {
+            ui.horizontal(|ui| {
+                ui.label(format!("Vertex {i}"));
+                ui.add(egui::DragValue::new(&mut point[0]).prefix("X ").speed(0.1));
+                ui.add(egui::DragValue::new(&mut point[1]).prefix("Y ").speed(0.1));
+                if ui
+                    .add_enabled(
+                        vertices.as_slice().len() > 3,
+                        egui::Button::new("Remove vertex"),
+                    )
+                    .clicked()
+                {
+                    remove = Some(i);
+                }
+            });
+        });
+    }
+    if let Some(i) = remove {
+        points.remove(i);
+    }
+    if ui
+        .add_enabled(
+            points.len() < MAX_POLYGON_VERTICES,
+            egui::Button::new("Add vertex"),
+        )
+        .clicked()
+    {
+        let center = points.iter().fold(kiln_core::Vec2::ZERO, |sum, p| {
+            sum + kiln_core::Vec2::from_array(*p)
+        }) / points.len() as f32;
+        for edge in 0..points.len() {
+            let midpoint = (kiln_core::Vec2::from_array(points[edge])
+                + kiln_core::Vec2::from_array(points[(edge + 1) % points.len()]))
+                * 0.5;
+            let mut candidate = points.clone();
+            candidate.insert(edge + 1, (midpoint + (midpoint - center) * 0.1).to_array());
+            if PolygonVertices::new(&candidate).is_ok() {
+                points = candidate;
+                break;
+            }
+        }
+    }
+    match PolygonVertices::new(&points) {
+        Ok(value) => *vertices = value,
+        Err(error) => {
+            ui.colored_label(egui::Color32::YELLOW, error);
+        }
+    }
+    ui.small("3..16 strictly convex vertices; either winding. Invalid edits are not applied.");
 }
 
 pub fn joint_ui(ui: &mut egui::Ui, joint: &mut Joint2D) -> bool {

@@ -23,6 +23,7 @@
 ## Physics
 
 * [Physics Integration](PHYSICS_INTEGRATION.md)
+* [Capsule and Convex Polygon Colliders](COLLIDER_SHAPES_2D.md)
 
 ## Audio
 

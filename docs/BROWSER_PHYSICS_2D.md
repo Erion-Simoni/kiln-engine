@@ -21,6 +21,11 @@ N next scene. The inspector/export/project format is shared with native authorin
 
 ## Runtime capability and compatibility
 
+Current **v18** tools add saved capsules and strict convex polygons in the shared
+solver. See [Collider Shapes](COLLIDER_SHAPES_2D.md); the new sample runs actual
+geometry queries and capsule contacts in native/browser exports. Older contracts
+are rejected before output publication, including for projects using new shapes.
+
 `RuntimeInfo.physics` advertises compiled simulation support. Missing fields in
 legacy JSON deserialize as false. Existing three-line `kiln.runtime.v1` WASM
 metadata likewise defaults false; new metadata appends exactly `physics=0` or
@@ -32,7 +37,7 @@ physics prefab definitions or referenced solid tilemaps require a capable select
 runtime. Detection includes unused prefab definitions and potentially solid
 layers conservatively, so later spawning/editing cannot silently lose simulation.
 The check applies to both Browser and Native exports; current native players
-always compile shared physics. Legacy prebuilt runtimes still work for projects
+always compile shared physics. Physics-disabled runtimes with the matching contract remain usable for projects
 that do not require physics. Rebuild matching editor/exporter/player/web runtime
 together when upgrading; older tools may reject extended runtime metadata.
 

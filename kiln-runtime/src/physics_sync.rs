@@ -57,11 +57,13 @@ pub(crate) fn synchronize(physics: &mut PhysicsWorld, game: &mut GameWorld) -> V
         }
     }
     for (entity, body, collider, pose, source) in snapshots {
+        let scaled_shape = collider.shape.scaled(pose.scale.to_array()).ok();
         let valid = pose.position.is_finite()
             && pose.rotation.is_finite()
             && pose.scale.is_finite()
             && pose.scale.abs().min_element() > 0.000001
-            && kiln_core::physics_data::validate_body(&body, &collider).is_ok();
+            && kiln_core::physics_data::validate_body(&body, &collider).is_ok()
+            && scaled_shape.is_some();
         if !valid {
             if let Some(tracked) = physics.tracked.remove(&entity) {
                 physics.source_ids.remove(&tracked.handle);
@@ -102,17 +104,38 @@ pub(crate) fn synchronize(physics: &mut PhysicsWorld, game: &mut GameWorld) -> V
             .gravity_scale(body.gravity_scale)
             .can_sleep(body.can_sleep)
             .ccd_enabled(true);
-            let handle = physics.create_rigid_body(builder);
-            let scale = pose.scale.abs();
-            let shape = match collider.shape {
-                ColliderShape::Circle { radius } => {
-                    ColliderBuilder::ball(radius * scale.x.max(scale.y))
-                }
+            let shape = match scaled_shape.expect("validated scaled collider") {
+                ColliderShape::Circle { radius } => ColliderBuilder::ball(radius),
                 ColliderShape::Rectangle {
                     half_width,
                     half_height,
-                } => ColliderBuilder::cuboid(half_width * scale.x, half_height * scale.y),
+                } => ColliderBuilder::cuboid(half_width, half_height),
+                ColliderShape::Capsule {
+                    half_height,
+                    radius,
+                } => {
+                    if half_height == 0.0 {
+                        ColliderBuilder::ball(radius)
+                    } else {
+                        ColliderBuilder::capsule_y(half_height, radius)
+                    }
+                }
+                ColliderShape::ConvexPolygon { vertices } => {
+                    let points: Vec<_> = vertices
+                        .as_slice()
+                        .iter()
+                        .map(|p| rapier2d::math::Vector::new(p[0], p[1]))
+                        .collect();
+                    let Some(shape) = ColliderBuilder::convex_hull(&points) else {
+                        let _ = game.world_mut().remove_one::<PhysicsBody>(entity);
+                        continue;
+                    };
+                    shape
+                }
             };
+            // Hull construction can refuse degenerate solver-space input. Do not
+            // allocate a body until a real collider can be attached to it.
+            let handle = physics.create_rigid_body(builder);
             let groups = InteractionGroups::new(
                 Group::from_bits_truncate(collider.layer as u32),
                 Group::from_bits_truncate(collider.mask as u32),

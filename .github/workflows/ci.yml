@@ -240,6 +240,8 @@ jobs:
         run: python3 tests/native/entity_clipboard_smoke.py
       - name: Verify copied soft rigs, bone bindings, history and restart
         run: python3 tests/native/skin_clipboard_smoke.py
+      - name: Author capsule and convex polygon colliders with history and restart
+        run: python3 tests/native/collider_shapes_smoke.py
       - name: Verify scene selection, locks, visibility, alignment and recovery
         run: python3 tests/native/scene_controls_smoke.py
       - name: Verify snapped transform gestures, history and two-scene recovery
@@ -385,6 +387,12 @@ jobs:
             target/a07-skin-clipboard/editor/*.log
             target/a07-skin-clipboard/reopened/*.png
             target/a07-skin-clipboard/reopened/*.log
+            target/a08-collider-authoring/result.json
+            target/a08-collider-authoring/failure.json
+            target/a08-collider-authoring/editor/*.png
+            target/a08-collider-authoring/editor/*.log
+            target/a08-collider-authoring/reopened/*.png
+            target/a08-collider-authoring/reopened/*.log
             target/a04-graph-authoring/result.json
             target/a04-graph-authoring/failure.json
             target/a04-graph-authoring/browser-play.log
@@ -414,6 +422,14 @@ jobs:
             target/a05-*-native/result.json
             target/a05-*-native/*.log
             target/a05-*-native/*.png
+            target/a07-*-native/result.json
+            target/a07-*-native/*.log
+            target/a07-*-native/*.png
+            target/a07-*-native/failure.txt
+            target/a08-*-native/result.json
+            target/a08-*-native/*.log
+            target/a08-*-native/*.png
+            target/a08-*-native/failure.txt
             target/a04-functions-native/result.json
             target/a04-functions-native/*.log
             target/a04-functions-native/*.png
@@ -541,6 +557,14 @@ jobs:
             target/a05-*-browser/result.json
             target/a05-*-browser/*.log
             target/a05-*-browser/*.png
+            target/a07-*-browser/result.json
+            target/a07-*-browser/*.log
+            target/a07-*-browser/*.png
+            target/a07-*-browser/failure.txt
+            target/a08-*-browser/result.json
+            target/a08-*-browser/*.log
+            target/a08-*-browser/*.png
+            target/a08-*-browser/failure.txt
             target/a05-*-browser/failure.txt
             target/a04-functions-browser/result.json
             target/a04-functions-browser/*.log

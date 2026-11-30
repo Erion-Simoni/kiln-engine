@@ -2772,3 +2772,26 @@ advanced time, loop time stays strictly below its duration, and one-shots may ho
 at their duration. Reject impossible saves before replacing a live game; valid
 paused, looping, terminal, graph and fade snapshots keep their layout. No new
 fields, dependency, format/ABI change or milestone acceptance is introduced.
+
+## ADR-0123 — A08 authored capsule and convex polygon colliders (2026-11-30)
+
+The user's request to add more from the plan authorizes advancing to A08 for this
+session; earlier release gates remain partial/deferred. Implement saved vertical
+capsules and strict convex polygons with 3..16 vertices, Inspector controls and
+matching Scene View outlines through the existing physics component transaction.
+Keep Collider2D/ColliderShape Copy by using bounded polygon storage internally;
+serialize ordinary variable-length point arrays. Reject concave, crossing,
+duplicate, collinear and nonfinite inputs rather than silently taking their hull.
+
+Capsule half-height measures the straight vertical half-segment; zero yields a
+circle. Radius uses the largest absolute scale axis (matching circle semantics),
+while the segment uses absolute Y scale. Polygon vertices use signed per-axis
+scale, including mirrored winding. One shared scaled-shape helper feeds runtime
+geometry and editor outlines; unrepresentable scaled geometry is omitted without
+leaking a Rapier body. Polygon coordinates are bounded to 1,000,000 local units.
+
+Use existing Rapier capsule/convex-hull support without adding dependencies. Add
+contact/query/rebuild/serialization coverage and an exported sample with runtime
+checks. Bump the runtime contract to v18 for new serialized shape variants.
+Shape handles, controller slopes/stairs/one-way platforms, coyote/jump buffering,
+full physics save determinism and hardware acceptance remain separate A08 work.

@@ -747,6 +747,15 @@ valid paused/terminal states remain compatible. A07 remains PARTIAL. See
 - [ ] Retain real queries, contacts, masks, sensors and joints. Add authored capsules/polygons, shape-editing handles, controller tools for slopes/stairs/moving and one-way platforms, coyote time/jump buffering/wall checks. Define fixed-step/CCD and transform ownership; keep debug drawing accurate.
 - [ ] **Acceptance:** Use an editor-authored obstacle course at varied render rates; assert grounding, one-way passage, queries, enter/exit events, body removal, joint edits and save/load without simulation spikes.
 
+**Collider-shape checkpoint 2026-11-30:** A08 is active under the user’s request
+to add more planned features. Saved capsules and 3..16-point strict convex polygons
+now have Inspector selection/vertex editing, undo/redo, matching mirrored/scaled
+outlines and real native/browser solver geometry. Invalid scaled shapes are skipped
+without leaking bodies. Runtime contract v18 requires matching tools; old or matching
+physics-disabled SDKs reject before publishing output. A08 remains PARTIAL:
+viewport shape handles and controller/obstacle-course acceptance remain open. See
+[shape guide](COLLIDER_SHAPES_2D.md) and [evidence](evidence/A08_COLLIDER_SHAPES.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

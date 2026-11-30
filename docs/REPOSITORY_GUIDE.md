@@ -64,13 +64,14 @@ may use it to isolate a particular contract.
 | --- | --- |
 | First scene and editor workflows | `vertical_slice`, `visual2d_editor`, `physics2d_editor`, `ui2d_editor`, `audio2d_editor` |
 | Scripting/graph parity | `function_calls`, `projectile_range`, `projectile_range_graph` |
+| Capsule/polygon authoring and physics queries | `collider_shapes`, `browser_physics2d`, `physics2d_editor` |
 | Rendering/input contracts | `world_pointer`, `parallax`, `camera_*`, `materials2d` |
 | Tile/animation regression fixtures | `sparse_tilemap`, `ping_pong`, `character_states` |
 | Timeline/rig/skin workflows | `authored_cutscene`, `rigged_cutscene`, `advanced_animation`, `*_tweens` |
 
 [Native checks](../tests/native/) and [browser checks](../tests/web/) describe
 actual execution. Both CI backends use the same
-[export catalog](../tests/exports/scenarios.json) with 19 scenarios, including
+[export catalog](../tests/exports/scenarios.json) with 20 scenarios, including
 stress generation, camera variants, intermediate blends, keyboard/pointer phases
 and browser-only audio assertions. The
 [serial runner](../tests/exports/run_scenarios.py) preserves evidence paths and
@@ -109,11 +110,13 @@ unrecognized folders untouched. Keep useful receipts/screenshots and committed
 evidence summaries; no test depends on old scratch binaries remaining forever.
 
 The 2026-11-28 cleanup pruned 14 obsolete SDK copies (contracts v2 and v6–v15), freeing
-687.7 MiB. Current v17 and the v16 compatibility fixture were preserved, as were
+687.7 MiB. At that cleanup checkpoint, v17 and the v16 compatibility fixture were preserved, as were
 build caches and validation receipts. Local inventory:
 `target/cleanup-obsolete-runtime-report.json` and
 `target/cleanup2-obsolete-runtime-report.json`; archived manifests:
 `target/cleanup-runtime-manifests/`. These generated inventories are not committed.
+The current A08 SDK is v18; the v17 fixture is retained at
+`target/a08-prior-web-runtime-v17/`.
 
 ## Maintenance contract
 

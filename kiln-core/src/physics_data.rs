@@ -1,4 +1,6 @@
 //! Serializable 2D body, collider and joint authoring data.
+mod polygon;
+pub use polygon::{PolygonVertices, MAX_POLYGON_COORDINATE, MAX_POLYGON_VERTICES};
 
 /// Whether any authored scene or prefab needs a 2D physics-capable runtime.
 pub fn project_uses_physics(project: &crate::Project) -> bool {
@@ -94,6 +96,79 @@ pub enum ColliderShape {
     Circle { radius: f32 },
     /// A rectangle with the given half-extents.
     Rectangle { half_width: f32, half_height: f32 },
+    /// Vertical straight segment with round caps; half-height excludes the caps.
+    Capsule { half_height: f32, radius: f32 },
+    /// Strict convex boundary, in clockwise or counterclockwise order.
+    ConvexPolygon { vertices: PolygonVertices },
+}
+
+impl ColliderShape {
+    /// Validate local dimensions before publishing an authored collider.
+    pub fn validate(self) -> Result<(), String> {
+        let positive = |v: f32| v.is_finite() && v > 0.0;
+        let valid = match self {
+            Self::Circle { radius } => positive(radius),
+            Self::Rectangle {
+                half_width,
+                half_height,
+            } => positive(half_width) && positive(half_height),
+            Self::Capsule {
+                half_height,
+                radius,
+            } => {
+                positive(radius)
+                    && half_height.is_finite()
+                    && half_height >= 0.0
+                    && (half_height + radius).is_finite()
+            }
+            Self::ConvexPolygon { .. } => true, // Constructor/deserializer enforce the private invariant.
+        };
+        if valid {
+            Ok(())
+        } else {
+            Err("Collider dimensions must be finite and non-degenerate".into())
+        }
+    }
+
+    /// Shared runtime/debug scale convention, rejecting overflow or singular axes.
+    pub fn scaled(self, scale: [f32; 2]) -> Result<Self, String> {
+        self.validate()?;
+        if scale.iter().any(|v| !v.is_finite() || v.abs() <= 0.000001) {
+            return Err("Collider scale must be finite and non-singular".into());
+        }
+        let sx = scale[0].abs();
+        let sy = scale[1].abs();
+        let shape = match self {
+            Self::Circle { radius } => Self::Circle {
+                radius: radius * sx.max(sy),
+            },
+            Self::Rectangle {
+                half_width,
+                half_height,
+            } => Self::Rectangle {
+                half_width: half_width * sx,
+                half_height: half_height * sy,
+            },
+            Self::Capsule {
+                half_height,
+                radius,
+            } => Self::Capsule {
+                half_height: half_height * sy,
+                radius: radius * sx.max(sy),
+            },
+            Self::ConvexPolygon { vertices } => Self::ConvexPolygon {
+                vertices: PolygonVertices::new(
+                    &vertices
+                        .as_slice()
+                        .iter()
+                        .map(|p| [p[0] * scale[0], p[1] * scale[1]])
+                        .collect::<Vec<_>>(),
+                )?,
+            },
+        };
+        shape.validate()?;
+        Ok(shape)
+    }
 }
 
 impl Default for Collider2D {
@@ -169,22 +244,7 @@ pub fn validate_body(body: &RigidBody2D, collider: &Collider2D) -> Result<(), St
     {
         return Err("Collider material values must be valid".into());
     }
-    let valid = match collider.shape {
-        ColliderShape::Circle { radius } => radius.is_finite() && radius > 0.0,
-        ColliderShape::Rectangle {
-            half_width,
-            half_height,
-        } => {
-            half_width.is_finite()
-                && half_height.is_finite()
-                && half_width > 0.0
-                && half_height > 0.0
-        }
-    };
-    if !valid {
-        return Err("Collider dimensions must be finite and positive".into());
-    }
-    Ok(())
+    collider.shape.validate()
 }
 
 /// Validate joint endpoints and constraint parameters.

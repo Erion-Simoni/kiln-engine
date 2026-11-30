@@ -110,5 +110,5 @@ pose tracks retain their separate two-take/FK/IK blending workflows.
 [samples/advanced_animation](../samples/advanced_animation/README.md) demonstrates
 soft bending/stretching, a timed texture fade and an automatic parameter blend.
 Native/browser acceptance checks observe both intermediate mixed textures and the
-final deformed mesh, not just startup or final clip names. Matching **v17** editor,
+final deformed mesh, not just startup or final clip names. Matching **v18** editor,
 CLI, player and browser SDK are required. No new dependency or 3D scope is added.
