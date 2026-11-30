@@ -2,7 +2,7 @@
 use crate::{atlas::AtlasBuilder, decode_png, encode_png_rgba};
 use kiln_core::{
     atlas::{self, AtlasRecipe},
-    Component, Project,
+    Project,
 };
 use sha2::{Digest, Sha256};
 
@@ -113,26 +113,10 @@ pub fn bake(
     Ok(BakedAtlas { png, recipe: baked })
 }
 
-fn used_clip(project: &Project, name: &str) -> bool {
-    let referenced = project.scenes.values().flat_map(|s| &s.entities)
-        .chain(project.prefabs.values().map(|p| &p.root_entity)).any(|entity| {
-            entity.components.iter().any(|component| match component {
-                Component::Sprite { animation_clip: Some(clip), .. } => clip == name,
-                Component::PrefabInstance { overrides, .. } => overrides.overrides.values().any(|value| matches!(value,
-                    kiln_core::ComponentOverride::SpriteResources { animation_clip: Some(Some(clip)), .. } if clip == name)),
-                _ => false,
-            })
-        });
-    referenced
-        || project
-            .animation_clips
-            .values()
-            .any(|clip| clip.next.as_deref() == Some(name))
-}
-
 /// Check generated clip ownership without changing project state. Independent
 /// edits must be moved to a separately named clip before rebuilding this recipe.
 pub fn validate_clips(project: &Project, id: &str, recipe: &AtlasRecipe) -> Result<(), String> {
+    let dependencies = project.animation_clip_dependencies();
     let old = project.atlases.get(id);
     if let Some(old) = old {
         for (label, rect) in &old.built_regions {
@@ -149,7 +133,7 @@ pub fn validate_clips(project: &Project, id: &str, recipe: &AtlasRecipe) -> Resu
                     "Generated clip {name} was edited; undo those edits before rebuilding, and duplicate the clip first for custom animation"
                 ));
             }
-            if !recipe.sources.contains_key(label) && used_clip(project, &name) {
+            if !recipe.sources.contains_key(label) && dependencies.contains_key(&name) {
                 return Err(format!("Generated clip {name} is still referenced; remove its uses before removing that atlas source"));
             }
         }

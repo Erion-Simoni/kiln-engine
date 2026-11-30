@@ -26,6 +26,10 @@ A07 reliability fixes remap copied skin bones and self-bindings and keep extreme
 blend ranges finite. Real editor cross-scene rig copy/save/reopen and matching
 native/browser export checks pass; see [reliability evidence](evidence/A07_COPY_AND_BLEND_RELIABILITY.md).
 
+A07 dependency publication now protects graph/tree clip users during atlas rebuild
+and clip history, and rejects prefab changes that strand skins or their bones.
+See [dependency safety](evidence/A07_ANIMATION_DEPENDENCY_SAFETY.md).
+
 Recent checkpoint history:
 
 - 5bc6e0a: saved atlas recipes and persisted asset identity allocation.

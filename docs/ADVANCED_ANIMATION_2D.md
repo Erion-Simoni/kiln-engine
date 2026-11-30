@@ -37,6 +37,21 @@ geometry. Export and logical-save validation reject invalid bindings. No externa
 rig importer is required; this extends the custom cutout rig workflow with actual
 multi-influence vertex deformation.
 
+## Safe animation edits
+
+The project Animation Editor disables **Delete Clip** while sprites, state graphs,
+blend-tree children, dormant prefabs/overrides or another clip’s Next link use it.
+Hover the disabled control to see its users. Generated clips belong to their atlas
+recipe; remove their source there after removing authored uses. Atlas rebuilds
+also check graph/tree users before deleting a generated clip. Clip Undo/Redo cannot
+remove a clip that has gained a user since the history entry was recorded.
+
+Prefab Apply/propagation checks skin weights, Sprite ownership and bone Transform
+bindings before publishing changes to any scene or definition. A missing destination
+bone rejects the whole update, including override clearing. Publishing a single
+instance also validates its skin dependencies. Unchanged malformed legacy skins
+do not block unrelated repairs.
+
 ## Timed texture crossfades
 
 In **Inspector → Animation States**, set a transition's **Crossfade seconds**.

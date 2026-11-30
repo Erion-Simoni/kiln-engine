@@ -2741,3 +2741,18 @@ Finite blend-tree thresholds may span the entire f64 range. Compute overflowing
 interval ratios in half-scaled coordinates so valid finite parameters never turn
 into NaN texture weights. Preserve endpoint selection and ordinary interpolation.
 No dependencies, runtime contract bump or relaxation of acceptance gates.
+
+## ADR-0121 — Guard animation dependencies before authoring publication (2026-11-30)
+
+Continue A07 reliability work. Use one typed core clip-dependency index for scene
+and dormant-prefab sprites, state graphs, blend-tree children, resource overrides
+and next-clip links. Atlas rebuild validation and the project-aware Animation
+Editor use that index; generated clips remain recipe-owned. Deletion controls
+explain blockers rather than silently invalidating a saved graph or recipe.
+Legacy standalone clip-panel APIs remain compatible without project context.
+
+Prefab staging also validates new/changed skins and unchanged skins whose Sprite
+or bone-Transform availability changed. Reject the whole Apply/propagation before
+publishing definitions, overrides or scenes. Unchanged legacy-invalid skins do not
+block unrelated repairs. Existing joint checks and bounded-attempt deferrals stay
+intact. No dependency, format/ABI change or new milestone is introduced.

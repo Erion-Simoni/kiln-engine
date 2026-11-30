@@ -727,6 +727,13 @@ texture weights rather than overflowing. These are defect fixes to the bounded
 workflow; release acceptance remains PARTIAL. See
 [reliability evidence](evidence/A07_COPY_AND_BLEND_RELIABILITY.md).
 
+**A07 dependency-safety checkpoint 2026-11-30:** one shared clip-use index protects
+state/tree-only references during atlas rebuild and project clip Delete/Undo/Redo.
+Staged prefab changes validate skin data and component dependencies before
+publishing, including single-instance Apply. This closes authoring defects, not
+release gates; A07 remains PARTIAL. See
+[dependency-safety evidence](evidence/A07_ANIMATION_DEPENDENCY_SAFETY.md).
+
 ### A08 — Complete 2D physics and character tools
 
 **Status:** PARTIAL. **Depends on:** A04, A06.

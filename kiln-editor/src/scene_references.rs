@@ -111,6 +111,89 @@ pub(crate) fn require_changed_joints(
     Ok(())
 }
 
+/// Validate staged skins affected by mesh edits or lost component dependencies.
+/// Unchanged legacy-invalid skins do not prevent unrelated prefab repairs.
+pub(crate) fn require_changed_skins(before: &Scene, after: &Scene) -> Result<(), String> {
+    let previous: HashMap<_, _> = before.entities.iter().map(|e| (e.id.as_str(), e)).collect();
+    let transform_ids = |scene: &Scene| -> HashSet<String> {
+        scene
+            .entities
+            .iter()
+            .filter(|e| {
+                e.components
+                    .iter()
+                    .any(|c| matches!(c, Component::Transform { .. }))
+            })
+            .map(|e| e.id.clone())
+            .collect()
+    };
+    let old_bones = transform_ids(before);
+    let new_bones = transform_ids(after);
+    let has_sprite = |e: &Entity| {
+        e.components
+            .iter()
+            .any(|c| matches!(c, Component::Sprite { .. }))
+    };
+    for entity in &after.entities {
+        let old = previous.get(entity.id.as_str());
+        for component in &entity.components {
+            let Component::SkinnedMesh { mesh } = component else {
+                continue;
+            };
+            let unchanged = old.is_some_and(|old| {
+                old.components.iter().any(
+                    |c| matches!(c, Component::SkinnedMesh { mesh: previous } if previous == mesh),
+                ) && has_sprite(old) == has_sprite(entity)
+            }) && mesh
+                .bones
+                .iter()
+                .all(|bone| old_bones.contains(&bone.entity) == new_bones.contains(&bone.entity));
+            if !unchanged {
+                require_skin_dependencies(after, entity)?;
+            }
+        }
+    }
+    Ok(())
+}
+
+fn require_skin_dependencies(scene: &Scene, entity: &Entity) -> Result<(), String> {
+    for component in &entity.components {
+        if let Component::SkinnedMesh { mesh } = component {
+            mesh.validate_scene(scene)?;
+            if !entity
+                .components
+                .iter()
+                .any(|c| matches!(c, Component::Sprite { .. }))
+            {
+                return Err(format!("Skinned mesh on '{}' requires a sprite", entity.id));
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Explicit Apply publishes its source even when it is the only prefab instance.
+pub(crate) fn require_published_skin_dependencies(scene: &Scene, id: &str) -> Result<(), String> {
+    let source = scene
+        .entities
+        .iter()
+        .find(|e| e.id == id)
+        .ok_or("Missing prefab source")?;
+    require_skin_dependencies(scene, source)?;
+    if !source
+        .components
+        .iter()
+        .any(|c| matches!(c, Component::Transform { .. }))
+    {
+        for owner in &scene.entities {
+            if owner.components.iter().any(|c| matches!(c, Component::SkinnedMesh { mesh } if mesh.bones.iter().any(|b| b.entity == id))) {
+                require_skin_dependencies(scene, owner)?;
+            }
+        }
+    }
+    Ok(())
+}
+
 /// Redirect self-references when an entity receives a new stable identity.
 pub(crate) fn remap_owner_references(entity: &mut Entity, original_id: &str) {
     for component in &mut entity.components {

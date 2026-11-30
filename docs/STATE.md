@@ -1,67 +1,65 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current checkpoint: A07 rig-copy and blend reliability,
-2026-11-30, following 5f430f8. User asked to continue other fixes after cleanup.
-A07 remains PARTIAL; A08 was not started. G2D still gates full 3D.
-At most three focused attempts per blocked check. Deferred A02/A03/A04 gates and
-blocked browser stress screenshots were not retried.
+Branch fix/a01-ci-baseline. Current checkpoint: A07 animation dependency safety,
+2026-11-30, following 08c1c3f. User asked to continue fixes. A07 remains PARTIAL;
+A08 was not started. Full 3D stays gated on G2D. Maximum three focused attempts
+per blocked check; previous A02/A03/A04 deferrals/browser stress blockers untouched.
 
 ## Done
 
-- Fixed entity clipboard skin bindings: copied bones map to copied identities,
-  allowing independent deformation and complete-rig paste into an empty scene.
-  World bind transforms/weights/topology remain unchanged; existing paste offset
-  moves copied bones and mesh once. Mesh-only copies retain external bones when
-  present; missing dependencies reject without partial scene/history publication.
-- Expanded the existing document owner-reference helper to remap self-bound skin
-  bones during Duplicate and prefab instantiate/apply/propagate/revert. External
-  bone identities and existing joint remapping remain intact.
-- Fixed automatic blend-tree interpolation when finite thresholds span an
-  overflowing f64 difference. Half-scaled arithmetic retains finite weights.
-  Endpoint/ordinary behavior, save formats and runtime contract v17 are unchanged.
-- Six new Rust regression tests cover rig ownership/deformation, cross-scene and
-  partial selection, atomic rejection, bind/offset preservation, undo/redo/reopen,
-  duplicate/prefab self-reference lifecycle and extreme saved blend weights.
-- Added tests/native/skin_clipboard_smoke.py and native CI invocation/artifacts.
-  Updated the advanced guide/completion plan and ADR-0120. Full evidence is
-  evidence/A07_COPY_AND_BLEND_RELIABILITY.md.
-- Previous cleanup checkpoints remain intact: focused editor modules, shared
-  19-case native/browser export catalog, legacy API compatibility module, accurate
-  release documentation and 687.7 MiB of identified obsolete SDKs removed.
+- Added the shared typed core Project::animation_clip_dependencies index for
+  scene/dormant-prefab sprites, state graph clips, blend-tree children, resource
+  overrides and next links. Atlas rebuild validation now refuses removal of
+  generated clips used only by graphs/trees and preserves project/PNG bytes.
+- Project Animation Editor disables referenced/generated clip Delete with an
+  explanation. Clip Undo/Redo preserve users added since history was recorded.
+  Candidate next links allow unused linked clips to be undone together safely.
+  Standalone panel entry points retain their API; the actual app uses render_project.
+- Prefab staging validates changed skins and dependency changes to unchanged
+  skins before publishing any scene/definition/override clearing. Missing bones,
+  invalid weights and missing Sprite ownership refuse atomically. Single-instance
+  Apply validates its explicit source, including publishing bones without required
+  Transforms. Unchanged legacy-invalid skins do not prevent unrelated repairs.
+- Ten new Rust regressions cover filesystem atlas refusal/recovery, multi-scene
+  prefab atomicity, single-instance Apply, valid reopen/legacy repairs and actual
+  headless egui Delete/Undo/Redo input across all dependency types.
+- ADR-0121, advanced animation guide/completion plan and evidence updated:
+  evidence/A07_ANIMATION_DEPENDENCY_SAFETY.md. No dependency/format/ABI change;
+  runtime contract remains v17.
+- Prior fixes preserved: copied rigs map to independent bones, self-bound duplicate
+  and document prefab IDs remap, and extreme finite tree intervals blend correctly.
+  Earlier editor/CI/documentation cleanup remains intact.
 
 ## Executed validation
 
-- Full locked Rust workspace: 959 passing tests. Python native discovery: 55 pass.
-  just check and final pre-commit verification pass; 420 local doc links resolve.
-- Strict default and opt-out WASM Clippy pass. Native editor/CLI/player and matching
-  browser SDK rebuild pass. Runtime contract remains v17.
-- Actual editor rig clipboard replay passed first attempt: Hierarchy Copy/Paste,
-  new bone IDs, source unchanged, one-step undo/redo, paste into an empty second
-  scene, save and restart preserve the complete project.
-- Six actual relocated exports pass: advanced_animation, rigged_cutscene and an
-  extreme-threshold fixture, each native/browser. Texture fade/tree intermediate
-  pixels and final mesh bounds verified; browser rig audio starts exactly once.
-  Execution scope is Linux Xvfb/software graphics and Chromium/SwiftShader.
-- Before-fix failures and new receipts/logs live under target/a07-fixes-* and
-  target/a07-skin-clipboard/. No test assertions/timeouts or release gates weakened.
+- Full locked Rust workspace: 969 tests passed. Native Python discovery: 55 pass.
+  just check passes, plus strict default/opt-out WASM Clippy. Native editor/CLI/player
+  and matching browser SDK builds pass. Final pre-commit just check also passes.
+- Both native editor replays pass: independent skin Copy/Paste/history/save/reopen
+  and foreground Animation clip creation without source edits. Four relocated
+  advanced-animation/rig exports pass across native/browser, retaining intermediate
+  texture mixes, exact mesh bounds and once-only browser audio.
+- All 422 local documentation links resolve; whitespace checks pass.
+- Before-fix failures and new receipts/logs live under target/a07-deps-*.
+  Fresh GUI/export results are summarized in the checkpoint evidence file.
+  No assertions, timeouts or acceptance gates were weakened.
 
 ## Open / deferred
 
-- A07 implemented features include soft skins, texture crossfades, 1D blend trees,
-  property timelines, cues, Scene View preview and FK/IK. Full OS authoring/reimport,
-  external rig import and hardware/performance acceptance remain open. Two-texture
-  and 1D limits remain in ADVANCED_ANIMATION_2D.md; A05/A06 acceptance gaps remain.
+- A07 features include soft skins, two-texture fades, 1D blend trees, timelines,
+  cues, Scene View preview and FK/IK. Full OS authoring/reimport, external rig import
+  and physical hardware/performance acceptance remain open. Earlier A05/A06
+  acceptance gaps remain. Runtime contract v17 requires matching tools/SDK.
 - A04 source widget gate exhausted three attempts; saved-physics pose divergence
   remains. A03 identity/override/crash-transaction and A02 combined inspector gates
-  remain deferred. Broader prefab/legacy API migration is separate from these
-  targeted document skin-reference fixes.
-- Previous cleanup browser sprite_offscreen/sprite_overflow screenshot stabilization
-  timeouts remain blocked, not marked passed. Their CI assertions are unchanged.
-- Preserve public compatibility APIs, regression samples, historical evidence,
-  current/prior SDKs, build/tool caches and recovery/user-save state.
+  remain deferred. This batch fixes animation dependency publication rather than
+  retrying those acceptance gates or claiming full prefab workflow completion.
+- Browser sprite_offscreen/sprite_overflow screenshot timeouts remain blocked,
+  not passed. Their assertions and strict first-failure CI behavior are unchanged.
+- Preserve compatibility APIs, regression samples, historical evidence, current/
+  prior SDKs, build/tool caches, recovery files and user saves.
 
 ## Next
 
-Continue user-directed fixes within the current plan. Do not start A08 or retry
-bounded-attempt deferred gates without direction. New milestones require explicit
-scope; current acceptance status remains honest and full 3D requires G2D.
+Continue user-directed fixes in the current scope. Do not start A08 or retry
+bounded-attempt deferred gates without direction. G2D acceptance still gates 3D.
