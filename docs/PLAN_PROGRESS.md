@@ -30,6 +30,10 @@ A07 dependency publication now protects graph/tree clip users during atlas rebui
 and clip history, and rejects prefab changes that strand skins or their bones.
 See [dependency safety](evidence/A07_ANIMATION_DEPENDENCY_SAFETY.md).
 
+A07 exact loop/Next boundary callbacks now match the visible frame, and impossible
+saved clocks reject while valid paused/terminal snapshots remain compatible.
+See [boundary-clock evidence](evidence/A07_BOUNDARY_EVENTS_AND_CLOCKS.md).
+
 Recent checkpoint history:
 
 - 5bc6e0a: saved atlas recipes and persisted asset identity allocation.

@@ -81,12 +81,17 @@ impl AnimationPlayer {
             clip.validate(size)?;
             player.add_bound_clip(clip.clone(), texture, size);
         }
-        if saved
-            .current
-            .as_ref()
-            .is_some_and(|id| !player.clips.contains_key(id))
-        {
-            return Err("Missing saved animation clip".into());
+        if let Some(id) = &saved.current {
+            let clip = player.clips.get(id).ok_or("Missing saved animation clip")?;
+            let duration = clip.duration_seconds();
+            if saved.elapsed > duration
+                || (clip.loops && saved.elapsed >= duration)
+                || (!saved.started && saved.elapsed != 0.0)
+            {
+                return Err("Invalid saved animation clock".into());
+            }
+        } else if saved.elapsed != 0.0 || saved.started {
+            return Err("Stopped animation cannot have an active clock".into());
         }
         player.restore_graph(saved.graph.clone(), saved.current.as_deref())?;
         player.current.clone_from(&saved.current);
@@ -259,8 +264,26 @@ impl AnimationPlayer {
                 return;
             }
             if remaining <= 0.0 {
+                // The newly entered frame is already visible. Dispatch its event
+                // now, even when this tick has no leftover time in the new clip.
+                self.enter_boundary_frame();
                 return;
             }
+        }
+    }
+
+    fn enter_boundary_frame(&mut self) {
+        let Some(clip) = self.current.as_ref().and_then(|name| self.clips.get(name)) else {
+            return;
+        };
+        let duration = clip.duration_seconds();
+        if !clip.speed.is_finite() || clip.speed <= 0.0 || !duration.is_finite() || duration <= 0.0
+        {
+            return;
+        }
+        if let Some(frame) = clip.frames.first() {
+            self.events.extend(frame.events.clone());
+            self.started = true;
         }
     }
 }

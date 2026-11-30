@@ -52,6 +52,19 @@ bone rejects the whole update, including override clearing. Publishing a single
 instance also validates its skin dependencies. Unchanged malformed legacy skins
 do not block unrelated repairs.
 
+## Frame events and saved clocks
+
+A positive update reaching an exact loop or Next-clip boundary delivers the new
+first frame’s events in that tick, matching the visible frame. Its entry latch
+prevents a duplicate on the following tick or after a completed-tick game save.
+Paused/zero-speed entries remain silent until playback resumes; seek and zero or
+invalid dt do not replay entry events. During a crossfade, only the destination
+clip emits events.
+
+Restoration rejects elapsed clocks outside their clip, advanced unstarted clips,
+and active clocks on stopped players. Valid paused snapshots and completed
+one-shots holding their final frame still restore without a format change.
+
 ## Timed texture crossfades
 
 In **Inspector → Animation States**, set a transition's **Crossfade seconds**.

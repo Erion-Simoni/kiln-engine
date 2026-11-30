@@ -2756,3 +2756,19 @@ or bone-Transform availability changed. Reject the whole Apply/propagation befor
 publishing definitions, overrides or scenes. Unchanged legacy-invalid skins do not
 block unrelated repairs. Existing joint checks and bounded-attempt deferrals stay
 intact. No dependency, format/ABI change or new milestone is introduced.
+
+## ADR-0122 — Align boundary frame events and reject impossible saved clocks (2026-11-30)
+
+Continue A07 playback reliability. A positive update that reaches an exact loop or
+next-clip boundary makes the new first frame visible in that tick; enqueue its
+entry events in that same tick and latch entry so the next update cannot repeat
+them. Paused/zero-speed clip entries remain silent until playback resumes. Seek,
+stop, zero/invalid dt and fade source clocks remain silent as before. Retain the
+existing bounded crossing work and authored destination/reference event ownership.
+
+Restore validates the logical clock against its current clip: stopped players
+have zero elapsed time and no started latch, an unstarted clip cannot have
+advanced time, loop time stays strictly below its duration, and one-shots may hold
+at their duration. Reject impossible saves before replacing a live game; valid
+paused, looping, terminal, graph and fade snapshots keep their layout. No new
+fields, dependency, format/ABI change or milestone acceptance is introduced.

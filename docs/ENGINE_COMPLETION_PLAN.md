@@ -734,6 +734,12 @@ publishing, including single-instance Apply. This closes authoring defects, not
 release gates; A07 remains PARTIAL. See
 [dependency-safety evidence](evidence/A07_ANIMATION_DEPENDENCY_SAFETY.md).
 
+**A07 boundary-clock checkpoint 2026-11-30:** exact loop/Next entry events now
+match the visible frame in the current tick, without replay after pause/seek or
+completed-tick save/restore. Impossible saved clocks reject before live replacement;
+valid paused/terminal states remain compatible. A07 remains PARTIAL. See
+[boundary-clock evidence](evidence/A07_BOUNDARY_EVENTS_AND_CLOCKS.md).
+
 ### A08 — Complete 2D physics and character tools
 
 **Status:** PARTIAL. **Depends on:** A04, A06.
