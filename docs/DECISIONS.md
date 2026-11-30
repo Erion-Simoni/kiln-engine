@@ -2795,3 +2795,24 @@ contact/query/rebuild/serialization coverage and an exported sample with runtime
 checks. Bump the runtime contract to v18 for new serialized shape variants.
 Shape handles, controller slopes/stairs/one-way platforms, coyote/jump buffering,
 full physics save determinism and hardware acceptance remain separate A08 work.
+
+## ADR-0124 — Scene View collider handle transactions (2026-11-30)
+
+Continue A08 with direct shape handles for circle radius, rectangle half-extents,
+capsule radius/straight half-height and convex-polygon vertices. Use the existing
+letterboxed Scene View mapping, global TRS and shared collider scale convention.
+Grid snapping applies to local collider dimensions/vertices. Pointer offset at
+press is retained so grabbing the side of a handle does not jump the geometry.
+
+Gesture state is transient editor presentation. Dragging previews only the outline
+and handles; the authored project/ECS/save/recovery state remains untouched until
+release queues one validated SetPhysics component command and one undo entry.
+Escape, focus loss, hidden/changed canvas, selection/scene/body/pose changes, Play,
+locked/hidden/nested targets and invalid final geometry cancel without publishing.
+Invalid intermediate polygon positions retain the last valid outline with feedback.
+The tool owns pointer interaction while enabled, suppressing entity transform drags.
+Frame selection uses the collider boundary while this tool is enabled.
+
+Reuse existing component history/save/reopen and runtime data. No dependency,
+project/ABI change or runtime contract bump (v18). Character controller tools and
+full A08 acceptance remain separate. No deferred gate is retried by this work.

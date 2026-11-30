@@ -752,9 +752,12 @@ to add more planned features. Saved capsules and 3..16-point strict convex polyg
 now have Inspector selection/vertex editing, undo/redo, matching mirrored/scaled
 outlines and real native/browser solver geometry. Invalid scaled shapes are skipped
 without leaking bodies. Runtime contract v18 requires matching tools; old or matching
-physics-disabled SDKs reject before publishing output. A08 remains PARTIAL:
-viewport shape handles and controller/obstacle-course acceptance remain open. See
-[shape guide](COLLIDER_SHAPES_2D.md) and [evidence](evidence/A08_COLLIDER_SHAPES.md).
+physics-disabled SDKs reject before publishing output. Scene View handles now edit
+all four shapes with local snapping, preview-only gestures, cancellation and one
+component Undo entry. A08 remains PARTIAL: controller/obstacle-course acceptance
+remains open. See
+[shape guide](COLLIDER_SHAPES_2D.md), [shape evidence](evidence/A08_COLLIDER_SHAPES.md)
+and [handle evidence](evidence/A08_COLLIDER_HANDLES.md).
 
 ### A09 — Input, UI, localization and accessibility
 

@@ -34,6 +34,18 @@ impl TabViewer<'_> {
                         self.add_entity();
                     }
                     ui.checkbox(&mut self.physics_editor.show_scene_colliders, "Colliders");
+                    if matches!(tab, Tab::SceneView) {
+                        let enabled = !self.editing_locked() && !self.project_blocked && !self.anim_editor.cutscene.scene_preview;
+                        if ui.add_enabled(enabled, egui::SelectableLabel::new(self.shell.edit_colliders, "Edit Collider")).clicked() {
+                            self.finish_transform_edit();
+                            self.shell.edit_colliders = !self.shell.edit_colliders;
+                            self.shell.collider_gizmo.cancel();
+                            if self.shell.edit_colliders {
+                                self.shell.gizmos = true;
+                                self.physics_editor.show_scene_colliders = true;
+                            }
+                        }
+                    }
                     if ui.button("Frame (F)").clicked()
                         || (ui.input(|i| i.key_pressed(egui::Key::F))
                             && !ui.ctx().wants_keyboard_input())
@@ -119,7 +131,16 @@ impl TabViewer<'_> {
         // loop, which converts it to pixels and draws the scene
         // with the engine's sprite renderer.
         *self.scene_view_rect = Some(rect);
-        self.translation_canvas(ui, rect);
+        if !self.shell.gizmos || !self.physics_editor.show_scene_colliders {
+            self.shell.edit_colliders = false;
+        }
+        if self.shell.edit_colliders {
+            if matches!(tab, Tab::SceneView) {
+                self.collider_canvas(ui, rect);
+            }
+        } else {
+            self.translation_canvas(ui, rect);
+        }
         ui.painter().with_clip_rect(rect).text(
             rect.right_top() + egui::vec2(-10.0, 8.0),
             egui::Align2::RIGHT_TOP,
@@ -152,17 +173,27 @@ impl TabViewer<'_> {
                 {
                     continue;
                 }
-                let points: Vec<_> =
-                    crate::physics_inspector::collider_outline(pose.0, collider.shape)
-                        .into_iter()
-                        .filter_map(|point| {
-                            self.scene_camera.world_to_screen(
-                                point,
-                                [canvas.left(), canvas.top(), canvas.width(), canvas.height()],
-                            )
+                let shape = if matches!(tab, Tab::SceneView) {
+                    source
+                        .and_then(|id| {
+                            self.scenes
+                                .active_id()
+                                .and_then(|scene| self.shell.collider_gizmo.preview(scene, &id.0))
                         })
-                        .map(|point| egui::pos2(point[0], point[1]))
-                        .collect();
+                        .unwrap_or(collider.shape)
+                } else {
+                    collider.shape
+                };
+                let points: Vec<_> = crate::physics_inspector::collider_outline(pose.0, shape)
+                    .into_iter()
+                    .filter_map(|point| {
+                        self.scene_camera.world_to_screen(
+                            point,
+                            [canvas.left(), canvas.top(), canvas.width(), canvas.height()],
+                        )
+                    })
+                    .map(|point| egui::pos2(point[0], point[1]))
+                    .collect();
                 let color = if collider.is_sensor {
                     egui::Color32::YELLOW
                 } else {
@@ -174,6 +205,7 @@ impl TabViewer<'_> {
 
         // Draw gizmo mode indicator in the top-left of the scene view
         if self.shell.gizmos
+            && !self.shell.edit_colliders
             && !self.anim_editor.cutscene.scene_preview
             && self.gizmo.mode != GizmoMode::None
             && !self.selected_flags().hidden

@@ -801,7 +801,33 @@ impl<'a> TabViewer<'a> {
             else {
                 continue;
             };
-            let entity_bounds = if let Ok(sprite) = self.world.world_ref().get::<&Sprite>(entity) {
+            let collider_bounds = self
+                .shell
+                .edit_colliders
+                .then(|| {
+                    let collider = self
+                        .world
+                        .world_ref()
+                        .get::<&kiln_core::physics_data::Collider2D>(entity)
+                        .ok()?;
+                    let points =
+                        crate::physics_inspector::collider_outline(transform.0, collider.shape);
+                    points
+                        .into_iter()
+                        .map(|p| [p[0], p[1], p[0], p[1]])
+                        .reduce(|a, b| {
+                            [
+                                a[0].min(b[0]),
+                                a[1].min(b[1]),
+                                a[2].max(b[2]),
+                                a[3].max(b[3]),
+                            ]
+                        })
+                })
+                .flatten();
+            let entity_bounds = if let Some(bounds) = collider_bounds {
+                bounds
+            } else if let Ok(sprite) = self.world.world_ref().get::<&Sprite>(entity) {
                 sprite.world_bounds(transform.0)
             } else {
                 [

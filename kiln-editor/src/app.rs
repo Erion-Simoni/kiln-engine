@@ -1,4 +1,5 @@
 //! Main editor application and shared state; orchestration lives in app submodules.
+mod collider_canvas;
 mod documents;
 mod interaction;
 mod panels;
@@ -841,6 +842,7 @@ impl winit::application::ApplicationHandler for EditorApp {
                 }
             }
             WindowEvent::Focused(false) => {
+                self.shell.collider_gizmo.cancel();
                 if let Some(play) = self.play.as_mut() {
                     play.slice.host_mut().reset_ui_input();
                 }
@@ -864,6 +866,13 @@ impl winit::application::ApplicationHandler for EditorApp {
         } = event
         {
             if key == Key::Named(NamedKey::Escape)
+                && self.shell.edit_colliders
+                && !self.shell.quick_actions.open
+                && !self.shell.collider_gizmo.cancel()
+            {
+                self.shell.edit_colliders = false;
+            }
+            if key == Key::Named(NamedKey::Escape)
                 && self.transform_edit.is_some()
                 && !self.shell.quick_actions.open
             {
@@ -872,6 +881,8 @@ impl winit::application::ApplicationHandler for EditorApp {
             if !response.consumed && !self.shell.quick_actions.open {
                 match key {
                     Key::Character(key) if ["q", "w", "e", "r"].contains(&key.as_str()) => {
+                        self.shell.edit_colliders = false;
+                        self.shell.collider_gizmo.cancel();
                         self.finish_transform_edit();
                         self.gizmo.mode = match key.as_str() {
                             "q" => GizmoMode::None,

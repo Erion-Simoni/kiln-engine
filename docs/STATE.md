@@ -1,70 +1,68 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current checkpoint: A08 authored collider shapes,
-2026-11-30, following b2ecb25. User requested more planned features; ADR-0123 records
-advancing to A08 for this session. A08 remains PARTIAL; earlier gates remain partial/
-deferred. Full 3D remains behind G2D. Maximum three focused attempts per blocker.
+Branch fix/a01-ci-baseline. Current checkpoint: A08 Scene View collider handles,
+2026-11-30, following 86dccbd. Continue A08 under the user's request for planned
+features; ADR-0124 records this batch. A08 remains PARTIAL; earlier gates remain
+partial/deferred. Full 3D remains behind G2D. Maximum three attempts per blocker.
 
 ## Done
 
-- Added saved Capsule and ConvexPolygon collider variants. Polygons contain 3..16
-  strict convex vertices in either winding, with bounded private Copy storage and
-  plain point-list serialization. Concave/crossing/duplicate/collinear/nonfinite
-  geometry refuses; polygon coordinate bound is +/-1,000,000 local/scaled units.
-- Inspector capsule radius/straight height and polygon point/add/remove editing,
-  existing component Undo/Redo, Save/reopen and matching Scene View outlines.
-  Re-selecting a shape preserves dimensions; narrow Inspector controls wrap.
-- Shared scaled-shape helper keeps actual Rapier geometry and outlines consistent,
-  including signed polygon mirrors and capsule max-axis radius/Y-segment scale.
-  Overflow/singular scales skip safely; body allocation follows successful hull
-  construction, avoiding orphan bodies on failed collider generation.
-- Added samples/collider_shapes with real ray/interior/corner/contact checks.
-  Shared CI catalog now has 20 scenarios, preserving the prior 19. Added a native
-  authoring replay/CI artifacts, plus previously missing A07/A08 export receipts.
-  Portable packaging is configured to include examples/collider_shapes.
-- Runtime contract bumped to v18. Native tools and default browser SDK rebuilt.
-  Old v17 SDK kept at target/a08-prior-web-runtime-v17/. A matched physics-disabled
-  v18 SDK at target/a08-no-physics-runtime/ supports capability rejection coverage.
-- New guide COLLIDER_SHAPES_2D.md, current physics/browser/version/navigation/progress
-  docs and evidence/A08_COLLIDER_SHAPES.md updated. Historical receipts remain intact.
+- Scene View Edit Collider tool: circle radius, rectangle half-extents, capsule
+  radius/straight height and convex-polygon vertices. Mapping handles rotation,
+  scale, signed polygon mirrors, letterboxing and DPI. Local-unit grid snapping,
+  pointer-offset preservation, positive minimum sizes and zero capsule segment.
+- Preview-only drafts never mutate scene/ECS. Release creates one validated
+  SetPhysics component/Undo transaction, including release outside the canvas.
+  Save/recovery reads committed geometry. Transform/body/material/mask data stays
+  intact. Invalid polygons retain the last valid outline but invalid release cancels.
+- Escape/Undo, focus loss, changed canvas/camera, selection/scene/project/body/pose,
+  Play and protected targets cancel drafts. Hidden/locked/nested/multi-selection
+  and duplicate Physics targets are ineligible. Q/W/E/R exit to transform tools;
+  transform gestures are suppressed while shape editing. Frame fits the collider.
+- Native handle replay added to CI with evidence artifacts; guide, active plan
+  checkpoint and evidence/A08_COLLIDER_HANDLES.md updated. Runtime contract remains
+  v18; no dependency or project format change.
+- Previous batch retained: persistent capsules and bounded 3..16-point strict
+  convex polygons, Inspector controls, shared scaled geometry, real Rapier
+  query/contact support, sample and 20-case native/browser catalog.
 
 ## Executed validation
 
-- Final full locked Rust workspace: 989 passing tests, including 13 new cases.
-  Native Python discovery: 55 pass. just check, strict default/opt-out WASM Clippy,
-  native editor/CLI/player and default browser SDK builds pass.
-- Actual Inspector authoring replay passed first run: edit radius, switch to
-  polygon, add vertex, exact Undo/Redo, untouched scripts/other entities and exact
-  normal-close/restart properties. Scene View outline screenshots retained.
-- Four relocated native/browser pixel replays pass: new collider geometry/contact
-  sample and advanced-animation regression. New marker has exact bounds
-  [144,14,176,46]; actual fade/tree mixed textures remain verified.
-- Existing browser physics gameplay/save/reload/scene/joint/tile regression passes.
-  Old v17 SDK and matched v18 physics-disabled SDK each reject new sample export
-  without publishing output. Logs/receipts are under target/a08-*.
-- Initial sample used a sensor for a ray check excluding sensors; corrected fixture.
-  Dedicated sensor tests pass. No checks/gates weakened. Final pre-commit just check,
-  Python discovery/syntax, CI YAML and whitespace checks pass; all 435 local
-  documentation links resolve.
+- 1,001 full locked Rust workspace tests pass (12 new handle/gesture tests).
+  55 Python tests pass. just check, strict default/opt-out WASM Clippy and native
+  editor/CLI/player builds pass. CI YAML and new replay syntax parse successfully.
+  Final pre-commit just check/Python discovery/whitespace checks pass; all 439
+  local documentation links resolve.
+- Actual Scene View replay passes first run after coordinate probe: radius/height,
+  polygon vertex, snap, Save during pointer-held draft, Escape/history, one-step
+  Undo/Redo, untouched transforms/components/other entities/script bytes, exact
+  normal-close/restart. Frame screenshot shows the enlarged collider in view.
+- Existing Inspector authoring/history/restart replay passes unchanged.
+- Four relocated export pixel replays pass: collider_shapes and advanced_animation,
+  each native/browser. Collider query/contact marker retains exact bounds
+  [144,14,176,46]; animation retains intermediate fade/tree mixed textures.
+- Generated logs under target/a08-handles-*.log; GUI receipts/screenshots under
+  target/a08-collider-handles/ and target/a08-collider-authoring/; export receipts
+  under target/a08-handles-exports/.
 
 ## Open / deferred
 
-- A08 next: Scene View shape handles; character controller slope/stair/moving/
-  one-way platform tools, coyote time/jump buffering/wall checks; full authored
-  obstacle-course/rate/save-load acceptance. New geometry is not a full controller.
+- A08 next: character controller slope/stair/moving/one-way platform tools, coyote
+  time/jump buffering/wall checks; full authored obstacle-course/rate/save-load
+  acceptance. Collider shapes/handles do not complete character controllers.
 - A07 advanced animation implemented; full OS authoring/reimport, external rig
   import and hardware/performance acceptance remain open. A05/A06 gaps remain.
 - A04 source widget gate exhausted three attempts; saved-physics pose divergence
-  remains. A03 identity/override/crash-transaction and A02 combined inspector gates
+  remains. A03 identity/override/crash-transaction and A02 combined Inspector gates
   remain deferred. Exact future physics replay is not claimed by geometry saves.
 - Browser sprite_offscreen/sprite_overflow screenshot timeouts remain blocked,
   not passed. Their assertions and strict first-failure CI behavior are unchanged.
-- Preserve compatibility APIs, regression samples/history, current/prior SDKs,
-  tool/build caches, recovery sidecars and user saves. Use matching v18 tools/SDK;
-  old runtime contracts intentionally reject before export publication.
+- Preserve compatibility APIs, samples/history, SDKs, caches, recovery and saves.
+  Use matching v18 tools/SDK. Prior v17 SDK and matched v18 no-physics SDK remain
+  under target/a08-prior-web-runtime-v17/ and target/a08-no-physics-runtime/.
 
 ## Next
 
-Continue A08 under the current feature request. Keep remaining acceptance explicit;
-finish independent features/checks and skip documented blockers after bounded
-attempts. Do not start A09 unasked. G2D still gates integrated 3D work.
+Continue A08 controller tools and an authored obstacle course. Finish independent
+features/checks and skip documented blockers after bounded attempts. Do not start
+A09 unasked. G2D still gates integrated 3D work.

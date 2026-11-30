@@ -7,6 +7,7 @@ mod asset_shelf;
 pub mod assets;
 pub mod audio_editor;
 pub mod build_panel;
+pub mod collider_gizmo;
 pub mod component_command;
 pub mod cutscene;
 pub mod cutscene_editor;
