@@ -15,6 +15,14 @@ poses. **Apply Skinned Mesh** validates and records one undoable component edit.
 Project save/reopen retains geometry, triangles, references and binds. Removing a
 referenced bone or its Transform rejects; remove/rebind the skin first.
 
+Copy the rig root (with its skin below it), or select both the skin and its bones,
+to paste an independent rig. Bone IDs within the selection are remapped to the
+new entities; captured binds and weights stay unchanged. The copied bones carry
+the paste offset once. Copying only a mesh retains its existing external bone
+bindings; those bones must exist in the destination scene. Missing dependencies
+reject the paste without changing the scene or history. Self-bound bones also
+follow the new owner when duplicating or using the document prefab commands.
+
 The renderer performs linear-blend skinning from current world bone transforms
 and inverse binds. Vertices shared by triangles deform continuously. Textured
 triangles use the existing material, culling, painter-order and prepared-view
@@ -62,6 +70,8 @@ undo/redo and project persistence apply. Duplicate/nonfinite thresholds reject.
 `set_animation_parameter` now automatically chooses and blends the two adjacent
 clips. Outside the threshold range it clamps to an endpoint. Changing the value
 preserves playback time; scripts do not need to switch clips or compute weights.
+Finite thresholds and parameters remain supported even when the interval spans
+the full f64 range; interpolation avoids overflowing the threshold difference.
 Children synchronize to the state's reference clip normalized phase; the reference
 clip's duration and speed define their shared clock. That reference
 owns events, preventing duplicate child events. Live parameters and graph state

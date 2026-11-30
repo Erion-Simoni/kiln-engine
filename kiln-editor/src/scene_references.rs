@@ -111,14 +111,25 @@ pub(crate) fn require_changed_joints(
     Ok(())
 }
 
-pub(crate) fn remap_joint_owner(entity: &mut Entity, original_id: &str) {
+/// Redirect self-references when an entity receives a new stable identity.
+pub(crate) fn remap_owner_references(entity: &mut Entity, original_id: &str) {
     for component in &mut entity.components {
-        if let Component::Joint { joint } = component {
-            for endpoint in [&mut joint.entity_a, &mut joint.entity_b] {
-                if endpoint == original_id {
-                    *endpoint = entity.id.clone();
+        match component {
+            Component::Joint { joint } => {
+                for endpoint in [&mut joint.entity_a, &mut joint.entity_b] {
+                    if endpoint == original_id {
+                        *endpoint = entity.id.clone();
+                    }
                 }
             }
+            Component::SkinnedMesh { mesh } => {
+                for bone in &mut mesh.bones {
+                    if bone.entity == original_id {
+                        bone.entity = entity.id.clone();
+                    }
+                }
+            }
+            _ => {}
         }
     }
 }

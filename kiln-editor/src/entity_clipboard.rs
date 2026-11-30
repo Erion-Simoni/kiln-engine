@@ -6,6 +6,9 @@ use std::collections::{HashMap, HashSet};
 pub(crate) const PREFIX: &str = "KILN_ENTITIES_V1\n";
 const LIMIT: usize = 8 * 1024 * 1024;
 
+#[cfg(test)]
+mod skin_tests;
+
 #[derive(Serialize, Deserialize)]
 struct Clipboard {
     project: String,
@@ -143,6 +146,15 @@ pub(crate) fn paste(
                             *endpoint = id.clone();
                         }
                     }
+                }
+                Component::SkinnedMesh { mesh } => {
+                    for bone in &mut mesh.bones {
+                        if let Some(id) = remap.get(&bone.entity) {
+                            bone.entity = id.clone();
+                        }
+                    }
+                    // Binds describe the original world rest pose. The copied
+                    // bones carry the paste offset; rebinding would apply it twice.
                 }
                 Component::PrefabInstance {
                     prefab_id,

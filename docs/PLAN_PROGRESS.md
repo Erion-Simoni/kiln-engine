@@ -1,6 +1,6 @@
 # Implementation and acceptance progress
 
-Updated 2026-11-28 on `fix/a01-ci-baseline`, after d1cf356 and the project cleanup checkpoints. The
+Updated 2026-11-30 on `fix/a01-ci-baseline`, after d1cf356 and the project cleanup checkpoints. The
 [engine completion plan](ENGINE_COMPLETION_PLAN.md) owns milestone status and
 release gates. This summary separates available features from acceptance work.
 G2D has not passed; full 3D remains paused. Historical checkpoints below retain
@@ -21,6 +21,10 @@ their original dates and claims as evidence of incremental work.
 Project maintenance now separates editor orchestration/panels, isolates legacy
 animation helpers and shares native/browser export scenario configuration. This
 does not change milestone acceptance; see [cleanup evidence](evidence/PROJECT_CLEANUP.md).
+
+A07 reliability fixes remap copied skin bones and self-bindings and keep extreme
+blend ranges finite. Real editor cross-scene rig copy/save/reopen and matching
+native/browser export checks pass; see [reliability evidence](evidence/A07_COPY_AND_BLEND_RELIABILITY.md).
 
 Recent checkpoint history:
 

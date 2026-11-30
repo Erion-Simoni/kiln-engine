@@ -514,7 +514,10 @@ fn propagate_prefab_unchecked(
                 });
             let mut propagated = prefab.root_entity.clone();
             propagated.id = entity.id.clone();
-            crate::scene_references::remap_joint_owner(&mut propagated, &prefab.root_entity.id);
+            crate::scene_references::remap_owner_references(
+                &mut propagated,
+                &prefab.root_entity.id,
+            );
             propagated.name = entity.name.clone();
             propagated.components.retain(|component| {
                 !matches!(
@@ -589,7 +592,7 @@ fn apply_prefab_unchecked(
         .ok_or("Prefab definition is missing")?;
     let mut root = scene.entities[*index].clone();
     root.id = definition.root_entity.id.clone();
-    crate::scene_references::remap_joint_owner(&mut root, entity_id);
+    crate::scene_references::remap_owner_references(&mut root, entity_id);
     root.name = definition.root_entity.name.clone();
     root.components.retain(|component| {
         !matches!(
@@ -617,7 +620,10 @@ fn apply_prefab_unchecked(
             }
             let mut propagated = updated.root_entity.clone();
             propagated.id = instance.id.clone();
-            crate::scene_references::remap_joint_owner(&mut propagated, &updated.root_entity.id);
+            crate::scene_references::remap_owner_references(
+                &mut propagated,
+                &updated.root_entity.id,
+            );
             propagated.name = instance.name.clone();
             let parent = instance
                 .components

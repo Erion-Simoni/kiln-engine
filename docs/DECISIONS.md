@@ -2725,3 +2725,19 @@ the generated-atlas workflow and all unrelated editor/widget checks in place.
 Dry-run plans and runner tests cover environment isolation, malformed cases,
 platform differences and failure handling; actual native/browser replays validate
 execution. No dependency, feature expansion or acceptance-gate relaxation.
+
+## ADR-0120 — Preserve skin references in entity copies and finite tree weights (2026-11-30)
+
+Continue A07 defect fixes without starting a new milestone. Entity clipboard
+transactions remap skin bone identities alongside selected hierarchy entities.
+World bind transforms remain unchanged: the copied bones' existing paste offset
+moves the mesh once. A mesh copied alone retains external bones when they exist
+in the destination; missing dependencies reject the staged edit without changing
+scene/history. Duplicate and prefab owner remapping also remap self-bound skin
+bones, leaving external bone identities intact. No automatic rebinding or format
+migration is introduced.
+
+Finite blend-tree thresholds may span the entire f64 range. Compute overflowing
+interval ratios in half-scaled coordinates so valid finite parameters never turn
+into NaN texture weights. Preserve endpoint selection and ordinary interpolation.
+No dependencies, runtime contract bump or relaxation of acceptance gates.

@@ -52,8 +52,18 @@ impl BlendTree {
     pub fn samples(&self, value: f64) -> (&str, &str, f32) {
         for pair in self.points.windows(2) {
             if value < pair[1].threshold {
-                let w = ((value - pair[0].threshold) / (pair[1].threshold - pair[0].threshold))
-                    .clamp(0.0, 1.0);
+                let low = pair[0].threshold;
+                let high = pair[1].threshold;
+                let span = high - low;
+                let w = if value <= low {
+                    0.0
+                } else if span.is_infinite() {
+                    // Valid finite thresholds can still overflow on subtraction.
+                    // Halving first keeps numerator and denominator finite.
+                    (value * 0.5 - low * 0.5) / (high * 0.5 - low * 0.5)
+                } else {
+                    (value - low) / span
+                };
                 return (&pair[0].clip, &pair[1].clip, w as f32);
             }
         }

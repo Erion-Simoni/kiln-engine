@@ -1,73 +1,67 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current checkpoint: project cleanup batch 2,
-2026-11-28, following 4295412. User asked to continue and clean the project.
-This is maintenance of the current 2D/A07 checkpoint; A08 was not started.
-A05/A06/A07 release acceptance stays PARTIAL; full 3D remains behind G2D.
-At most three focused attempts per blocked check. A03/A04 gates remain deferred.
+Branch fix/a01-ci-baseline. Current checkpoint: A07 rig-copy and blend reliability,
+2026-11-30, following 5f430f8. User asked to continue other fixes after cleanup.
+A07 remains PARTIAL; A08 was not started. G2D still gates full 3D.
+At most three focused attempts per blocked check. Deferred A02/A03/A04 gates and
+blocked browser stress screenshots were not retried.
 
 ## Done
 
-- Split kiln-editor/src/app.rs from 7555 to 995 lines. Shared state, construction
-  and window lifecycle remain in app.rs; private modules hold document commands,
-  play sessions, interaction, rendering and existing play tests. A small dock
-  dispatcher routes the 27 widget bodies to scene, inspector, project, scripting,
-  animation, gameplay and tool modules. Ownership and public APIs are unchanged.
-- Isolated legacy kiln-anim helper primitives in compat.rs, retaining the same
-  root re-exports and field layouts. No dependency, ABI or save format change.
-  Runtime contract remains v17. ADR-0119 records the maintenance boundaries.
-- Replaced 30 repeated CI steps with two serial runner invocations backed by one
-  19-scenario JSON catalog. Preserved all 38 native/browser case environments,
-  assertion flags, evidence paths and execution order, including stress/camera
-  setup, browser audio, intermediate blends and keyboard/pointer phases. All
-  unrelated CI actions/jobs/widget checks and generated-atlas workflow remain.
-  Runner is standard-library Python; no new dependency or assertion relaxation.
-- Added six runner guardrail tests covering environment isolation, first-failure
-  handling, generated fixtures, malformed cases and backend differences.
-- Reconciled getting-started instructions, updated REPOSITORY_GUIDE.md and added
-  tests/exports/README.md. Previous cleanup corrected release status/navigation
-  and extracted animation host calls; these changes remain intact.
-- Pruned one additionally identified nested v2 SDK after archiving its manifest.
-  Across both cleanup batches, 14 obsolete SDK copies removed, 687.7 MiB freed.
-  Current v17, previous v16, toolchains/build caches, evidence and user state kept.
-  Inventories target/cleanup-obsolete-runtime-report.json and
-  target/cleanup2-obsolete-runtime-report.json; manifests target/cleanup-runtime-manifests/.
+- Fixed entity clipboard skin bindings: copied bones map to copied identities,
+  allowing independent deformation and complete-rig paste into an empty scene.
+  World bind transforms/weights/topology remain unchanged; existing paste offset
+  moves copied bones and mesh once. Mesh-only copies retain external bones when
+  present; missing dependencies reject without partial scene/history publication.
+- Expanded the existing document owner-reference helper to remap self-bound skin
+  bones during Duplicate and prefab instantiate/apply/propagate/revert. External
+  bone identities and existing joint remapping remain intact.
+- Fixed automatic blend-tree interpolation when finite thresholds span an
+  overflowing f64 difference. Half-scaled arithmetic retains finite weights.
+  Endpoint/ordinary behavior, save formats and runtime contract v17 are unchanged.
+- Six new Rust regression tests cover rig ownership/deformation, cross-scene and
+  partial selection, atomic rejection, bind/offset preservation, undo/redo/reopen,
+  duplicate/prefab self-reference lifecycle and extreme saved blend weights.
+- Added tests/native/skin_clipboard_smoke.py and native CI invocation/artifacts.
+  Updated the advanced guide/completion plan and ADR-0120. Full evidence is
+  evidence/A07_COPY_AND_BLEND_RELIABILITY.md.
+- Previous cleanup checkpoints remain intact: focused editor modules, shared
+  19-case native/browser export catalog, legacy API compatibility module, accurate
+  release documentation and 687.7 MiB of identified obsolete SDKs removed.
 
 ## Executed validation
 
-- just check passes. Full locked Rust workspace: 953 tests passed. Native Python
-  discovery: 55 tests passed. Strict default and opt-out WASM Clippy both pass.
-  Native editor/CLI/player builds pass.
-- Editor startup replay passes, including delayed first render and floating Source
-  reopen. Foreground Animation panel replay passes: real clip saved, source files
-  unchanged. First attempt exposed stale test click coordinates predating the rig
-  shortcut; corrected only those coordinates and the second attempt passed.
-- CI parity audit confirms all 38 case configurations and unrelated CI settings
-  match the previous workflow. Widget-body comparison confirms extraction with
-  formatting-only differences. Local documentation link audit: 418 paths, none missing.
-  Final pre-commit just check and whitespace checks pass.
-- All 19 native and 17 browser catalog exports pass. Browser sprite_offscreen/sprite_overflow
-  screenshot stabilization timeouts remain blocked (one attempt each). Continued
-  other cases serially via explicit selection; CI retains strict first-failure behavior.
-- Export replay results and final pre-commit validation are recorded in
-  evidence/PROJECT_CLEANUP.md. Generated logs/receipts remain under target/cleanup2-*.
+- Full locked Rust workspace: 959 passing tests. Python native discovery: 55 pass.
+  just check and final pre-commit verification pass; 420 local doc links resolve.
+- Strict default and opt-out WASM Clippy pass. Native editor/CLI/player and matching
+  browser SDK rebuild pass. Runtime contract remains v17.
+- Actual editor rig clipboard replay passed first attempt: Hierarchy Copy/Paste,
+  new bone IDs, source unchanged, one-step undo/redo, paste into an empty second
+  scene, save and restart preserve the complete project.
+- Six actual relocated exports pass: advanced_animation, rigged_cutscene and an
+  extreme-threshold fixture, each native/browser. Texture fade/tree intermediate
+  pixels and final mesh bounds verified; browser rig audio starts exactly once.
+  Execution scope is Linux Xvfb/software graphics and Chromium/SwiftShader.
+- Before-fix failures and new receipts/logs live under target/a07-fixes-* and
+  target/a07-skin-clipboard/. No test assertions/timeouts or release gates weakened.
 
 ## Open / deferred
 
-- Cleanup preserves feature and release status. A07 has soft multi-influence meshes,
-  texture crossfades, automatic 1D clip trees, property timelines, audio/signal cues,
-  Scene View preview and FK/IK. Full OS authoring/reimport, external rig import and
-  physical hardware/performance acceptance remain open. Two-texture/1D limits are
-  documented in ADVANCED_ANIMATION_2D.md. Earlier A05/A06 acceptance gaps remain.
-- A04 source widget gate stopped after three attempts; saved-physics pose divergence
+- A07 implemented features include soft skins, texture crossfades, 1D blend trees,
+  property timelines, cues, Scene View preview and FK/IK. Full OS authoring/reimport,
+  external rig import and hardware/performance acceptance remain open. Two-texture
+  and 1D limits remain in ADVANCED_ANIMATION_2D.md; A05/A06 acceptance gaps remain.
+- A04 source widget gate exhausted three attempts; saved-physics pose divergence
   remains. A03 identity/override/crash-transaction and A02 combined inspector gates
-  stay deferred. No release/certification or full 3D acceptance claimed.
-- Further API migration or host decomposition can be separate maintenance work.
-  Do not delete compatibility APIs, small regression samples, historical evidence,
-  caches or recovery/user-save state just to reduce repository size.
+  remain deferred. Broader prefab/legacy API migration is separate from these
+  targeted document skin-reference fixes.
+- Previous cleanup browser sprite_offscreen/sprite_overflow screenshot stabilization
+  timeouts remain blocked, not marked passed. Their CI assertions are unchanged.
+- Preserve public compatibility APIs, regression samples, historical evidence,
+  current/prior SDKs, build/tool caches and recovery/user-save state.
 
 ## Next
 
-The requested editor/CI/compatibility/documentation cleanup is implemented. Resume
-user-directed feature or acceptance work from ENGINE_COMPLETION_PLAN.md; do not
-start A08 or retry deferred gates without direction. Full 3D requires G2D.
+Continue user-directed fixes within the current plan. Do not start A08 or retry
+bounded-attempt deferred gates without direction. New milestones require explicit
+scope; current acceptance status remains honest and full 3D requires G2D.

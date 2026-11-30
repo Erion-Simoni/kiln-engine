@@ -240,3 +240,175 @@ fn mesh_and_fade_survive_logical_game_save() {
         .is_some());
     assert!(other.world_ref().get::<&Sprite>(h).unwrap().blend.is_some());
 }
+
+#[test]
+fn duplicate_skin_remaps_its_owner_bone_without_rebinding_other_bones() {
+    use kiln_editor::{
+        entity_command::{EntityCommand, EntityEdit},
+        history::SceneHistory,
+    };
+    let mut p = project();
+    let mut scene = p.scenes["main"].clone();
+    // A sprite can itself be one of its skin's bones.
+    let owner = scene.entities.iter_mut().find(|e| e.id == "skin").unwrap();
+    for component in &mut owner.components {
+        if let Component::SkinnedMesh { mesh } = component {
+            mesh.bones[0].entity = "skin".into();
+            mesh.bones[0].pose = mesh.bind.clone();
+        }
+    }
+    p.scenes.insert("main".into(), scene.clone());
+    let mut history = SceneHistory::new();
+    let id = EntityCommand {
+        scene_id: "main".into(),
+        edit: EntityEdit::Duplicate {
+            entity_id: "skin".into(),
+        },
+    }
+    .execute(&mut scene, &p, &mut history)
+    .unwrap()
+    .unwrap();
+    let copied = scene.entities.iter().find(|e| e.id == id).unwrap();
+    let copied_mesh = copied
+        .components
+        .iter()
+        .find_map(|c| match c {
+            Component::SkinnedMesh { mesh } => Some(mesh),
+            _ => None,
+        })
+        .unwrap();
+    assert_eq!(copied_mesh.bones[0].entity, id);
+    assert_eq!(copied_mesh.bones[1].entity, "lower");
+    copied_mesh.validate_scene(&scene).unwrap();
+}
+
+#[test]
+fn extreme_finite_tree_parameters_produce_finite_saved_texture_weights() {
+    let p = project();
+    let mut graph = p.scenes["main"]
+        .entities
+        .iter()
+        .find(|e| e.id == "tree")
+        .unwrap()
+        .components
+        .iter()
+        .find_map(|c| match c {
+            Component::AnimationGraph { graph } => Some(graph.clone()),
+            _ => None,
+        })
+        .unwrap();
+    let points = &mut graph.blend_trees.get_mut("move").unwrap().points;
+    points[0].threshold = -f64::MAX;
+    points[1].threshold = f64::MAX;
+    let mut a = player();
+    a.bind_graph(graph).unwrap();
+    let mut sprite = Sprite::new(1.0, 1.0, 1.0, 1.0);
+    for (parameter, expected) in [(0.0, 0.5), (f64::MAX / 2.0, 0.75), (-f64::MAX / 2.0, 0.25)] {
+        a.set_graph_parameter("speed", parameter).unwrap();
+        a.apply_to_sprite(&mut sprite);
+        assert_eq!(
+            sprite.blend.as_ref().map(|blend| blend.weight),
+            Some(expected)
+        );
+        let saved = a.snapshot().unwrap();
+        let restored = AnimationPlayer::restore_snapshot(&saved, |path| {
+            Some((
+                if path.contains("red") {
+                    TextureId(1)
+                } else {
+                    TextureId(2)
+                },
+                [1, 1],
+            ))
+        })
+        .unwrap();
+        restored.apply_to_sprite(&mut sprite);
+        assert_eq!(
+            sprite.blend.as_ref().map(|blend| blend.weight),
+            Some(expected)
+        );
+    }
+}
+
+#[test]
+fn prefab_skin_self_binding_survives_instantiate_apply_revert_and_reopen() {
+    use kiln_editor::{
+        editing,
+        entity_command::{EntityCommand, EntityEdit},
+        history::SceneHistory,
+    };
+    let mut p = project();
+    let mut scene = p.scenes["main"].clone();
+    let mut root = scene
+        .entities
+        .iter()
+        .find(|e| e.id == "skin")
+        .unwrap()
+        .clone();
+    for c in &mut root.components {
+        if let Component::SkinnedMesh { mesh } = c {
+            mesh.bones[0].entity = root.id.clone();
+            mesh.bones[0].pose = mesh.bind.clone();
+        }
+    }
+    p.prefabs.insert(
+        "skin-prefab".into(),
+        kiln_core::Prefab {
+            id: "skin-prefab".into(),
+            name: "Skin".into(),
+            root_entity: root,
+        },
+    );
+    let mut history = SceneHistory::new();
+    let id = EntityCommand {
+        scene_id: "main".into(),
+        edit: EntityEdit::InstantiatePrefab {
+            prefab_id: "skin-prefab".into(),
+            position: [192.0, 120.0],
+        },
+    }
+    .execute(&mut scene, &p, &mut history)
+    .unwrap()
+    .unwrap();
+    fn assert_binding(entity: &kiln_core::Entity) {
+        let mesh = entity
+            .components
+            .iter()
+            .find_map(|c| match c {
+                Component::SkinnedMesh { mesh } => Some(mesh),
+                _ => None,
+            })
+            .unwrap();
+        assert_eq!(mesh.bones[0].entity, entity.id);
+        assert_eq!(mesh.bones[1].entity, "lower");
+    }
+    assert_binding(scene.entities.iter().find(|e| e.id == id).unwrap());
+    p.scenes.insert("main".into(), scene);
+    let definition = editing::apply_prefab_instance_to_definition(&mut p, "main", &id).unwrap();
+    assert_binding(&definition.root_entity);
+    assert_binding(
+        p.scenes["main"]
+            .entities
+            .iter()
+            .find(|e| e.id == id)
+            .unwrap(),
+    );
+    let p = Project::from_toml(&p.to_toml().unwrap()).unwrap();
+    let mut scene = p.scenes["main"].clone();
+    EntityCommand {
+        scene_id: "main".into(),
+        edit: EntityEdit::RevertPrefabOverrides {
+            entity_id: id.clone(),
+        },
+    }
+    .execute(&mut scene, &p, &mut history)
+    .unwrap();
+    assert_binding(scene.entities.iter().find(|e| e.id == id).unwrap());
+    for entity in &scene.entities {
+        for component in &entity.components {
+            if let Component::SkinnedMesh { mesh } = component {
+                mesh.validate_scene(&scene).unwrap();
+            }
+        }
+    }
+}

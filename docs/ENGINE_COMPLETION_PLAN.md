@@ -719,6 +719,14 @@ and external rig imports remain separate A07 acceptance work; A07 stays PARTIAL.
 See [advanced guide](ADVANCED_ANIMATION_2D.md) and
 [evidence](evidence/A07_ADVANCED_ANIMATION.md).
 
+**A07 reliability checkpoint 2026-11-30:** rig clipboard operations remap copied
+soft-skin bone references while preserving bind data. Cross-scene pastes no longer
+require the original bones when the complete rig is copied. Duplicate/document
+prefab operations remap self-bound bones. Extreme finite blend ranges retain valid
+texture weights rather than overflowing. These are defect fixes to the bounded
+workflow; release acceptance remains PARTIAL. See
+[reliability evidence](evidence/A07_COPY_AND_BLEND_RELIABILITY.md).
+
 ### A08 — Complete 2D physics and character tools
 
 **Status:** PARTIAL. **Depends on:** A04, A06.
