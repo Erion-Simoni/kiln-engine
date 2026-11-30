@@ -2725,3 +2725,94 @@ the generated-atlas workflow and all unrelated editor/widget checks in place.
 Dry-run plans and runner tests cover environment isolation, malformed cases,
 platform differences and failure handling; actual native/browser replays validate
 execution. No dependency, feature expansion or acceptance-gate relaxation.
+
+## ADR-0120 — Preserve skin references in entity copies and finite tree weights (2026-11-30)
+
+Continue A07 defect fixes without starting a new milestone. Entity clipboard
+transactions remap skin bone identities alongside selected hierarchy entities.
+World bind transforms remain unchanged: the copied bones' existing paste offset
+moves the mesh once. A mesh copied alone retains external bones when they exist
+in the destination; missing dependencies reject the staged edit without changing
+scene/history. Duplicate and prefab owner remapping also remap self-bound skin
+bones, leaving external bone identities intact. No automatic rebinding or format
+migration is introduced.
+
+Finite blend-tree thresholds may span the entire f64 range. Compute overflowing
+interval ratios in half-scaled coordinates so valid finite parameters never turn
+into NaN texture weights. Preserve endpoint selection and ordinary interpolation.
+No dependencies, runtime contract bump or relaxation of acceptance gates.
+
+## ADR-0121 — Guard animation dependencies before authoring publication (2026-11-30)
+
+Continue A07 reliability work. Use one typed core clip-dependency index for scene
+and dormant-prefab sprites, state graphs, blend-tree children, resource overrides
+and next-clip links. Atlas rebuild validation and the project-aware Animation
+Editor use that index; generated clips remain recipe-owned. Deletion controls
+explain blockers rather than silently invalidating a saved graph or recipe.
+Legacy standalone clip-panel APIs remain compatible without project context.
+
+Prefab staging also validates new/changed skins and unchanged skins whose Sprite
+or bone-Transform availability changed. Reject the whole Apply/propagation before
+publishing definitions, overrides or scenes. Unchanged legacy-invalid skins do not
+block unrelated repairs. Existing joint checks and bounded-attempt deferrals stay
+intact. No dependency, format/ABI change or new milestone is introduced.
+
+## ADR-0122 — Align boundary frame events and reject impossible saved clocks (2026-11-30)
+
+Continue A07 playback reliability. A positive update that reaches an exact loop or
+next-clip boundary makes the new first frame visible in that tick; enqueue its
+entry events in that same tick and latch entry so the next update cannot repeat
+them. Paused/zero-speed clip entries remain silent until playback resumes. Seek,
+stop, zero/invalid dt and fade source clocks remain silent as before. Retain the
+existing bounded crossing work and authored destination/reference event ownership.
+
+Restore validates the logical clock against its current clip: stopped players
+have zero elapsed time and no started latch, an unstarted clip cannot have
+advanced time, loop time stays strictly below its duration, and one-shots may hold
+at their duration. Reject impossible saves before replacing a live game; valid
+paused, looping, terminal, graph and fade snapshots keep their layout. No new
+fields, dependency, format/ABI change or milestone acceptance is introduced.
+
+## ADR-0123 — A08 authored capsule and convex polygon colliders (2026-11-30)
+
+The user's request to add more from the plan authorizes advancing to A08 for this
+session; earlier release gates remain partial/deferred. Implement saved vertical
+capsules and strict convex polygons with 3..16 vertices, Inspector controls and
+matching Scene View outlines through the existing physics component transaction.
+Keep Collider2D/ColliderShape Copy by using bounded polygon storage internally;
+serialize ordinary variable-length point arrays. Reject concave, crossing,
+duplicate, collinear and nonfinite inputs rather than silently taking their hull.
+
+Capsule half-height measures the straight vertical half-segment; zero yields a
+circle. Radius uses the largest absolute scale axis (matching circle semantics),
+while the segment uses absolute Y scale. Polygon vertices use signed per-axis
+scale, including mirrored winding. One shared scaled-shape helper feeds runtime
+geometry and editor outlines; unrepresentable scaled geometry is omitted without
+leaking a Rapier body. Polygon coordinates are bounded to 1,000,000 local units.
+
+Use existing Rapier capsule/convex-hull support without adding dependencies. Add
+contact/query/rebuild/serialization coverage and an exported sample with runtime
+checks. Bump the runtime contract to v18 for new serialized shape variants.
+Shape handles, controller slopes/stairs/one-way platforms, coyote/jump buffering,
+full physics save determinism and hardware acceptance remain separate A08 work.
+
+## ADR-0124 — Scene View collider handle transactions (2026-11-30)
+
+Continue A08 with direct shape handles for circle radius, rectangle half-extents,
+capsule radius/straight half-height and convex-polygon vertices. Use the existing
+letterboxed Scene View mapping, global TRS and shared collider scale convention.
+Grid snapping applies to local collider dimensions/vertices. Pointer offset at
+press is retained so grabbing the side of a handle does not jump the geometry.
+
+Gesture state is transient editor presentation. Dragging previews only the outline
+and handles; the authored project/ECS/save/recovery state remains untouched until
+release queues one validated SetPhysics component command and one undo entry.
+Escape, focus loss, hidden/changed canvas, selection/scene/body/pose changes, Play,
+locked/hidden/nested targets and invalid final geometry cancel without publishing.
+Invalid intermediate polygon positions retain the last valid outline with feedback.
+The tool owns pointer interaction while enabled, suppressing entity transform drags.
+Frame selection uses the collider boundary while this tool is enabled.
+
+Reuse existing component history/save/reopen and runtime data. No dependency,
+project/ABI change or runtime contract bump (v18). Character controller tools and
+full A08 acceptance remain separate. No deferred gate is retried by this work.

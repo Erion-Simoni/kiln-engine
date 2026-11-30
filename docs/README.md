@@ -16,3 +16,6 @@ checked milestones retain their evidence; current acceptance follows that plan.
 
 For packaging and target limitations, read [Portable Editor](PORTABLE_EDITOR.md),
 [Windows Portable](WINDOWS_PORTABLE.md) and [Physical Device Testing](PHYSICAL_DEVICE_TEST.md).
+
+For saved 2D collider editing and the current A08 sample, see
+[Capsule and Convex Polygon Colliders](COLLIDER_SHAPES_2D.md).

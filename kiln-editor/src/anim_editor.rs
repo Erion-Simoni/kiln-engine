@@ -2,7 +2,33 @@
 use crate::image_preview::PreviewImages;
 use kiln_core::{Clip, Frame, FrameEvent};
 use kiln_runtime::AnimationPlayer;
-use std::{collections::HashMap, path::Path};
+use std::{
+    collections::{BTreeMap, HashMap},
+    path::Path,
+};
+
+#[cfg(test)]
+mod dependency_tests;
+
+type ClipDependencies = BTreeMap<String, Vec<String>>;
+
+fn preserves_dependencies(
+    current: &HashMap<String, Clip>,
+    candidate: &HashMap<String, Clip>,
+    dependencies: &ClipDependencies,
+) -> bool {
+    // Clip-to-clip links are checked in the candidate, so removing two unused
+    // clips together is allowed when their internal next edge disappears too.
+    dependencies.iter().all(|(name, owners)| {
+        !current.contains_key(name)
+            || candidate.contains_key(name)
+            || owners.iter().all(|owner| owner.starts_with("clip:"))
+    }) && candidate.values().all(|clip| {
+        clip.next
+            .as_ref()
+            .is_none_or(|name| !current.contains_key(name) || candidate.contains_key(name))
+    })
+}
 
 #[derive(Debug, Default)]
 pub struct AnimationEditorState {
@@ -84,6 +110,44 @@ impl AnimationEditorState {
         dt: f32,
         root: Option<&Path>,
     ) {
+        Self::render_guarded(ui, state, clips, dt, root, &ClipDependencies::new());
+    }
+
+    /// Render project clip editing with dependency and generated-ownership guards.
+    pub fn render_project(
+        ui: &mut egui::Ui,
+        state: &mut Self,
+        project: &mut kiln_core::Project,
+        dt: f32,
+        root: Option<&Path>,
+    ) {
+        let mut dependencies = project.animation_clip_dependencies();
+        for (id, recipe) in &project.atlases {
+            for label in recipe.built_regions.keys() {
+                dependencies
+                    .entry(kiln_core::atlas::clip_name(id, label))
+                    .or_default()
+                    .push(format!("atlas:{id}"));
+            }
+        }
+        Self::render_guarded(
+            ui,
+            state,
+            &mut project.animation_clips,
+            dt,
+            root,
+            &dependencies,
+        );
+    }
+
+    fn render_guarded(
+        ui: &mut egui::Ui,
+        state: &mut Self,
+        clips: &mut HashMap<String, Clip>,
+        dt: f32,
+        root: Option<&Path>,
+        dependencies: &ClipDependencies,
+    ) {
         let origin = root
             .map(|root| root.to_string_lossy().into_owned())
             .unwrap_or_default();
@@ -94,7 +158,7 @@ impl AnimationEditorState {
         }
         let before = clips.clone();
         state.history_action = false;
-        Self::render_contents(ui, state, clips, dt, root);
+        Self::render_contents(ui, state, clips, dt, root, dependencies);
         if !state.history_action
             && serde_json::to_value(&before).ok() != serde_json::to_value(&clips).ok()
         {
@@ -126,6 +190,7 @@ impl AnimationEditorState {
         clips: &mut HashMap<String, Clip>,
         dt: f32,
         root: Option<&Path>,
+        dependencies: &ClipDependencies,
     ) {
         state.clips = clips.clone();
         if state
@@ -139,11 +204,31 @@ impl AnimationEditorState {
         names.sort();
         ui.heading("Animation Editor");
         ui.horizontal(|ui| {
-            if ui.button("Undo Clip Edit").clicked() {
+            let undo_allowed = state
+                .undo
+                .last()
+                .is_some_and(|candidate| preserves_dependencies(clips, candidate, dependencies));
+            if ui
+                .add_enabled(undo_allowed, egui::Button::new("Undo Clip Edit"))
+                .on_disabled_hover_text(
+                    "No undo available, or it would remove a referenced or generated clip.",
+                )
+                .clicked()
+            {
                 state.undo_clips(clips);
                 state.history_action = true;
             }
-            if ui.button("Redo Clip Edit").clicked() {
+            let redo_allowed = state
+                .redo
+                .last()
+                .is_some_and(|candidate| preserves_dependencies(clips, candidate, dependencies));
+            if ui
+                .add_enabled(redo_allowed, egui::Button::new("Redo Clip Edit"))
+                .on_disabled_hover_text(
+                    "No redo available, or it would remove a referenced or generated clip.",
+                )
+                .clicked()
+            {
                 state.redo_clips(clips);
                 state.history_action = true;
             }
@@ -165,7 +250,12 @@ impl AnimationEditorState {
             if ui.button("New Clip").clicked() {
                 state.show_new_clip_dialog = true;
             }
-            if ui.button("Delete Clip").clicked() {
+            let users = state.selected_clip.as_ref().and_then(|name| dependencies.get(name));
+            let deletion = ui.add_enabled(users.is_none(), egui::Button::new("Delete Clip"));
+            let deletion = if let Some(users) = users {
+                deletion.on_disabled_hover_text(format!("Used by {}. Remove its uses first; generated clips are managed by their atlas recipe.", users.join(", ")))
+            } else { deletion };
+            if deletion.clicked() {
                 if let Some(name) = state.selected_clip.take() {
                     clips.remove(&name);
                     state.clips.remove(&name);

@@ -719,12 +719,45 @@ and external rig imports remain separate A07 acceptance work; A07 stays PARTIAL.
 See [advanced guide](ADVANCED_ANIMATION_2D.md) and
 [evidence](evidence/A07_ADVANCED_ANIMATION.md).
 
+**A07 reliability checkpoint 2026-11-30:** rig clipboard operations remap copied
+soft-skin bone references while preserving bind data. Cross-scene pastes no longer
+require the original bones when the complete rig is copied. Duplicate/document
+prefab operations remap self-bound bones. Extreme finite blend ranges retain valid
+texture weights rather than overflowing. These are defect fixes to the bounded
+workflow; release acceptance remains PARTIAL. See
+[reliability evidence](evidence/A07_COPY_AND_BLEND_RELIABILITY.md).
+
+**A07 dependency-safety checkpoint 2026-11-30:** one shared clip-use index protects
+state/tree-only references during atlas rebuild and project clip Delete/Undo/Redo.
+Staged prefab changes validate skin data and component dependencies before
+publishing, including single-instance Apply. This closes authoring defects, not
+release gates; A07 remains PARTIAL. See
+[dependency-safety evidence](evidence/A07_ANIMATION_DEPENDENCY_SAFETY.md).
+
+**A07 boundary-clock checkpoint 2026-11-30:** exact loop/Next entry events now
+match the visible frame in the current tick, without replay after pause/seek or
+completed-tick save/restore. Impossible saved clocks reject before live replacement;
+valid paused/terminal states remain compatible. A07 remains PARTIAL. See
+[boundary-clock evidence](evidence/A07_BOUNDARY_EVENTS_AND_CLOCKS.md).
+
 ### A08 — Complete 2D physics and character tools
 
 **Status:** PARTIAL. **Depends on:** A04, A06.
 
 - [ ] Retain real queries, contacts, masks, sensors and joints. Add authored capsules/polygons, shape-editing handles, controller tools for slopes/stairs/moving and one-way platforms, coyote time/jump buffering/wall checks. Define fixed-step/CCD and transform ownership; keep debug drawing accurate.
 - [ ] **Acceptance:** Use an editor-authored obstacle course at varied render rates; assert grounding, one-way passage, queries, enter/exit events, body removal, joint edits and save/load without simulation spikes.
+
+**Collider-shape checkpoint 2026-11-30:** A08 is active under the user’s request
+to add more planned features. Saved capsules and 3..16-point strict convex polygons
+now have Inspector selection/vertex editing, undo/redo, matching mirrored/scaled
+outlines and real native/browser solver geometry. Invalid scaled shapes are skipped
+without leaking bodies. Runtime contract v18 requires matching tools; old or matching
+physics-disabled SDKs reject before publishing output. Scene View handles now edit
+all four shapes with local snapping, preview-only gestures, cancellation and one
+component Undo entry. A08 remains PARTIAL: controller/obstacle-course acceptance
+remains open. See
+[shape guide](COLLIDER_SHAPES_2D.md), [shape evidence](evidence/A08_COLLIDER_SHAPES.md)
+and [handle evidence](evidence/A08_COLLIDER_HANDLES.md).
 
 ### A09 — Input, UI, localization and accessibility
 

@@ -1,6 +1,6 @@
 # Implementation and acceptance progress
 
-Updated 2026-11-28 on `fix/a01-ci-baseline`, after d1cf356 and the project cleanup checkpoints. The
+Updated 2026-11-30 on `fix/a01-ci-baseline`, at the A08 collider-shape checkpoint. The
 [engine completion plan](ENGINE_COMPLETION_PLAN.md) owns milestone status and
 release gates. This summary separates available features from acceptance work.
 G2D has not passed; full 3D remains paused. Historical checkpoints below retain
@@ -15,12 +15,25 @@ their original dates and claims as evidence of incremental work.
 | A05 rendering | Culling/capacity diagnostics, camera effects, parallax, prepared views and pointer mapping | Full split-screen authoring/host and remaining rendering/hardware acceptance. |
 | A06 tilemaps | Sparse chunk traversal, terrain/collision and saved editing | Stamps/streaming and complete level-authoring/reimport acceptance. |
 | A07 animation | State graphs, property timelines, cues, Scene View preview, soft skins, FK/IK, texture fades and automatic 1D trees | Full OS authoring/reimport and hardware/performance acceptance; external rig import is separate. See [advanced animation](ADVANCED_ANIMATION_2D.md). |
-| A08–A12 | Existing physics, UI, audio, VFX and gameplay foundations | Complete the required character, input/UI/localization, persistence, lighting/VFX and navigation/content workflows in the plan. |
+| A08 physics | Saved capsules/convex polygons, Inspector vertex editing, debug outlines and shared native/browser contacts/queries | Scene View shape handles, controller slopes/stairs/one-way/coyote tools and full obstacle-course/rate/save-load acceptance. See [shape guide](COLLIDER_SHAPES_2D.md). |
+| A09–A12 | Existing UI, audio, VFX and gameplay foundations | Complete the required input/UI/localization, persistence, lighting/VFX and navigation/content workflows in the plan. |
 | A13–A15 | Existing diagnostics, export and reference-game checks | Soak/performance/independent usability, clean-machine delivery and named G2D sign-off. |
 
 Project maintenance now separates editor orchestration/panels, isolates legacy
 animation helpers and shares native/browser export scenario configuration. This
 does not change milestone acceptance; see [cleanup evidence](evidence/PROJECT_CLEANUP.md).
+
+A07 reliability fixes remap copied skin bones and self-bindings and keep extreme
+blend ranges finite. Real editor cross-scene rig copy/save/reopen and matching
+native/browser export checks pass; see [reliability evidence](evidence/A07_COPY_AND_BLEND_RELIABILITY.md).
+
+A07 dependency publication now protects graph/tree clip users during atlas rebuild
+and clip history, and rejects prefab changes that strand skins or their bones.
+See [dependency safety](evidence/A07_ANIMATION_DEPENDENCY_SAFETY.md).
+
+A07 exact loop/Next boundary callbacks now match the visible frame, and impossible
+saved clocks reject while valid paused/terminal snapshots remain compatible.
+See [boundary-clock evidence](evidence/A07_BOUNDARY_EVENTS_AND_CLOCKS.md).
 
 Recent checkpoint history:
 

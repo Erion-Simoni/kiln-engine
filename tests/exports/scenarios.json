@@ -256,6 +256,18 @@
       "setup": {
         "kind": "camera_edge"
       }
+    },
+    {
+      "id": "collider_shapes",
+      "project": "samples/collider_shapes",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "collider-shapes",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-collider-shapes-native",
+        "browser": "target/a08-collider-shapes-browser"
+      }
     }
   ]
 }

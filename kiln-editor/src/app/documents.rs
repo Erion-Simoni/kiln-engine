@@ -539,6 +539,9 @@ impl EditorApp {
 
     /// Undo the last scene edit.
     pub fn undo(&mut self) -> Result<(), String> {
+        if self.shell.collider_gizmo.cancel() {
+            return Ok(());
+        }
         self.finish_transform_edit();
         self.require_edit_mode()?;
         let current = self.scene_from_world();
@@ -556,6 +559,9 @@ impl EditorApp {
 
     /// Redo the last undone scene edit.
     pub fn redo(&mut self) -> Result<(), String> {
+        if self.shell.collider_gizmo.cancel() {
+            return Ok(());
+        }
         self.finish_transform_edit();
         self.require_edit_mode()?;
         let current = self.scene_from_world();

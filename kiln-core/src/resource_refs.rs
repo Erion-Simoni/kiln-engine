@@ -26,6 +26,68 @@ fn entity_paths(entity: &mut Entity, owner: &str, visit: &mut impl FnMut(&mut St
     }
 }
 impl Project {
+    /// Clip names to sorted unique authored users, including dormant prefab graphs.
+    /// These are logical clip dependencies, separate from file resource paths.
+    pub fn animation_clip_dependencies(&self) -> BTreeMap<String, Vec<String>> {
+        let mut result = BTreeMap::<String, Vec<String>>::new();
+        let mut visit = |entity: &Entity, owner: String| {
+            let mut add = |name: &str| {
+                result.entry(name.into()).or_default().push(owner.clone());
+            };
+            for component in &entity.components {
+                match component {
+                    Component::Sprite {
+                        animation_clip: Some(name),
+                        ..
+                    } => add(name),
+                    Component::AnimationGraph { graph } => {
+                        for name in graph.states.values().chain(
+                            graph
+                                .blend_trees
+                                .values()
+                                .flat_map(|tree| tree.points.iter().map(|point| &point.clip)),
+                        ) {
+                            add(name);
+                        }
+                    }
+                    Component::PrefabInstance { overrides, .. } => {
+                        for value in overrides.overrides.values() {
+                            if let ComponentOverride::SpriteResources {
+                                animation_clip: Some(Some(name)),
+                                ..
+                            } = value
+                            {
+                                add(name);
+                            }
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        };
+        for (id, scene) in &self.scenes {
+            for entity in &scene.entities {
+                visit(entity, format!("scene:{id}/entity:{}", entity.id));
+            }
+        }
+        for (id, prefab) in &self.prefabs {
+            visit(&prefab.root_entity, format!("prefab:{id}"));
+        }
+        for (id, clip) in &self.animation_clips {
+            if let Some(next) = &clip.next {
+                result
+                    .entry(next.clone())
+                    .or_default()
+                    .push(format!("clip:{id}/next"));
+            }
+        }
+        for owners in result.values_mut() {
+            owners.sort();
+            owners.dedup();
+        }
+        result
+    }
+
     /// Return stable asset identities in input order. Existing IDs and orphaned
     /// import presets reserve their namespace when allocating after project load.
     pub fn ensure_asset_ids<'a>(

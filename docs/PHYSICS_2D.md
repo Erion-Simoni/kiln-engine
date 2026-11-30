@@ -10,11 +10,14 @@ bounds. This project uses colored sprites and needs no imported assets.
 
 Select an entity, then use **+ Physics Body / Collider** in the Inspector. Choose
 Static for level geometry, Dynamic for simulated bodies, or Kinematic for moving
-platforms. Set rectangle half-extents or circle radius, friction, restitution,
+platforms. Choose rectangle, circle, capsule or convex polygon; edit dimensions or
+vertices, friction, restitution,
 density, gravity scale, and initial velocities. Mark **Sensor / trigger** to
 receive events without a collision response. Edits are validated, undoable,
 and saved with the scene. Circle scaling uses the largest absolute axis;
-rectangle dimensions scale per axis. Rotation and hierarchy use world geometry.
+rectangle dimensions scale per axis. Capsule/polygon authoring and their scale
+rules are detailed in [Collider Shapes](COLLIDER_SHAPES_2D.md). Rotation and hierarchy
+use world geometry.
 
 Membership and mask are 16-bit bitsets. A pair interacts only when each body's
 membership intersects the other's mask. For example, hero membership 2/mask 5
@@ -61,8 +64,8 @@ advances platforms without applying gravity. Script callbacks share the same
 query world and do not advance simulation a second time.
 
 Physics is optional in `kiln-runtime`; native editor/player enable it. This
-checkpoint covers native hosts. Browser/mobile host integration and device
-validation require their own evidence. See `KILNSCRIPT.md` for query return
+shared implementation also runs in the default browser SDK; see
+[Browser Physics](BROWSER_PHYSICS_2D.md). Mobile/device validation remains separate. See `KILNSCRIPT.md` for query return
 values and the velocity API.
 
 ## Acceptance evidence and remaining native check
@@ -83,9 +86,11 @@ Run `just check`, `just test`, and `cargo build -p kiln-editor -p kiln-player`.
 The no-physics configuration is checked with
 `cargo clippy -p kiln-runtime --no-default-features --all-targets -- -D warnings`.
 
-Native graphical acceptance remains **unrun** on this cloud runner: starting
-the built editor fails before window creation because no DISPLAY/Wayland server
-is available. On a graphical machine:
+The A08 capsule/polygon Inspector edit/undo/save/restart replay now passes under
+Linux Xvfb/software graphics, with real native/browser exports. See
+[shape evidence](evidence/A08_COLLIDER_SHAPES.md). The broader original playground
+manual acceptance below remains separate; software rendering does not establish
+physical-device acceptance. On a graphical machine:
 
 1. Open the sample, toggle Colliders, and verify outlines align with transformed
    solids/sensors. Edit a collider and joint; undo/redo, save, restart, and reopen.

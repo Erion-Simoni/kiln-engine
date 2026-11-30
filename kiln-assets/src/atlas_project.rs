@@ -579,4 +579,80 @@ mod tests {
         assert!(!root.path().join("sheet.png").exists());
         assert_eq!(json(&project), before);
     }
+    #[test]
+    fn graph_and_tree_only_uses_protect_generated_clips_in_scenes_and_dormant_prefabs() {
+        use kiln_core::animation_graph::{AnimationGraph, BlendPoint, BlendTree};
+        for in_prefab in [false, true] {
+            for in_tree in [false, true] {
+                let (root, mut project, recipe) = fixture();
+                build(&mut project, root.path(), "game", &recipe).unwrap();
+                let name = atlas::clip_name("game", "hero");
+                let mut graph = AnimationGraph::idle(if in_tree {
+                    atlas::clip_name("game", "coin")
+                } else {
+                    name.clone()
+                });
+                if in_tree {
+                    graph.parameters.insert("blend".into(), 0.0);
+                    graph.blend_trees.insert(
+                        "idle".into(),
+                        BlendTree {
+                            parameter: "blend".into(),
+                            points: vec![
+                                BlendPoint {
+                                    threshold: 0.0,
+                                    clip: atlas::clip_name("game", "coin"),
+                                },
+                                BlendPoint {
+                                    threshold: 1.0,
+                                    clip: name.clone(),
+                                },
+                            ],
+                        },
+                    );
+                }
+                graph.validate(&project.animation_clips).unwrap();
+                let entity = Entity {
+                    id: "actor".into(),
+                    name: "Actor".into(),
+                    components: vec![Component::AnimationGraph { graph }],
+                };
+                if in_prefab {
+                    project.prefabs.insert(
+                        "actor".into(),
+                        kiln_core::Prefab {
+                            id: "actor".into(),
+                            name: "Actor".into(),
+                            root_entity: entity,
+                        },
+                    );
+                } else {
+                    project.scenes.insert(
+                        "main".into(),
+                        Scene {
+                            id: "main".into(),
+                            name: "Main".into(),
+                            entities: vec![entity],
+                            script: None,
+                            nested_scenes: vec![],
+                        },
+                    );
+                }
+                let before = json(&project);
+                let png = fs::read(root.path().join("sheet.png")).unwrap();
+                let mut changed = recipe.clone();
+                changed.sources.remove("hero");
+                assert!(
+                    build(&mut project, root.path(), "game", &changed).is_err(),
+                    "prefab={in_prefab}, tree={in_tree}"
+                );
+                assert_eq!(json(&project), before);
+                assert_eq!(fs::read(root.path().join("sheet.png")).unwrap(), png);
+                project.scenes.clear();
+                project.prefabs.clear();
+                build(&mut project, root.path(), "game", &changed).unwrap();
+                assert!(!project.animation_clips.contains_key(&name));
+            }
+        }
+    }
 }

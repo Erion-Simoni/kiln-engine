@@ -15,6 +15,14 @@ poses. **Apply Skinned Mesh** validates and records one undoable component edit.
 Project save/reopen retains geometry, triangles, references and binds. Removing a
 referenced bone or its Transform rejects; remove/rebind the skin first.
 
+Copy the rig root (with its skin below it), or select both the skin and its bones,
+to paste an independent rig. Bone IDs within the selection are remapped to the
+new entities; captured binds and weights stay unchanged. The copied bones carry
+the paste offset once. Copying only a mesh retains its existing external bone
+bindings; those bones must exist in the destination scene. Missing dependencies
+reject the paste without changing the scene or history. Self-bound bones also
+follow the new owner when duplicating or using the document prefab commands.
+
 The renderer performs linear-blend skinning from current world bone transforms
 and inverse binds. Vertices shared by triangles deform continuously. Textured
 triangles use the existing material, culling, painter-order and prepared-view
@@ -28,6 +36,34 @@ capacity warnings still apply. Missing/nonfinite live bones do not submit unsafe
 geometry. Export and logical-save validation reject invalid bindings. No external
 rig importer is required; this extends the custom cutout rig workflow with actual
 multi-influence vertex deformation.
+
+## Safe animation edits
+
+The project Animation Editor disables **Delete Clip** while sprites, state graphs,
+blend-tree children, dormant prefabs/overrides or another clip’s Next link use it.
+Hover the disabled control to see its users. Generated clips belong to their atlas
+recipe; remove their source there after removing authored uses. Atlas rebuilds
+also check graph/tree users before deleting a generated clip. Clip Undo/Redo cannot
+remove a clip that has gained a user since the history entry was recorded.
+
+Prefab Apply/propagation checks skin weights, Sprite ownership and bone Transform
+bindings before publishing changes to any scene or definition. A missing destination
+bone rejects the whole update, including override clearing. Publishing a single
+instance also validates its skin dependencies. Unchanged malformed legacy skins
+do not block unrelated repairs.
+
+## Frame events and saved clocks
+
+A positive update reaching an exact loop or Next-clip boundary delivers the new
+first frame’s events in that tick, matching the visible frame. Its entry latch
+prevents a duplicate on the following tick or after a completed-tick game save.
+Paused/zero-speed entries remain silent until playback resumes; seek and zero or
+invalid dt do not replay entry events. During a crossfade, only the destination
+clip emits events.
+
+Restoration rejects elapsed clocks outside their clip, advanced unstarted clips,
+and active clocks on stopped players. Valid paused snapshots and completed
+one-shots holding their final frame still restore without a format change.
 
 ## Timed texture crossfades
 
@@ -62,6 +98,8 @@ undo/redo and project persistence apply. Duplicate/nonfinite thresholds reject.
 `set_animation_parameter` now automatically chooses and blends the two adjacent
 clips. Outside the threshold range it clamps to an endpoint. Changing the value
 preserves playback time; scripts do not need to switch clips or compute weights.
+Finite thresholds and parameters remain supported even when the interval spans
+the full f64 range; interpolation avoids overflowing the threshold difference.
 Children synchronize to the state's reference clip normalized phase; the reference
 clip's duration and speed define their shared clock. That reference
 owns events, preventing duplicate child events. Live parameters and graph state
@@ -72,5 +110,5 @@ pose tracks retain their separate two-take/FK/IK blending workflows.
 [samples/advanced_animation](../samples/advanced_animation/README.md) demonstrates
 soft bending/stretching, a timed texture fade and an automatic parameter blend.
 Native/browser acceptance checks observe both intermediate mixed textures and the
-final deformed mesh, not just startup or final clip names. Matching **v17** editor,
+final deformed mesh, not just startup or final clip names. Matching **v18** editor,
 CLI, player and browser SDK are required. No new dependency or 3D scope is added.

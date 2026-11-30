@@ -1,73 +1,68 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current checkpoint: project cleanup batch 2,
-2026-11-28, following 4295412. User asked to continue and clean the project.
-This is maintenance of the current 2D/A07 checkpoint; A08 was not started.
-A05/A06/A07 release acceptance stays PARTIAL; full 3D remains behind G2D.
-At most three focused attempts per blocked check. A03/A04 gates remain deferred.
+Branch fix/a01-ci-baseline. Current checkpoint: A08 Scene View collider handles,
+2026-11-30, following 86dccbd. Continue A08 under the user's request for planned
+features; ADR-0124 records this batch. A08 remains PARTIAL; earlier gates remain
+partial/deferred. Full 3D remains behind G2D. Maximum three attempts per blocker.
 
 ## Done
 
-- Split kiln-editor/src/app.rs from 7555 to 995 lines. Shared state, construction
-  and window lifecycle remain in app.rs; private modules hold document commands,
-  play sessions, interaction, rendering and existing play tests. A small dock
-  dispatcher routes the 27 widget bodies to scene, inspector, project, scripting,
-  animation, gameplay and tool modules. Ownership and public APIs are unchanged.
-- Isolated legacy kiln-anim helper primitives in compat.rs, retaining the same
-  root re-exports and field layouts. No dependency, ABI or save format change.
-  Runtime contract remains v17. ADR-0119 records the maintenance boundaries.
-- Replaced 30 repeated CI steps with two serial runner invocations backed by one
-  19-scenario JSON catalog. Preserved all 38 native/browser case environments,
-  assertion flags, evidence paths and execution order, including stress/camera
-  setup, browser audio, intermediate blends and keyboard/pointer phases. All
-  unrelated CI actions/jobs/widget checks and generated-atlas workflow remain.
-  Runner is standard-library Python; no new dependency or assertion relaxation.
-- Added six runner guardrail tests covering environment isolation, first-failure
-  handling, generated fixtures, malformed cases and backend differences.
-- Reconciled getting-started instructions, updated REPOSITORY_GUIDE.md and added
-  tests/exports/README.md. Previous cleanup corrected release status/navigation
-  and extracted animation host calls; these changes remain intact.
-- Pruned one additionally identified nested v2 SDK after archiving its manifest.
-  Across both cleanup batches, 14 obsolete SDK copies removed, 687.7 MiB freed.
-  Current v17, previous v16, toolchains/build caches, evidence and user state kept.
-  Inventories target/cleanup-obsolete-runtime-report.json and
-  target/cleanup2-obsolete-runtime-report.json; manifests target/cleanup-runtime-manifests/.
+- Scene View Edit Collider tool: circle radius, rectangle half-extents, capsule
+  radius/straight height and convex-polygon vertices. Mapping handles rotation,
+  scale, signed polygon mirrors, letterboxing and DPI. Local-unit grid snapping,
+  pointer-offset preservation, positive minimum sizes and zero capsule segment.
+- Preview-only drafts never mutate scene/ECS. Release creates one validated
+  SetPhysics component/Undo transaction, including release outside the canvas.
+  Save/recovery reads committed geometry. Transform/body/material/mask data stays
+  intact. Invalid polygons retain the last valid outline but invalid release cancels.
+- Escape/Undo, focus loss, changed canvas/camera, selection/scene/project/body/pose,
+  Play and protected targets cancel drafts. Hidden/locked/nested/multi-selection
+  and duplicate Physics targets are ineligible. Q/W/E/R exit to transform tools;
+  transform gestures are suppressed while shape editing. Frame fits the collider.
+- Native handle replay added to CI with evidence artifacts; guide, active plan
+  checkpoint and evidence/A08_COLLIDER_HANDLES.md updated. Runtime contract remains
+  v18; no dependency or project format change.
+- Previous batch retained: persistent capsules and bounded 3..16-point strict
+  convex polygons, Inspector controls, shared scaled geometry, real Rapier
+  query/contact support, sample and 20-case native/browser catalog.
 
 ## Executed validation
 
-- just check passes. Full locked Rust workspace: 953 tests passed. Native Python
-  discovery: 55 tests passed. Strict default and opt-out WASM Clippy both pass.
-  Native editor/CLI/player builds pass.
-- Editor startup replay passes, including delayed first render and floating Source
-  reopen. Foreground Animation panel replay passes: real clip saved, source files
-  unchanged. First attempt exposed stale test click coordinates predating the rig
-  shortcut; corrected only those coordinates and the second attempt passed.
-- CI parity audit confirms all 38 case configurations and unrelated CI settings
-  match the previous workflow. Widget-body comparison confirms extraction with
-  formatting-only differences. Local documentation link audit: 418 paths, none missing.
-  Final pre-commit just check and whitespace checks pass.
-- All 19 native and 17 browser catalog exports pass. Browser sprite_offscreen/sprite_overflow
-  screenshot stabilization timeouts remain blocked (one attempt each). Continued
-  other cases serially via explicit selection; CI retains strict first-failure behavior.
-- Export replay results and final pre-commit validation are recorded in
-  evidence/PROJECT_CLEANUP.md. Generated logs/receipts remain under target/cleanup2-*.
+- 1,001 full locked Rust workspace tests pass (12 new handle/gesture tests).
+  55 Python tests pass. just check, strict default/opt-out WASM Clippy and native
+  editor/CLI/player builds pass. CI YAML and new replay syntax parse successfully.
+  Final pre-commit just check/Python discovery/whitespace checks pass; all 439
+  local documentation links resolve.
+- Actual Scene View replay passes first run after coordinate probe: radius/height,
+  polygon vertex, snap, Save during pointer-held draft, Escape/history, one-step
+  Undo/Redo, untouched transforms/components/other entities/script bytes, exact
+  normal-close/restart. Frame screenshot shows the enlarged collider in view.
+- Existing Inspector authoring/history/restart replay passes unchanged.
+- Four relocated export pixel replays pass: collider_shapes and advanced_animation,
+  each native/browser. Collider query/contact marker retains exact bounds
+  [144,14,176,46]; animation retains intermediate fade/tree mixed textures.
+- Generated logs under target/a08-handles-*.log; GUI receipts/screenshots under
+  target/a08-collider-handles/ and target/a08-collider-authoring/; export receipts
+  under target/a08-handles-exports/.
 
 ## Open / deferred
 
-- Cleanup preserves feature and release status. A07 has soft multi-influence meshes,
-  texture crossfades, automatic 1D clip trees, property timelines, audio/signal cues,
-  Scene View preview and FK/IK. Full OS authoring/reimport, external rig import and
-  physical hardware/performance acceptance remain open. Two-texture/1D limits are
-  documented in ADVANCED_ANIMATION_2D.md. Earlier A05/A06 acceptance gaps remain.
-- A04 source widget gate stopped after three attempts; saved-physics pose divergence
-  remains. A03 identity/override/crash-transaction and A02 combined inspector gates
-  stay deferred. No release/certification or full 3D acceptance claimed.
-- Further API migration or host decomposition can be separate maintenance work.
-  Do not delete compatibility APIs, small regression samples, historical evidence,
-  caches or recovery/user-save state just to reduce repository size.
+- A08 next: character controller slope/stair/moving/one-way platform tools, coyote
+  time/jump buffering/wall checks; full authored obstacle-course/rate/save-load
+  acceptance. Collider shapes/handles do not complete character controllers.
+- A07 advanced animation implemented; full OS authoring/reimport, external rig
+  import and hardware/performance acceptance remain open. A05/A06 gaps remain.
+- A04 source widget gate exhausted three attempts; saved-physics pose divergence
+  remains. A03 identity/override/crash-transaction and A02 combined Inspector gates
+  remain deferred. Exact future physics replay is not claimed by geometry saves.
+- Browser sprite_offscreen/sprite_overflow screenshot timeouts remain blocked,
+  not passed. Their assertions and strict first-failure CI behavior are unchanged.
+- Preserve compatibility APIs, samples/history, SDKs, caches, recovery and saves.
+  Use matching v18 tools/SDK. Prior v17 SDK and matched v18 no-physics SDK remain
+  under target/a08-prior-web-runtime-v17/ and target/a08-no-physics-runtime/.
 
 ## Next
 
-The requested editor/CI/compatibility/documentation cleanup is implemented. Resume
-user-directed feature or acceptance work from ENGINE_COMPLETION_PLAN.md; do not
-start A08 or retry deferred gates without direction. Full 3D requires G2D.
+Continue A08 controller tools and an authored obstacle course. Finish independent
+features/checks and skip documented blockers after bounded attempts. Do not start
+A09 unasked. G2D still gates integrated 3D work.

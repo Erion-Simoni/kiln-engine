@@ -43,10 +43,10 @@ impl TabViewer<'_> {
                             if let Some(scene_id)=self.scenes.active_id(){self.project_requests.push(ProjectRequest::Entity(crate::entity_command::EntityCommand{scene_id:scene_id.into(),edit:crate::entity_command::EntityEdit::CreateCutoutRig{position:[80.0,120.0],length:64.0}}));}
                         }
                         let before = serde_json::to_value(&project.animation_clips).ok();
-                        AnimationEditorState::render_with_root(
+                        AnimationEditorState::render_project(
                             ui,
                             self.anim_editor,
-                            &mut project.animation_clips,
+                            project,
                             ui.input(|input| input.stable_dt),
                             self.asset_browser.root(),
                         );

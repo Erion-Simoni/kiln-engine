@@ -2,6 +2,7 @@
 use super::*;
 impl EditorApp {
     pub(super) fn render_frame(&mut self) {
+        self.shell.collider_gizmo.begin_frame();
         self.build_panel.poll();
         if self.shell.asset_diagnostics.poll() {
             for line in &self.shell.asset_diagnostics.lines {
@@ -433,7 +434,11 @@ impl EditorApp {
                     }
                     ui.separator();
                     if ui
-                        .add_enabled(self.scenes.history.can_undo(), egui::Button::new("Undo"))
+                        .add_enabled(
+                            self.scenes.history.can_undo()
+                                || self.shell.collider_gizmo.is_dragging(),
+                            egui::Button::new("Undo"),
+                        )
                         .clicked()
                     {
                         menu_actions.push(MenuAction::Undo);
@@ -664,6 +669,8 @@ impl EditorApp {
                     );
                     if self.gizmo.mode != previous_mode || self.shell.gizmo_space != previous_space
                     {
+                        self.shell.edit_colliders = false;
+                        self.shell.collider_gizmo.cancel();
                         if let Some(edit) = self.transform_edit.take() {
                             edit.commit(&mut self.scenes.history);
                         }
@@ -1035,6 +1042,7 @@ impl EditorApp {
             // Recovery is discarded only by the explicit button, never Escape.
         }
 
+        self.shell.collider_gizmo.finish_frame();
         // A hidden canvas or a release outside its bounds must still end the drag.
         if self.gizmo.drag.is_some()
             && !ctx.input(|input| input.pointer.primary_down())
@@ -1051,7 +1059,8 @@ impl EditorApp {
 
         use crate::quick_actions::QuickAction;
         let can_save = self.current_project.is_some() && self.play.is_none();
-        let can_undo = self.scenes.history.can_undo() && self.play.is_none();
+        let can_undo = (self.scenes.history.can_undo() || self.shell.collider_gizmo.is_dragging())
+            && self.play.is_none();
         let can_redo = self.scenes.history.can_redo() && self.play.is_none();
         if let Some(action) = self.shell.quick_actions.show(ctx, |action| match action {
             QuickAction::Save => can_save,
