@@ -1,0 +1,93 @@
+id="platformer-jumps"
+name="Platformer jump assistance"
+version="0.1.0"
+features=["physics"]
+[window]
+width=320
+height=240
+[scenes.main]
+id="main"
+name="Coyote, buffered and variable jumps"
+script="scripts/main.ks"
+nested_scenes=[]
+
+[[scenes.main.entities]]
+id="coyote"
+name="Coyote jump after leaving ledge"
+components=[
+ {type="Transform",x=30.0,y=92.2,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.2,0.7,1.0,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=2}},
+ {type="Script",path="scripts/hero.ks",properties={speed=60.0,jump_speed=100.0,gravity=600.0,max_fall_speed=240.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=0.5,mode=0.0}},
+]
+
+[[scenes.main.entities]]
+id="buffer"
+name="Buffered tap before landing"
+components=[
+ {type="Transform",x=145.0,y=120.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.6,0.4,0.9,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=2}},
+ {type="Script",path="scripts/hero.ks",properties={speed=0.0,jump_speed=140.0,gravity=600.0,max_fall_speed=240.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=0.5,mode=1.0}},
+]
+
+[[scenes.main.entities]]
+id="held"
+name="Hold Space comparison"
+components=[
+ {type="Transform",x=230.0,y=28.2,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.5,0.1,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=2}},
+ {type="Script",path="scripts/hero.ks",properties={speed=0.0,jump_speed=160.0,gravity=500.0,max_fall_speed=240.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=0.5,mode=2.0}},
+]
+
+[[scenes.main.entities]]
+id="cut"
+name="Released short jump comparison"
+components=[
+ {type="Transform",x=260.0,y=28.2,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.9,0.2,0.5,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=2}},
+ {type="Script",path="scripts/hero.ks",properties={speed=0.0,jump_speed=160.0,gravity=500.0,max_fall_speed=240.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=0.5,mode=3.0}},
+]
+
+[[scenes.main.entities]]
+id="player"
+name="You: arrows and Space"
+components=[
+ {type="Transform",x=300.0,y=28.2,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.85,0.1,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=2}},
+ {type="Script",path="scripts/hero.ks",properties={speed=90.0,jump_speed=160.0,gravity=500.0,max_fall_speed=240.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=0.5,mode=4.0}},
+]
+
+[[scenes.main.entities]]
+id="floor"
+name="Floor"
+components=[
+ {type="Transform",x=160.0,y=10.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.4,0.4,0.5,1.0],width=320.0,height=20.0,layer=1.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=160.0,half_height=10.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+
+[[scenes.main.entities]]
+id="ledge"
+name="Coyote ledge"
+components=[
+ {type="Transform",x=40.0,y=80.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.3,0.4,0.8,1.0],width=48.0,height=8.0,layer=1.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=24.0,half_height=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+
+[[scenes.main.entities]]
+id="ready"
+name="Jump proof (red until passed)"
+components=[
+ {type="Transform",x=160.0,y=210.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.0,0.0,1.0],width=32.0,height=32.0,layer=1.0},
+]
+
+[action_map.actions.jump]
+id="jump"
+name="Jump"
+bindings=[{binding_type={Key="Space"}}]

@@ -110,10 +110,10 @@ pub(crate) fn commit(
     source: &str,
     start: [f32; 2],
     target: [f32; 2],
-) {
+) -> bool {
     use crate::{GlobalTransform, ParentLink, RigidBody2D, RigidBodyType, SourceId, WorldOffset};
     if crate::scene::update_global_transforms(world).is_err() {
-        return;
+        return false;
     }
     let entities: Vec<_> = world
         .world_ref()
@@ -123,7 +123,7 @@ pub(crate) fn commit(
         .map(|(e, _)| e)
         .collect();
     let [entity] = entities.as_slice() else {
-        return;
+        return false;
     };
     let entity = *entity;
     let Ok(pose) = world
@@ -131,36 +131,39 @@ pub(crate) fn commit(
         .get::<&GlobalTransform>(entity)
         .map(|p| p.0)
     else {
-        return;
+        return false;
     };
     if pose.position.distance(Vec2::from_array(start)) > 0.0001 {
-        return;
+        return false;
     }
     if !world
         .world_ref()
         .get::<&RigidBody2D>(entity)
         .is_ok_and(|b| b.body_type == RigidBodyType::Kinematic)
     {
-        return;
+        return false;
     }
     let mut position = Vec2::from_array(target);
     if let Ok(parent) = world.world_ref().get::<&ParentLink>(entity) {
         let Ok(pose) = world.world_ref().get::<&GlobalTransform>(parent.0) else {
-            return;
+            return false;
         };
         position = (position - pose.position).rotate(Vec2::from_angle(-pose.rotation)) / pose.scale;
     } else if let Ok(offset) = world.world_ref().get::<&WorldOffset>(entity) {
         position -= Vec2::from_array(offset.0);
     }
     if !position.is_finite() {
-        return;
+        return false;
     }
     if let Ok(mut transform) = world.world_mut().get::<&mut Transform>(entity) {
         transform.position = position;
+    } else {
+        return false;
     }
     if let Ok(mut body) = world.world_mut().get::<&mut RigidBody2D>(entity) {
         body.linear_velocity = [0.0; 2];
         body.angular_velocity = 0.0;
     }
     let _ = crate::scene::update_global_transforms(world);
+    true
 }

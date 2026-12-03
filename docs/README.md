@@ -21,3 +21,5 @@ For saved 2D collider editing and the current A08 sample, see
 [Capsule and Convex Polygon Colliders](COLLIDER_SHAPES_2D.md).
 For scripted kinematic slopes, stairs, ground snap and wall checks, see
 [Character Movement](CHARACTER_MOVEMENT_2D.md).
+For saved jump assistance and an interactive example, see
+[Platformer Jumps](PLATFORMER_JUMPS_2D.md).

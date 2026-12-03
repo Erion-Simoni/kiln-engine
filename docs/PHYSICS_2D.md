@@ -56,7 +56,9 @@ screen-space UI retains its own coordinate system.
 
 Use [Character Movement](CHARACTER_MOVEMENT_2D.md) for collision-aware Kinematic
 locomotion with slopes, stairs, snap, wall/ceiling flags and atomic script commits.
-The saved `character_course` example runs in native/browser v19 exports.
+The saved `character_course` example runs in native/browser exports.
+[Platformer Jumps](PLATFORMER_JUMPS_2D.md) adds saved coyote/buffer/variable-jump policy
+with the v20 helper and authored Script properties.
 
 Editor/player schedule one physics step per fixed 1/60-second gameplay tick.
 Rapier owns simulated world poses; the bridge converts them back into local

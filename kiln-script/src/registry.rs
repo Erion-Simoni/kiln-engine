@@ -142,4 +142,6 @@ pub const BUILTINS: &[(&str, u32, u32)] = &[
     ("queue_sound", 141, 1),
     ("crossfade_animation", 142, 3),
     ("move_character", 143, 6),
+    ("platformer_move", 144, 4),
+    ("platformer_reset", 145, 1),
 ];

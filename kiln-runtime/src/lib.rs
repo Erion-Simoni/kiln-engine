@@ -8,6 +8,7 @@ pub mod character;
 pub mod input;
 pub mod jobs;
 pub mod loop_;
+pub mod platformer;
 pub mod play_clock;
 pub mod preferences;
 pub mod scene;

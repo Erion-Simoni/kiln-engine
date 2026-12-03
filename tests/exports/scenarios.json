@@ -280,6 +280,18 @@
         "native": "target/a08-character-native",
         "browser": "target/a08-character-browser"
       }
+    },
+    {
+      "id": "platformer_jumps",
+      "project": "samples/platformer_jumps",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "platformer-jumps",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-platformer-native",
+        "browser": "target/a08-platformer-browser"
+      }
     }
   ]
 }

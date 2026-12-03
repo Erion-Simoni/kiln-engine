@@ -28,9 +28,7 @@ impl SliceHost {
                 "Character displacement exceeds +/-1000000".into(),
             ));
         }
-        if self.commands.iter().any(
-            |c| matches!(c, SliceCommand::MoveCharacter { source_id, .. } if source_id == source),
-        ) {
+        if self.movement_queued(source) {
             return Ok(Value::Bool(false));
         }
         #[cfg(feature = "physics")]
