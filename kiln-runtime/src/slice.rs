@@ -12,6 +12,7 @@
 mod animation;
 mod authored_ui;
 mod camera_effects;
+mod character;
 mod game_save;
 mod live_debug;
 mod pending_tick;
@@ -124,6 +125,12 @@ pub struct SliceFacts {
 /// A change the script asked for.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SliceCommand {
+    /// Collision-constrained world-space movement, applied after callback success.
+    MoveCharacter {
+        source_id: String,
+        start: [f32; 2],
+        target: [f32; 2],
+    },
     CrossfadeAnimation {
         entity: String,
         clip: String,
@@ -1367,6 +1374,7 @@ impl SliceHost {
             )),
             116..=123 => self.call_task(func_id, args),
             131..=139 => self.call_tween(func_id, args),
+            143 => self.call_character(args),
             42..=44 | 55 | 129 | 130 | 140 | 142 => self.call_animation(func_id, args),
             141 => {
                 let name = args[0]
@@ -2422,6 +2430,16 @@ impl SliceSession {
                         break;
                     }
                 }
+            }
+            SliceCommand::MoveCharacter {
+                source_id,
+                start,
+                target,
+            } => {
+                self.host_mut()
+                    .tweens
+                    .cancel(&source_id, crate::tweens::TweenProperty::Position);
+                crate::character::commit(world, &source_id, start, target);
             }
             SliceCommand::SetEntityPos { source_id, x, y } => {
                 self.host_mut()

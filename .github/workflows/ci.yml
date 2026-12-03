@@ -244,6 +244,8 @@ jobs:
         run: python3 tests/native/collider_shapes_smoke.py
       - name: Drag collider handles with draft save, snap, cancel, history and restart
         run: python3 tests/native/collider_handles_smoke.py
+      - name: Complete the character course in Editor Play and restore authored poses
+        run: python3 tests/native/character_course_smoke.py
       - name: Verify scene selection, locks, visibility, alignment and recovery
         run: python3 tests/native/scene_controls_smoke.py
       - name: Verify snapped transform gestures, history and two-scene recovery
@@ -401,6 +403,12 @@ jobs:
             target/a08-collider-handles/editor/*.log
             target/a08-collider-handles/reopened/*.png
             target/a08-collider-handles/reopened/*.log
+            target/a08-character-editor/result.json
+            target/a08-character-editor/failure.json
+            target/a08-character-editor/editor/*.png
+            target/a08-character-editor/editor/*.log
+            target/a08-character-editor/reopened/*.png
+            target/a08-character-editor/reopened/*.log
             target/a04-graph-authoring/result.json
             target/a04-graph-authoring/failure.json
             target/a04-graph-authoring/browser-play.log

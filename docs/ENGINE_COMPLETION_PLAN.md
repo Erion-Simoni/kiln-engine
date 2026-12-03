@@ -759,6 +759,15 @@ remains open. See
 [shape guide](COLLIDER_SHAPES_2D.md), [shape evidence](evidence/A08_COLLIDER_SHAPES.md)
 and [handle evidence](evidence/A08_COLLIDER_HANDLES.md).
 
+**Character-movement checkpoint 2026-12-03:** Scripted kinematic shape casts now
+provide symmetric slope limits, clearance-checked stairs, ground snap and
+ground/wall/ceiling flags, with callback-atomic world/local commits. The saved
+course verifies matching end poses at 30/60/144 render Hz through the fixed clock.
+The new host API requires matching v19 tools/SDK. Platform carrying/one-way
+passage, coyote/buffer tools, dedicated controller widgets and complete course/
+save-load/hardware acceptance remain open. See [guide](CHARACTER_MOVEMENT_2D.md)
+and [evidence](evidence/A08_CHARACTER_MOVEMENT.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

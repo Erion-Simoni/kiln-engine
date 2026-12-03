@@ -19,3 +19,5 @@ For packaging and target limitations, read [Portable Editor](PORTABLE_EDITOR.md)
 
 For saved 2D collider editing and the current A08 sample, see
 [Capsule and Convex Polygon Colliders](COLLIDER_SHAPES_2D.md).
+For scripted kinematic slopes, stairs, ground snap and wall checks, see
+[Character Movement](CHARACTER_MOVEMENT_2D.md).

@@ -54,6 +54,10 @@ screen-space UI retains its own coordinate system.
 
 ## Simulation contract
 
+Use [Character Movement](CHARACTER_MOVEMENT_2D.md) for collision-aware Kinematic
+locomotion with slopes, stairs, snap, wall/ceiling flags and atomic script commits.
+The saved `character_course` example runs in native/browser v19 exports.
+
 Editor/player schedule one physics step per fixed 1/60-second gameplay tick.
 Rapier owns simulated world poses; the bridge converts them back into local
 transforms, including non-physical intermediate parents and nested offsets.
