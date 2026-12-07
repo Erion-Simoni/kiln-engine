@@ -12,9 +12,11 @@
 mod animation;
 mod authored_ui;
 mod camera_effects;
+mod character;
 mod game_save;
 mod live_debug;
 mod pending_tick;
+mod platformer;
 mod source_debug;
 pub use source_debug::{SourceBreakpoint, SourceStop};
 mod tasks;
@@ -124,6 +126,24 @@ pub struct SliceFacts {
 /// A change the script asked for.
 #[derive(Debug, Clone, PartialEq)]
 pub enum SliceCommand {
+    /// Callback-atomic character position and saved platformer state.
+    MovePlatformer {
+        source_id: String,
+        start: [f32; 2],
+        target: [f32; 2],
+        state_key: String,
+        state: Value,
+    },
+    /// Clear a caller-owned platformer state after a successful callback.
+    ResetPlatformer {
+        state_key: String,
+    },
+    /// Collision-constrained world-space movement, applied after callback success.
+    MoveCharacter {
+        source_id: String,
+        start: [f32; 2],
+        target: [f32; 2],
+    },
     CrossfadeAnimation {
         entity: String,
         clip: String,
@@ -1367,6 +1387,8 @@ impl SliceHost {
             )),
             116..=123 => self.call_task(func_id, args),
             131..=139 => self.call_tween(func_id, args),
+            143 => self.call_character(args),
+            144 | 145 => self.call_platformer(func_id, args),
             42..=44 | 55 | 129 | 130 | 140 | 142 => self.call_animation(func_id, args),
             141 => {
                 let name = args[0]
@@ -2422,6 +2444,35 @@ impl SliceSession {
                         break;
                     }
                 }
+            }
+            SliceCommand::MovePlatformer {
+                source_id,
+                start,
+                target,
+                state_key,
+                state,
+            } => {
+                let can_store = self.host_mut().script_state.len() < 4096
+                    || self.host_mut().script_state.contains_key(&state_key);
+                if can_store && crate::character::commit(world, &source_id, start, target) {
+                    self.host_mut()
+                        .tweens
+                        .cancel(&source_id, crate::tweens::TweenProperty::Position);
+                    self.host_mut().script_state.insert(state_key, state);
+                }
+            }
+            SliceCommand::ResetPlatformer { state_key } => {
+                self.host_mut().script_state.remove(&state_key);
+            }
+            SliceCommand::MoveCharacter {
+                source_id,
+                start,
+                target,
+            } => {
+                self.host_mut()
+                    .tweens
+                    .cancel(&source_id, crate::tweens::TweenProperty::Position);
+                crate::character::commit(world, &source_id, start, target);
             }
             SliceCommand::SetEntityPos { source_id, x, y } => {
                 self.host_mut()

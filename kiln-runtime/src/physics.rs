@@ -20,7 +20,7 @@ pub struct PhysicsWorld {
     integration_parameters: IntegrationParameters,
     physics_pipeline: PhysicsPipeline,
     island_manager: IslandManager,
-    broad_phase: BroadPhaseBvh,
+    pub(crate) broad_phase: BroadPhaseBvh,
     pub(crate) narrow_phase: NarrowPhase,
     pub joint_set: ImpulseJointSet,
     multibody_joint_set: MultibodyJointSet,

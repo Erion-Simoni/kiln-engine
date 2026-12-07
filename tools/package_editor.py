@@ -254,6 +254,8 @@ def installation_readme(platform):
         'Authored physics and materials require matching capable prepared runtimes.\n'
         'Open examples/browser_physics2d/kiln.toml or examples/materials2d/kiln.toml for playgrounds.\n'
         'Open examples/collider_shapes/kiln.toml for saved capsule/polygon collider authoring.\n'
+        'Open examples/character_course/kiln.toml for collision-aware kinematic stairs/slopes/walls.\n'
+        'Open examples/platformer_jumps/kiln.toml for saved coyote/buffered/variable jumps and player input.\n'
         + system +
         'This candidate does not certify physical-device compatibility.\n'
         'Keep all project and third-party license texts; provenance limits are recorded in bundle.json.\n'
@@ -333,6 +335,8 @@ def prepare(args):
         copy_tree(REPO/'samples/ui2d_editor', root/'examples/ui2d_editor')
         copy_tree(REPO/'samples/browser_physics2d', root/'examples/browser_physics2d')
         copy_tree(REPO/'samples/collider_shapes', root/'examples/collider_shapes')
+        copy_tree(REPO/'samples/character_course', root/'examples/character_course')
+        copy_tree(REPO/'samples/platformer_jumps', root/'examples/platformer_jumps')
         copy_tree(REPO/'samples/materials2d', root/'examples/materials2d')
         copy_file(REPO/'Cargo.lock', root/'Cargo.lock')
         if identity['platform'] == 'linux':

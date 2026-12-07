@@ -21,10 +21,16 @@ N next scene. The inspector/export/project format is shared with native authorin
 
 ## Runtime capability and compatibility
 
-Current **v18** tools add saved capsules and strict convex polygons in the shared
+Current **v20** tools include saved capsules and strict convex polygons in the shared
 solver. See [Collider Shapes](COLLIDER_SHAPES_2D.md); the new sample runs actual
 geometry queries and capsule contacts in native/browser exports. Older contracts
 are rejected before output publication, including for projects using new shapes.
+The [character mover](CHARACTER_MOVEMENT_2D.md) also shares real shape casts,
+slope/stair/snap policy and callback commits with native. Its new host call requires
+v19 or later; the saved course runs on both export backends. The new
+[platformer helper](PLATFORMER_JUMPS_2D.md) requires v20 for saved jump/input timers
+and variable jump behavior. Both automatic jump probes and manual input share the
+same controller on native and browser.
 
 `RuntimeInfo.physics` advertises compiled simulation support. Missing fields in
 legacy JSON deserialize as false. Existing three-line `kiln.runtime.v1` WASM

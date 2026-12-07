@@ -759,6 +759,24 @@ remains open. See
 [shape guide](COLLIDER_SHAPES_2D.md), [shape evidence](evidence/A08_COLLIDER_SHAPES.md)
 and [handle evidence](evidence/A08_COLLIDER_HANDLES.md).
 
+**Character-movement checkpoint 2026-12-03:** Scripted kinematic shape casts now
+provide symmetric slope limits, clearance-checked stairs, ground snap and
+ground/wall/ceiling flags, with callback-atomic world/local commits. The saved
+course verifies matching end poses at 30/60/144 render Hz through the fixed clock.
+The new host API requires matching v19 tools/SDK. Platform carrying/one-way
+passage, coyote/buffer tools, dedicated controller widgets and complete course/
+save-load/hardware acceptance remain open. See [guide](CHARACTER_MOVEMENT_2D.md)
+and [evidence](evidence/A08_CHARACTER_MOVEMENT.md).
+
+**Platformer-jump checkpoint 2026-12-03:** The v20 platformer helper now adds
+fixed-tick gravity/fall limits, coyote/buffered/variable jumps, held-edge handling
+and queued reset. Pose and saved controller timers/edges commit together; malformed
+saved state refuses candidate restoration. The saved multi-character example
+verifies render-rate equality, positive/disabled-window probes and exact tested
+kinematic mid-jump continuation. Platform carrying/one-way collision, dedicated
+controller widgets and complete course/save-load/hardware acceptance remain open.
+See [guide](PLATFORMER_JUMPS_2D.md) and [evidence](evidence/A08_PLATFORMER_JUMPS.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

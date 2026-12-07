@@ -2816,3 +2816,63 @@ Frame selection uses the collider boundary while this tool is enabled.
 Reuse existing component history/save/reopen and runtime data. No dependency,
 project/ABI change or runtime contract bump (v18). Character controller tools and
 full A08 acceptance remain separate. No deferred gate is retried by this work.
+
+## ADR-0125 — Scripted kinematic character movement (2026-12-03)
+
+Continue A08 with Rapier shape casts and stationary penetration recovery, without a new
+dependency or component format. Add `move_character(entity, dx, dy, slope_degrees,
+step_height, snap_distance)` (host ID 143). Deltas, stairs and snap use world units;
+the up axis is +Y. Slopes are 0..89 degrees; zero step/snap disables that feature.
+Require a tracked solid Kinematic Physics collider. Respect both collision-group
+masks, exclude self/sensors, use scaled/rotated real geometry and return actual
+translation plus grounded/left/right/ceiling/sliding flags. Dynamic obstacles
+block but receive no controller impulse; autostep excludes dynamic bodies.
+
+Mirrored tests expose Rapier 0.36.1's signed 2D slope comparison. Use a bounded
+20-cast slide loop with an unsigned normal/up threshold for symmetric slope limits.
+Stairs require upward and horizontal clearance, a walkable landing and a static/
+kinematic support; ground snap cannot cancel an upward jump. Keep this geometry
+policy in a separate solver module and retain mirrored slope/stair regressions.
+
+Queries read the completed fixed-tick physics snapshot. They queue a callback-
+atomic world-position command; parent TRS and nested scene offsets convert back
+to local position on commit. A changed start pose refuses stale publication.
+One controller request per entity per callback; scripts must give each body one
+movement owner. The controller clears authored linear/angular velocity on commit
+so Rapier's inferred kinematic velocity cannot continue a blocked/idle request.
+Do not mix velocity, transform/tween writers or moving ancestors with this owner.
+
+Reuse saved scripts/properties, existing Physics Inspector and script state for
+gravity/jump logic. Add an exported course and geometry/scheduler regressions.
+Bump the host/runtime contract to v19; v18 SDKs reject before export publication.
+Platform carrying/one-way passage, coyote/buffer helpers, full controller Inspector,
+complete course/rate/save determinism and hardware acceptance remain open.
+
+## ADR-0126 — Saved platformer jump assistance (2026-12-03)
+
+Continue A08 with `platformer_move(entity, axis, jump_held, config)` (host ID 144)
+over the existing Kinematic character mover. Configuration is a validated dictionary
+of speed/jump/gravity/fall limit, coyote/buffer time, jump-cut ratio and the existing
+slope/stair/snap settings. Saved Script properties can author these settings without
+a new component or dependency. Add `platformer_reset(entity)` (host ID 145) for
+explicit controller reset after teleport/ownership changes.
+
+Track vertical speed, grounded state, jump held edge and coyote/buffer timers in a
+versioned dictionary under a bounded reserved script-state key per entity/caller.
+Existing logical game saves persist that dictionary. Read-only queries prepare
+motion; only a successful callback and non-stale geometry commit publish both pose
+and controller state. Reset is also queued. Failed callbacks, unsupported bodies,
+duplicate movement and stale poses must not advance controller state. Only Update
+callbacks advance the controller, using the shared fixed 1/60 tick.
+
+Held input cannot retrigger; coyote time starts on leaving supported ground and is
+consumed by a jump. A buffered edge fires on the first Update after landing; a
+released buffered tap uses the jump-cut ratio. Zero windows disable grace while
+retaining an immediate grounded jump. Clamp downward speed, stop upward speed on
+ceiling contact and retain explicit ceiling/ground/wall result flags. No double jump
+is implied. Reset and full save/restart retain deterministic logical timer/edge state.
+
+Add a saved multi-character course, authored properties, real editor input and
+native/browser replays. Bump runtime/host contract to v20; v19 SDKs reject before
+publishing. Platform carrying/one-way collision, dedicated controller widgets,
+complete course/save-load/hardware acceptance and older deferred gates remain open.

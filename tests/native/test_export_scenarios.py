@@ -15,7 +15,7 @@ spec.loader.exec_module(runner)
 class ExportScenarioTests(unittest.TestCase):
     def test_catalog_keeps_intermediate_input_audio_and_capacity_checks(self):
         cases = {case['id']: case for case in runner.load_catalog()}
-        self.assertEqual(len(cases), 20)
+        self.assertEqual(len(cases), 22)
         self.assertEqual(cases['advanced_animation']['env']['KILN_PIXEL_REQUIRE_BLEND'], '1')
         self.assertEqual(cases['world_pointer']['env']['KILN_PIXEL_TEST_POINTER'], '1')
         self.assertEqual(cases['character_states']['env']['KILN_PIXEL_TEST_ANIMATION_STATES'], '1')
@@ -26,6 +26,8 @@ class ExportScenarioTests(unittest.TestCase):
         self.assertEqual(cases['sprite_overflow']['env']['KILN_EXPECT_SPRITE_DROPS'], '1')
         self.assertEqual(cases['sprite_offscreen']['env']['KILN_EXPECT_SPRITE_DROPS'], '0')
         self.assertEqual(cases['collider_shapes']['env']['KILN_PIXEL_EXPECT_GREEN_BOUNDS'], '144,14,176,46')
+        self.assertEqual(cases['character_course']['project'], 'samples/character_course')
+        self.assertEqual(cases['platformer_jumps']['project'], 'samples/platformer_jumps')
 
     def test_case_environment_never_inherits_another_scenarios_assertions(self):
         inherited = {'PATH': '/tools', 'CHROMIUM_PATH': '/chrome', 'KILN_PIXEL_TEST_POINTER': '1',

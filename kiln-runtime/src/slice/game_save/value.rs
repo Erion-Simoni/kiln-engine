@@ -75,6 +75,7 @@ pub(super) fn capture_map<'a>(
         if key.is_empty() || key.len() > 256 || output.len() >= 4096 {
             return Err("Saved state key limit reached".into());
         }
+        crate::platformer::validate_saved(key, value)?;
         output.insert(key.clone(), SaveValue::capture(value)?);
     }
     Ok(output)
@@ -92,7 +93,9 @@ pub(super) fn restore_map(
             if k.is_empty() || k.len() > 256 {
                 return Err("Invalid saved state key".into());
             }
-            Ok((k.clone(), v.value()?))
+            let value = v.value()?;
+            crate::platformer::validate_saved(k, &value)?;
+            Ok((k.clone(), value))
         })
         .collect()
 }

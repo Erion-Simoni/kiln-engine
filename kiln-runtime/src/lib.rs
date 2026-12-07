@@ -4,9 +4,11 @@
 pub mod audio_backend;
 pub use kiln_ir::Value as ScriptValue;
 pub mod camera;
+pub mod character;
 pub mod input;
 pub mod jobs;
 pub mod loop_;
+pub mod platformer;
 pub mod play_clock;
 pub mod preferences;
 pub mod scene;

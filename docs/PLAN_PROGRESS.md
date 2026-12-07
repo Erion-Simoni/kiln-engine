@@ -1,6 +1,6 @@
 # Implementation and acceptance progress
 
-Updated 2026-11-30 on `fix/a01-ci-baseline`, at the A08 collider-shape checkpoint. The
+Updated 2026-12-03 on `fix/a01-ci-baseline`, at the A08 platformer-jump checkpoint. The
 [engine completion plan](ENGINE_COMPLETION_PLAN.md) owns milestone status and
 release gates. This summary separates available features from acceptance work.
 G2D has not passed; full 3D remains paused. Historical checkpoints below retain
@@ -15,7 +15,7 @@ their original dates and claims as evidence of incremental work.
 | A05 rendering | Culling/capacity diagnostics, camera effects, parallax, prepared views and pointer mapping | Full split-screen authoring/host and remaining rendering/hardware acceptance. |
 | A06 tilemaps | Sparse chunk traversal, terrain/collision and saved editing | Stamps/streaming and complete level-authoring/reimport acceptance. |
 | A07 animation | State graphs, property timelines, cues, Scene View preview, soft skins, FK/IK, texture fades and automatic 1D trees | Full OS authoring/reimport and hardware/performance acceptance; external rig import is separate. See [advanced animation](ADVANCED_ANIMATION_2D.md). |
-| A08 physics | Saved capsules/convex polygons, Inspector vertex editing, debug outlines and shared native/browser contacts/queries | Scene View shape handles, controller slopes/stairs/one-way/coyote tools and full obstacle-course/rate/save-load acceptance. See [shape guide](COLLIDER_SHAPES_2D.md). |
+| A08 physics | Saved collider editing, shared queries, kinematic slopes/stairs/snap/walls and saved coyote/buffer/variable jumps | Platform carrying/one-way collision, dedicated controller widgets and complete obstacle-course/save-load acceptance. See [shapes](COLLIDER_SHAPES_2D.md), [movement](CHARACTER_MOVEMENT_2D.md) and [jump assistance](PLATFORMER_JUMPS_2D.md). |
 | A09–A12 | Existing UI, audio, VFX and gameplay foundations | Complete the required input/UI/localization, persistence, lighting/VFX and navigation/content workflows in the plan. |
 | A13–A15 | Existing diagnostics, export and reference-game checks | Soak/performance/independent usability, clean-machine delivery and named G2D sign-off. |
 

@@ -71,7 +71,7 @@ may use it to isolate a particular contract.
 
 [Native checks](../tests/native/) and [browser checks](../tests/web/) describe
 actual execution. Both CI backends use the same
-[export catalog](../tests/exports/scenarios.json) with 20 scenarios, including
+[export catalog](../tests/exports/scenarios.json) with 22 scenarios, including
 stress generation, camera variants, intermediate blends, keyboard/pointer phases
 and browser-only audio assertions. The
 [serial runner](../tests/exports/run_scenarios.py) preserves evidence paths and
@@ -115,7 +115,8 @@ build caches and validation receipts. Local inventory:
 `target/cleanup-obsolete-runtime-report.json` and
 `target/cleanup2-obsolete-runtime-report.json`; archived manifests:
 `target/cleanup-runtime-manifests/`. These generated inventories are not committed.
-The current A08 SDK is v18; the v17 fixture is retained at
+The current A08 SDK is v20 for saved platformer jump assistance. Prior v19, v18 and v17
+fixtures are retained at `target/a08-prior-web-runtime-v19/`, `target/a08-prior-web-runtime-v18/` and
 `target/a08-prior-web-runtime-v17/`.
 
 ## Maintenance contract

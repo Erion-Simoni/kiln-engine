@@ -24,6 +24,8 @@
 
 * [Physics Integration](PHYSICS_INTEGRATION.md)
 * [Capsule and Convex Polygon Colliders](COLLIDER_SHAPES_2D.md)
+* [Kinematic Character Movement](CHARACTER_MOVEMENT_2D.md)
+* [Platformer Jump Assistance](PLATFORMER_JUMPS_2D.md)
 
 ## Audio
 

@@ -1,0 +1,89 @@
+id = "character-course"
+name = "Kinematic character course"
+version = "0.1.0"
+features = ["physics"]
+[window]
+width = 320
+height = 240
+[scenes.main]
+id = "main"
+name = "Stairs, slope and wall"
+script = "scripts/main.ks"
+nested_scenes = []
+
+[[scenes.main.entities]]
+id = "actor"
+name = "Kinematic capsule"
+components = [
+ {type="Transform",x=20.0,y=28.2,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.6,0.1,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=2}},
+]
+[[scenes.main.entities]]
+id = "floor"
+name = "Floor"
+components = [
+ {type="Transform",x=160.0,y=10.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.4,0.4,0.5,1.0],width=320.0,height=20.0,layer=0.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=160.0,half_height=10.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id = "step1"
+name = "8 unit stair"
+components = [
+ {type="Transform",x=60.0,y=24.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.3,0.4,0.8,1.0],width=24.0,height=8.0,layer=0.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=12.0,half_height=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id = "step2"
+name = "Second 8 unit stair"
+components = [
+ {type="Transform",x=88.0,y=28.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.3,0.4,0.8,1.0],width=32.0,height=16.0,layer=0.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=16.0,half_height=8.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id = "ramp"
+name = "26.6 degree convex ramp (Colliders shows slope)"
+components = [
+ {type="Transform",x=112.0,y=20.0,rotation=0.0,scale=1.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={ConvexPolygon={vertices=[[0.0,0.0],[72.0,0.0],[72.0,36.0]]}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id = "platform"
+name = "Ramp landing"
+components = [
+ {type="Transform",x=216.0,y=53.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.4,0.4,0.5,1.0],width=64.0,height=6.0,layer=0.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=32.0,half_height=3.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id = "wall"
+name = "Solid end wall"
+components = [
+ {type="Transform",x=252.0,y=65.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.7,0.3,0.3,1.0],width=4.0,height=90.0,layer=0.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=2.0,half_height=45.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id = "sensor"
+name = "Nonblocking sensor"
+components = [
+ {type="Transform",x=120.0,y=65.0,rotation=0.0,scale=1.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=3.0,half_height=45.0}},is_sensor=true,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id = "filtered"
+name = "Excluded collision layer"
+components = [
+ {type="Transform",x=140.0,y=65.0,rotation=0.0,scale=1.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=3.0,half_height=45.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=4,mask=1}},
+]
+[[scenes.main.entities]]
+id = "ready"
+name = "Course check (red until passed)"
+components = [
+ {type="Transform",x=160.0,y=210.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.0,0.0,1.0],width=32.0,height=32.0,layer=1.0},
+]
