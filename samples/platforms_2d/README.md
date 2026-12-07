@@ -1,6 +1,6 @@
 # Moving and one-way character platforms
 
-Open `kiln.toml` in matching **v21** tools. Play shows horizontal carrying, an
+Open `kiln.toml` in matching **v22** tools. Play shows horizontal carrying, an
 upward lift followed by a drop, and a jump through a shelf followed by landing and
 drop-through. The marker turns green only after those automatic probes pass.
 

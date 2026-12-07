@@ -4,6 +4,9 @@
 #[cfg(feature = "physics")]
 use rapier2d::prelude::*;
 
+/// Explicit dynamic-body speed bound in world units/second, consistent with character limits.
+pub const MAX_LINEAR_SPEED: f32 = 10_000.0;
+
 /// Physics world wrapper
 #[cfg(feature = "physics")]
 pub struct PhysicsWorld {
@@ -73,7 +76,11 @@ impl PhysicsWorld {
             rigid_body_set: RigidBodySet::new(),
             collider_set: ColliderSet::new(),
             gravity: Vec2::new(0.0, -9.81),
-            integration_parameters: IntegrationParameters::default(),
+            integration_parameters: IntegrationParameters {
+                normalized_max_linear_velocity: MAX_LINEAR_SPEED,
+                max_ccd_substeps: 1,
+                ..Default::default()
+            },
             physics_pipeline: PhysicsPipeline::new(),
             island_manager: IslandManager::new(),
             broad_phase: BroadPhaseBvh::new(),

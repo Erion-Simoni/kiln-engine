@@ -204,6 +204,8 @@ pub fn body_ui(ui: &mut egui::Ui, body: &mut RigidBody2D, collider: &mut Collide
             .range(0.0..=10000.0)
             .speed(0.1),
     );
+    ui.checkbox(&mut body.ccd_enabled, "Full CCD (moving bodies)")
+        .on_hover_text("Sweep fast dynamic bodies against kinematic and ordinary dynamic targets. Fixed geometry is swept automatically. Two full-CCD dynamic bodies do not sweep each other.");
     before != (*body, *collider)
 }
 

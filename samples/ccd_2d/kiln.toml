@@ -1,0 +1,60 @@
+id="ccd-2d"
+name="Continuous collision detection"
+version="0.1.0"
+features=["physics"]
+[window]
+width=320
+height=240
+[scenes.main]
+id="main"
+name="Fast solids and a thin wall"
+script="scripts/main.ks"
+nested_scenes=[]
+
+[[scenes.main.entities]]
+id="circle"
+name="CCD circle"
+components=[
+ {type="Transform",x=40.0,y=180.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.1,0.8,0.5,1.0],width=8.0,height=8.0,layer=1.0},
+ {type="Physics",body={body_type="Dynamic",linear_velocity=[6000.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true,ccd_enabled=true},collider={shape={Circle={radius=4.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=1,mask=2}},
+]
+[[scenes.main.entities]]
+id="capsule"
+name="CCD capsule"
+components=[
+ {type="Transform",x=40.0,y=140.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.1,0.6,1.0,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Dynamic",linear_velocity=[6000.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true,ccd_enabled=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=1,mask=2}},
+]
+[[scenes.main.entities]]
+id="polygon"
+name="CCD convex polygon"
+components=[
+ {type="Transform",x=40.0,y=100.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.6,0.4,1.0,1.0],width=8.0,height=8.0,layer=1.0},
+ {type="Physics",body={body_type="Dynamic",linear_velocity=[6000.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true,ccd_enabled=true},collider={shape={ConvexPolygon={vertices=[[-4.0,-4.0],[4.0,-4.0],[4.0,4.0],[-4.0,4.0]]}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=1,mask=2}},
+]
+[[scenes.main.entities]]
+id="ordinary"
+name="Ordinary comparison (full CCD off)"
+components=[
+ {type="Transform",x=40.0,y=60.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.5,0.1,1.0],width=8.0,height=8.0,layer=1.0},
+ {type="Physics",body={body_type="Dynamic",linear_velocity=[6000.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true,ccd_enabled=false},collider={shape={Circle={radius=4.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=1,mask=2}},
+]
+[[scenes.main.entities]]
+id="wall"
+name="Two unit moving barrier"
+components=[
+ {type="Transform",x=200.0,y=120.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.6,0.6,0.7,1.0],width=2.0,height=160.0,layer=0.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,2.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true,ccd_enabled=false},collider={shape={Rectangle={half_width=1.0,half_height=80.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id="ready"
+name="CCD proof (red until passed)"
+components=[
+ {type="Transform",x=160.0,y=210.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.0,0.0,1.0],width=32.0,height=32.0,layer=1.0},
+]

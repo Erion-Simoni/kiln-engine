@@ -1,6 +1,6 @@
 # Platformer jump assistance
 
-Use current matching **v21** editor, player, CLI and physics-enabled browser SDK. Open
+Use current matching **v22** editor, player, CLI and physics-enabled browser SDK. Open
 [the saved example](../samples/platformer_jumps/README.md) or the portable editor's
 `examples/platformer_jumps/kiln.toml`. Four automatic characters prove coyote time,
 buffering, variable jump height and held-input behavior; the yellow character uses

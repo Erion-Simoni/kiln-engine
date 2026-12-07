@@ -1,8 +1,8 @@
 # Platformer controller authoring
 
-Use the current v21 editor and physics-enabled native/browser tools. The controller
-settings are ordinary saved Script properties; this checkpoint adds no runtime ABI
-or project-format change.
+Use the current v22 editor and physics-enabled native/browser tools. The controller
+settings are ordinary saved Script properties; the saved CCD setting requires the
+current v22 tools/SDK. The controller authoring UI itself adds no project-format change.
 
 ## Create a controller
 

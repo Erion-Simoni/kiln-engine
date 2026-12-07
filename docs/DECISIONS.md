@@ -2931,3 +2931,31 @@ Undo detaches the component while retaining its source asset, matching movement
 starter behavior. Add real Inspector/save/restart/input evidence and headless
 command/runtime tests. Broader course, hardware and earlier deferred gates remain
 open.
+
+## ADR-0129 — Authored continuous collision detection (2026-12-07)
+
+Continue A08 with a saved `RigidBody2D.ccd_enabled` boolean and a Physics Inspector
+checkbox. Omitted fields default true, matching the previous always-enabled
+runtime policy for existing manifests and logical saves. Explicit false retains
+automatic CCD against fixed geometry; true extends sweeps to kinematic and
+ordinary dynamic targets. Two full-CCD dynamic bodies do not
+sweep each other in Rapier 0.36.1. Update existing Rapier bodies in place when this
+flag changes; preserve handles, contacts, velocities and joint associations.
+
+Keep the shared fixed 1/60-second tick and Rapier's bounded CCD configuration.
+Set an explicit 10,000-world-unit/second dynamic linear-speed limit, matching the
+controller's supported speed range. Rapier's default 400-unit limit otherwise
+silently reduces authored high-speed launches before CCD is exercised. Speeds
+above the engine bound remain clamped; do not make the solver limit unbounded.
+CCD targets dynamic solid-body motion through thin obstacles, with the flag
+extending targets to moving bodies. Fixed-geometry sweeps remain automatic. It does not make
+teleports, sensor transitions or arbitrary kinematic transform writes swept;
+character motion continues to use its existing shape casts. Do not promise exact
+dynamic solver continuation from logical saves or physical-device performance.
+
+Add a saved high-speed course showing circle/capsule/polygon projectiles stopped
+by a thin Kinematic barrier and an ordinary comparison passing through it. Verify
+render-rate equality, live toggling without body/joint replacement, legacy defaults,
+undo/reopen and the actual Editor checkbox. Export the course to native/browser
+profiles. Bump the runtime contract to v22 so older browser SDKs cannot silently
+ignore an authored CCD opt-out. No new dependency or save-schema version.

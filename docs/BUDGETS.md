@@ -63,6 +63,18 @@ certification. Physics can be explicitly opted out; runtime capability checks
 prevent silently exporting unsupported authored physics. Package sizes remain
 informational only (ADR-0062). See [BROWSER_PHYSICS_2D.md](BROWSER_PHYSICS_2D.md).
 
+## A08 continuous collision detection — 2026-12-07
+
+One physics step per shared fixed 1/60-second gameplay tick, with Rapier CCD
+substeps explicitly bounded at one. Dynamic linear speed is bounded at 10,000
+world units/second; this replaces the dependency's implicit 400-unit default so
+authored high-speed launches are exercised. The Full CCD flag extends automatic
+fixed-target sweeps to moving targets; two full-CCD dynamic bodies do not sweep
+each other. No new render passes, dependencies or gameplay catch-up work.
+The high-speed course tests functional impacts and render-rate equality, not
+reference-hardware frame-time or broad simulation-spike acceptance. See
+[Continuous Collision Detection](CONTINUOUS_COLLISION_2D.md).
+
 ## Task 8 clean Ubuntu userspace — 2026-11-10
 
 The prepared editor and native export passed clean Ubuntu 24.04 container

@@ -103,7 +103,7 @@ pub(crate) fn synchronize(physics: &mut PhysicsWorld, game: &mut GameWorld) -> V
             .angvel(body.angular_velocity)
             .gravity_scale(body.gravity_scale)
             .can_sleep(body.can_sleep)
-            .ccd_enabled(true);
+            .ccd_enabled(body.ccd_enabled);
             let shape = match scaled_shape.expect("validated scaled collider") {
                 ColliderShape::Circle { radius } => ColliderBuilder::ball(radius),
                 ColliderShape::Rectangle {
@@ -170,6 +170,9 @@ pub(crate) fn synchronize(physics: &mut PhysicsWorld, game: &mut GameWorld) -> V
             continue;
         };
         if let Some(physical) = physics.rigid_body_set.get_mut(tracked.handle) {
+            if body.ccd_enabled != tracked.body.ccd_enabled {
+                physical.enable_ccd(body.ccd_enabled);
+            }
             if body.gravity_scale != tracked.body.gravity_scale {
                 physical.set_gravity_scale(body.gravity_scale, true);
             }

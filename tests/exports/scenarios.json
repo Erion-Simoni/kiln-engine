@@ -304,6 +304,18 @@
         "native": "target/a08-platforms-native",
         "browser": "target/a08-platforms-browser"
       }
+    },
+    {
+      "id": "ccd_2d",
+      "project": "samples/ccd_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "ccd-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-ccd-native",
+        "browser": "target/a08-ccd-browser"
+      }
     }
   ]
 }

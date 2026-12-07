@@ -254,6 +254,8 @@ jobs:
         run: |
           python3 tests/native/platformer_authoring_smoke.py
           python3 tests/exports/run_scenarios.py --backend native --catalog target/a08-controller-authoring/export-catalog.json
+      - name: Author full CCD with history, impact proof and restart
+        run: python3 tests/native/ccd_smoke.py
       - name: Verify scene selection, locks, visibility, alignment and recovery
         run: python3 tests/native/scene_controls_smoke.py
       - name: Verify snapped transform gestures, history and two-scene recovery
@@ -437,6 +439,12 @@ jobs:
             target/a08-controller-authoring/reopened/*.png
             target/a08-controller-authoring/reopened/*.log
             target/a08-controller-native/**
+            target/a08-ccd-editor/result.json
+            target/a08-ccd-editor/failure.json
+            target/a08-ccd-editor/editor/*.png
+            target/a08-ccd-editor/editor/*.log
+            target/a08-ccd-editor/reopened/*.png
+            target/a08-ccd-editor/reopened/*.log
             target/a04-graph-authoring/result.json
             target/a04-graph-authoring/failure.json
             target/a04-graph-authoring/browser-play.log

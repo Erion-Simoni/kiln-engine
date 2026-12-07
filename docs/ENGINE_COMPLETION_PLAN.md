@@ -794,6 +794,17 @@ course/save-load/hardware acceptance, angular carrying and crushing/damage remai
 open. See [guide](PLATFORMER_AUTHORING_2D.md) and
 [evidence](evidence/A08_CONTROLLER_AUTHORING.md).
 
+**CCD checkpoint 2026-12-07:** A saved Full CCD checkbox configures fast dynamic
+projectiles against moving targets while retaining automatic fixed-geometry
+sweeps. Existing omitted fields remain enabled. An explicit 10,000-unit/second
+speed bound replaces Rapier's silent 400-unit clamp; a high-speed saved course
+verifies circle/capsule/polygon impacts, real contacts and an ordinary comparison
+at 30/60/144 render Hz. Live toggles preserve body/joint identity and contact state;
+logical-save flag compatibility and authoring history/reopen are tested. Matching
+v22 tools/SDK are required. Full course/dynamic save-continuation/hardware
+acceptance remains open. See [guide](CONTINUOUS_COLLISION_2D.md) and
+[evidence](evidence/A08_CCD.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.
