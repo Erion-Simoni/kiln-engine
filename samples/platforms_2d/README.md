@@ -1,0 +1,24 @@
+# Moving and one-way character platforms
+
+Open `kiln.toml` in matching **v21** tools. Play shows horizontal carrying, an
+upward lift followed by a drop, and a jump through a shelf followed by landing and
+drop-through. The marker turns green only after those automatic probes pass.
+
+The yellow character is yours: arrows move, **Space** jumps and **Down** drops
+through the shelf. Hold Space long enough to rise above the shelf, then land on
+top. Hold Down until your feet pass below it. The solid floor remains blocking.
+
+Author supports with existing Kinematic Physics velocity/transform controls.
+Translating supports carry riders through collision checks; rotating surfaces
+remain ordinary geometry without angular carrying. One-way platforms here use
+Layer `4`; actors use Layer `1`, Mask `6`, and `one_way_mask=4`. Floor uses Layer
+`2`. This is a character-query policy; raycasts, overlaps and dynamic-body contacts
+retain their usual geometry behavior.
+
+Select a character to edit saved Script properties. `carry_platforms=1` enables
+carrying; `mode=3` enables player input. The settings script turns the numeric
+carry property into a boolean and passes Down as `ignore_one_way`. Initial support,
+jump detachment and saved support IDs are handled by the platformer helper.
+
+One-way top planes are intended for horizontal platforms. Crushing/damage,
+rotational carrying and complete A08 hardware/course acceptance remain open.

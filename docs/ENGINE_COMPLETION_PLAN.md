@@ -777,6 +777,14 @@ kinematic mid-jump continuation. Platform carrying/one-way collision, dedicated
 controller widgets and complete course/save-load/hardware acceptance remain open.
 See [guide](PLATFORMER_JUMPS_2D.md) and [evidence](evidence/A08_PLATFORMER_JUMPS.md).
 
+**Platform-support checkpoint 2026-12-07:** v21 adds collision-clipped carrying
+on translating Kinematic supports and character-only one-way layers/drop-through.
+Stable support IDs persist through saves with version-1 controller-state migration.
+Saved examples verify first-tick acquisition, obstruction/detachment, removal,
+passage/landing/drop and render-rate/save continuation. Dedicated controller widgets,
+full course/save-load/hardware acceptance, angular carrying and crushing/damage remain
+open. See [guide](MOVING_PLATFORMS_2D.md) and [evidence](evidence/A08_MOVING_PLATFORMS.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

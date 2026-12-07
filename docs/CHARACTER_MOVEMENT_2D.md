@@ -1,6 +1,6 @@
 # Kinematic character movement
 
-This A08 checkpoint adds collision-aware scripted locomotion with current matching **v20**
+This A08 checkpoint adds collision-aware scripted locomotion with current matching **v21**
 editor, player, CLI and physics-enabled browser SDK. Open
 [the saved course](../samples/character_course/README.md) or the portable editor's
 `examples/character_course/kiln.toml`. Enable Scene View **Colliders** to see the
@@ -85,6 +85,7 @@ nonblocking sensor/mask passage, final grounding and a real wall hit succeed.
 Changing course geometry can change those expected checkpoints.
 
 A08 remains PARTIAL. [Platformer jump assistance](PLATFORMER_JUMPS_2D.md) now adds
-coyote/buffer windows, gravity and variable jumps over this mover. Platform carrying/one-way passage,
-dedicated controller Inspector controls and complete obstacle-course/save-load/
+coyote/buffer windows, gravity and variable jumps over this mover.
+[Translating supports and one-way character platforms](MOVING_PLATFORMS_2D.md) are
+available in v21. Dedicated controller Inspector controls and complete obstacle-course/save-load/
 hardware acceptance remain open. See [executed evidence](evidence/A08_CHARACTER_MOVEMENT.md).

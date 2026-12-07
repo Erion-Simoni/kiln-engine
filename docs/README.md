@@ -23,3 +23,5 @@ For scripted kinematic slopes, stairs, ground snap and wall checks, see
 [Character Movement](CHARACTER_MOVEMENT_2D.md).
 For saved jump assistance and an interactive example, see
 [Platformer Jumps](PLATFORMER_JUMPS_2D.md).
+For moving supports and one-way character surfaces, see
+[Moving Platforms](MOVING_PLATFORMS_2D.md).

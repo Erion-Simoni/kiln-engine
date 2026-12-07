@@ -1,6 +1,6 @@
 # Kinematic character course
 
-Open `kiln.toml` in current matching **v20** tools and enable Scene View **Colliders** to see
+Open `kiln.toml` in current matching **v21** tools and enable Scene View **Colliders** to see
 the capsule and convex ramp. Play makes the capsule traverse two stairs and a
 26.6-degree slope, pass a sensor and excluded collision layer, and stop at a wall.
 The red marker turns green only after the real course checkpoints, ground and wall

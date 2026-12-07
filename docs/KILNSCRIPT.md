@@ -181,7 +181,7 @@ browser localStorage adapter remains unfinished.
 | `raycast_query(x, y, dx, dy, distance, mask)` | 6 (numbers; integer mask) | [source_id, distance, normal_x, normal_y] or false | Ray query with range and membership bitset |
 | `overlap_circle(x, y, radius, mask)` | 4 (numbers; integer mask) | [source_id...] | Actual shape overlap; includes sensors, sorted unique IDs |
 | `move_character(id, dx, dy, slope, step, snap)` | 6 (string, numbers) | [grounded, left, right, ceiling, dx, dy, sliding] or false | Kinematic shape casts, world-unit displacement, symmetric slope/stair/snap policy; host API v19+ |
-| `platformer_move(id, axis, jump_held, config)` | 4 (string, number, boolean, dictionary) | motion dictionary or false | Fixed-tick gravity, coyote/buffered/variable jumps and saved controller state; matching v20 physics runtime |
+| `platformer_move(id, axis, jump_held, config)` | 4 (string, number, boolean, dictionary) | motion dictionary or false | Fixed-tick jump policy; v21 adds translating support carry and one-way settings; host API v20+ |
 | `platformer_reset(id)` | 1 (string) | true | Queue a caller-owned controller reset after teleport/ownership changes |
 | `get_frame_count()` | 0 | i64 | Current frame number |
 | `get_time_scale()` | 0 | f64 | Current time scale |
@@ -255,7 +255,8 @@ should use clipped camera mapping and `set_world_pointer(Some(point))` or `None`
 `set_mouse_world(point)` remains a finite-checked convenience. Debugger-suspended
 ticks retain their captured pointer/validity, including attached/UI callbacks.
 See [Physics and cameras](PHYSICS_2D.md), [Character Movement](CHARACTER_MOVEMENT_2D.md)
-and [Platformer Jumps](PLATFORMER_JUMPS_2D.md) for contracts and checked-in editor samples.
+[Platformer Jumps](PLATFORMER_JUMPS_2D.md) and [Moving Platforms](MOVING_PLATFORMS_2D.md)
+for contracts and checked-in editor samples.
 
 ### Localization builtins
 

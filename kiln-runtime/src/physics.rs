@@ -7,6 +7,8 @@ use rapier2d::prelude::*;
 /// Physics world wrapper
 #[cfg(feature = "physics")]
 pub struct PhysicsWorld {
+    pub(crate) platform_motions:
+        std::collections::HashMap<RigidBodyHandle, crate::character::platforms::BodyMotion>,
     pub(crate) tilemaps:
         std::collections::HashMap<hecs::Entity, crate::physics_tilemap::TrackedTilemap>,
     pub(crate) tracked: std::collections::HashMap<hecs::Entity, crate::physics_sync::TrackedBody>,
@@ -38,6 +40,7 @@ impl std::fmt::Debug for PhysicsWorld {
 impl PhysicsWorld {
     /// Remove a body and its attached colliders and joints.
     pub fn remove_body(&mut self, handle: RigidBodyHandle) {
+        self.platform_motions.remove(&handle);
         self.rigid_body_set.remove(
             handle,
             &mut self.island_manager,
@@ -61,6 +64,7 @@ impl PhysicsWorld {
     /// Create a new physics world with default gravity.
     pub fn new() -> Self {
         PhysicsWorld {
+            platform_motions: Default::default(),
             tilemaps: Default::default(),
             tracked: Default::default(),
             source_ids: Default::default(),
@@ -103,6 +107,12 @@ impl PhysicsWorld {
 
     /// Step the physics simulation
     pub fn step(&mut self) {
+        let previous: Vec<_> = self
+            .rigid_body_set
+            .iter()
+            .filter(|(_, b)| b.is_kinematic())
+            .map(|(h, b)| (h, *b.position()))
+            .collect();
         self.integration_parameters.dt = crate::play_clock::PLAY_STEP as f32;
         self.physics_pipeline.step(
             self.gravity,
@@ -119,6 +129,20 @@ impl PhysicsWorld {
             &(),
             &(),
         );
+        self.platform_motions = previous
+            .into_iter()
+            .filter_map(|(handle, before)| {
+                self.rigid_body_set.get(handle).map(|body| {
+                    (
+                        handle,
+                        crate::character::platforms::BodyMotion {
+                            before,
+                            after: *body.position(),
+                        },
+                    )
+                })
+            })
+            .collect();
     }
 
     /// Get rigid body position

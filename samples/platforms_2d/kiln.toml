@@ -1,0 +1,106 @@
+id="platforms-2d"
+name="Moving and one-way platforms"
+version="0.1.0"
+features=["physics"]
+[window]
+width=320
+height=240
+[scenes.main]
+id="main"
+name="Ride, jump through and drop"
+script="scripts/main.ks"
+nested_scenes=[]
+
+[[scenes.main.entities]]
+id="rider"
+name="Carried horizontally"
+components=[
+ {type="Transform",x=50.0,y=92.16,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.5,0.1,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=6}},
+ {type="Script",path="scripts/hero.ks",properties={mode=0.0,speed=80.0,jump_speed=300.0,gravity=600.0,max_fall_speed=260.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=1.0,one_way_mask=4.0,carry_platforms=1.0}},
+]
+
+[[scenes.main.entities]]
+id="lift_rider"
+name="Lift rider then drop"
+components=[
+ {type="Transform",x=180.0,y=52.16,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.2,0.7,1.0,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=6}},
+ {type="Script",path="scripts/hero.ks",properties={mode=1.0,speed=80.0,jump_speed=300.0,gravity=600.0,max_fall_speed=260.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=1.0,one_way_mask=4.0,carry_platforms=1.0}},
+]
+
+[[scenes.main.entities]]
+id="jumper"
+name="Automatic one-way jump and drop"
+components=[
+ {type="Transform",x=250.0,y=28.2,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.6,0.4,0.9,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=6}},
+ {type="Script",path="scripts/hero.ks",properties={mode=2.0,speed=80.0,jump_speed=300.0,gravity=600.0,max_fall_speed=260.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=1.0,one_way_mask=4.0,carry_platforms=1.0}},
+]
+
+[[scenes.main.entities]]
+id="player"
+name="You: arrows Space and Down"
+components=[
+ {type="Transform",x=280.0,y=28.2,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.85,0.1,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=1,mask=6}},
+ {type="Script",path="scripts/hero.ks",properties={mode=3.0,speed=80.0,jump_speed=300.0,gravity=600.0,max_fall_speed=260.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=1.0,one_way_mask=4.0,carry_platforms=1.0}},
+]
+
+[[scenes.main.entities]]
+id="transport"
+name="Translating solid support"
+components=[
+ {type="Transform",x=50.0,y=80.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.3,0.4,0.8,1.0],width=40.0,height=8.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[12.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=20.0,half_height=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+
+[[scenes.main.entities]]
+id="lift"
+name="One-way lift (layer 4)"
+components=[
+ {type="Transform",x=180.0,y=40.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.4,0.5,0.8,1.0],width=44.0,height=8.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,8.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=22.0,half_height=4.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=4,mask=1}},
+]
+
+[[scenes.main.entities]]
+id="shelf"
+name="One-way shelf (layer 4)"
+components=[
+ {type="Transform",x=265.0,y=80.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.4,0.5,0.8,1.0],width=50.0,height=6.0,layer=1.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=25.0,half_height=3.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=4,mask=1}},
+]
+
+[[scenes.main.entities]]
+id="floor"
+name="Solid floor (layer 2)"
+components=[
+ {type="Transform",x=160.0,y=10.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.4,0.4,0.5,1.0],width=320.0,height=20.0,layer=1.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=160.0,half_height=10.0}},is_sensor=false,friction=0.5,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+
+[[scenes.main.entities]]
+id="ready"
+name="Platform proof (red until passed)"
+components=[
+ {type="Transform",x=160.0,y=210.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.0,0.0,1.0],width=32.0,height=32.0,layer=1.0},
+]
+
+[action_map.actions.jump]
+id="jump"
+name="Jump"
+bindings=[{binding_type={Key="Space"}}]
+
+[action_map.actions.drop]
+id="drop"
+name="Drop through one-way platforms"
+bindings=[{binding_type={Key="ArrowDown"}}]

@@ -2876,3 +2876,35 @@ Add a saved multi-character course, authored properties, real editor input and
 native/browser replays. Bump runtime/host contract to v20; v19 SDKs reject before
 publishing. Platform carrying/one-way collision, dedicated controller widgets,
 complete course/save-load/hardware acceptance and older deferred gates remain open.
+
+## ADR-0127 — Translating supports and one-way character platforms (2026-12-07)
+
+Continue A08 with collision-clipped carrying on translating Kinematic supports and
+per-controller one-way collision layers. Reuse existing body velocity/transform
+authoring and collider Layer/Mask controls; no new component or dependency. Add
+`one_way_mask` (integer bitset), `ignore_one_way` (boolean) and `carry_platforms`
+(boolean) to platformer config. One-way behavior applies to character queries,
+using a horizontal plane at the collider's upper world bound; intended platforms
+are horizontal rectangles. Other physics queries/dynamic-body contacts retain
+ordinary collision behavior. Upward passage and requested drop-through ignore
+matching surfaces; descending characters starting above the plane may land.
+
+Record actual Kinematic motion around each physics step, keyed only in transient
+Rapier storage. Controller state retains stable support IDs, never solver handles.
+Acquire initial support against the previous platform pose, apply its latest
+translation through an environment cast excluding that support, then solve the
+character's input against the current snapshot. Jump applies the current support
+translation and detaches for following ticks; drop-through detaches immediately.
+Horizontal obstruction clips carry while retaining usable ground. Vertical
+compression detaches and ignores that support until separation, preventing a
+platform from teleporting its rider through a ceiling. Crushing/damage and
+rotational carrying remain outside this checkpoint.
+
+Extend the saved private controller dictionary to version 2 with support/ignored
+support IDs; accept version 1 and reacquire support without losing jump timers or
+input edges. Pose and support state remain callback-atomic; removal/masks/sensors
+are revalidated. Provide support ID and actual carry displacement in results.
+Bump runtime contract to v21 for the config/behavior change. Add saved translating/
+one-way examples, editor authoring/replay, removal/blockage/drop/save regressions
+and native/browser exports. Full A08 course/hardware acceptance and earlier
+deferred gates remain explicit.

@@ -1,81 +1,88 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current checkpoint: A08 saved platformer jump assistance,
-2026-12-03, following 324e6c2. User requested continued project work. ADR-0126 records
-this batch. A08 remains PARTIAL; earlier gates remain partial/deferred. Full 3D
-remains behind G2D. Maximum three focused attempts per blocker.
+Branch fix/a01-ci-baseline. Current checkpoint: A08 translating supports and one-way
+character platforms, 2026-12-07, following 11ea08d. User requested continuation.
+ADR-0127 records this batch. A08 remains PARTIAL; earlier gates remain partial/
+deferred. G2D still gates full 3D. Maximum three focused attempts per blocker.
 
 ## Done
 
-- Added platformer_move (host ID 144): fixed-tick gravity/fall limit, coyote time,
-  buffered presses, held-input edge handling and release-cut variable jump height.
-  Reuses the existing actual character geometry/masks/slopes/stairs/snap/wall/
-  ceiling solver. Ceiling cancels ascent; landing clears downward speed. Zero
-  windows retain immediate grounded presses and discard existing grace.
-- Strict numeric config dictionary and named motion results. Saved Script properties
-  author all ten settings; the example imports a reusable settings helper.
-  platformer_reset (ID 145) queues explicit reset after teleport/owner changes.
-- Versioned private controller dictionary persists through existing logical saves:
-  velocity, ground, held edge and coyote/buffer timers. Pose/state publish together
-  only after callback success and non-stale geometry. Reset is queued too; mixed
-  movement calls share the duplicate guard. Typed reserved-state validation rejects
-  malformed saves/candidate restores before replacing live state. Update-only;
-  scene-root callbacks honor their existing empty-internal-phase convention.
-- Saved platformer_jumps has four automatic probes plus an arrows/Space character.
-  Shared catalog now has 22 scenarios in preserved order. Portable packaging adds
-  examples/platformer_jumps. Native input/held/rearm/save/restart replay added to CI
-  with evidence artifacts. New PLATFORMER_JUMPS_2D.md and evidence updated with plan,
-  progress, navigation and active compatibility guides.
-- Runtime contract is now v20 for the host calls. Native tools/default web SDK
-  rebuilt. Prior v19 SDK archived at target/a08-prior-web-runtime-v19/. Matched
-  fonts-only v20 SDK at target/a08-platformer-no-physics-runtime/. Default WASM
-  build restored after that fixture. No new dependency or component/save format.
+- PR #27 merged the previous 413ad32 checkpoint into master. Fast-forwarded this
+  branch to 11ea08d after verifying identical source trees; no source conflict or
+  history rewrite. The new batch follows that synchronized baseline.
+
+- Actual Kinematic translation recorded around each physics step. Initial support
+  is acquired against the prior platform pose, then carry is collision-clipped
+  before solving input at the current snapshot. Stable source IDs persist; solver
+  handles/motion caches are transient. Jump applies this tick's translation then
+  detaches; explicit one-way drop detaches immediately.
+- Horizontal wall clipping retains usable platform ground. Vertical compression
+  detaches and ignores that support until separation, preventing ceiling teleport.
+  Removal, masks, sensors and duplicate identities are revalidated. Platforms
+  continue their authored motion; crushing/damage and angular carrying are excluded.
+- New config: integer one_way_mask, boolean ignore_one_way/carry_platforms. One-way
+  character policy uses the upper world-bound plane with actual cast geometry,
+  intended for horizontal platforms. Ordinary ray/overlap/events/dynamic contacts
+  retain geometric behavior. Existing move_character script API defaults solid.
+- Private controller state version 2 adds support/ignored-support IDs. Version 1
+  remains accepted and reacquires support without losing jump velocity/timers/edges.
+  Pose/support publish together after successful non-stale callbacks. Named results
+  add support_entity and actual carry_dx/dy. No component or game-save format change.
+- Saved platforms_2d includes translating support, one-way lift/shelf, automatic
+  carry/jump/landing/drop checks and an arrows/Space/Down character. Existing saved
+  Physics Layer/Mask/velocity and Script properties author settings. Shared catalog
+  now has 23 scenarios, with prior order/assertions retained; portable example added.
+  Native input replay and CI artifacts added. New MOVING_PLATFORMS_2D.md and evidence
+  plus current compatibility/progress/navigation/plan docs updated.
+- Runtime contract is v21. Matching native tools/default browser SDK rebuilt.
+  Prior v20 SDK at target/a08-prior-web-runtime-v20/; matched fonts-only v21 SDK
+  at target/a08-platforms-no-physics-runtime/. Default WASM build restored after
+  the fixture. Dependencies unchanged; prior SDKs/caches/receipts preserved.
 
 ## Executed validation
 
-- 1,033 full locked Rust workspace tests pass, including 18 new policy/integration
-  cases. Separate physics-disabled refusal unit passes. 55 Python tests, just check,
-  strict default/opt-out WASM Clippy and native/default/opt-out SDK builds pass.
-- Automatic positive/disabled-window, held/cut and coyote/buffer probes run through
-  the fixed clock at 30/60/144 render Hz with exactly identical final positions.
-  Tests also cover real ceiling/fall cap, unsupported/invalid bodies, duplicate,
-  failed/stale callbacks, queued reset, Start refusal and corrupt state boundaries.
-- Tagged JSON mid-jump save restores edges/timers exactly; 90 further fixed ticks
-  match both controller dictionaries and all five kinematic positions exactly.
-  This is a scoped kinematic example, not general future Rapier determinism.
-- Real Editor replay passes first run: auto proof, actual Space launch, no held
-  bunny-hopping after landing, release/repress rearm, Stop/Save/reopen exact authored
-  geometry/properties and script bytes. Previous character-course editor replay passes.
-- Six relocated native/browser exports pass: platformer_jumps, character_course,
-  advanced_animation. New marker bounds are [144,14,176,46]; fade/tree mixes retained.
+- 1,046 locked full-workspace Rust tests pass, including 13 new policy/scene tests.
+  Separate no-physics refusal unit passes. 55 Python checks, just check, strict
+  default/opt-out WASM Clippy and native/default/opt-out runtime builds pass.
+- First-tick horizontal/up/down acquisition, one-way passage/landing/drop/default
+  solid behavior, ray geometry, masked/sensor/removed/duplicate support, jump
+  detachment, carry opt-out, wall clipping, ceiling compression/separation and
+  callback failure covered. Existing geometry and jump regressions pass.
+- Saved scene matches exact final positions at 30/60/144 render Hz with all real
+  carry/lift/landing/drop flags asserted. Translating-support JSON save resumes
+  exact future rider/platform poses and controller memory; old version-1 state
+  migrates to that same continuation. This is scoped kinematic replay evidence.
+- Real Editor replay passes first run: automatic scene proof, actual Space up
+  through shelf, landing/held safety, actual Down drop to solid floor, exact
+  Stop/Save/restart properties and unchanged script bytes. Prior jump replay passes.
+- Six relocated native/browser exports pass: platforms_2d, platformer_jumps and
+  advanced_animation. New marker bounds [144,14,176,46]; fade/tree mixes retained.
   Broad browser physics/query/sensor/tile/joint/checkpoint/scene regression passes.
-- Old v19 SDK and matched v20 physics-disabled SDK reject before publishing output.
-  Optional minimal branch in broad physics replay unselected; separate matching SDK
-  rejection covers the CLI boundary. CI YAML, Python syntax and whitespace pass.
-  Final pre-commit just check passes; all 463 local documentation links resolve.
-- Evidence under target/a08-platformer-*.log, target/a08-platformer-editor/,
-  target/a08-platformer-exports/, target/a08-platformer-physics-browser/ and
-  target/a08-platformer-rejections.json. Prior course receipts remain available.
-- Initial root-phase adapter and full-height solver-gap fixture corrections are
-  recorded. No assertion, timeout or deferred gate weakened.
+- Old v20 and matched v21 physics-disabled SDKs reject before output publication.
+  Broad physics replay's optional minimal branch unselected; separate CLI boundary
+  verified. Logs/receipts under target/a08-platforms-*.log, a08-platforms-editor/,
+  a08-platforms-exports/, a08-platforms-physics-browser/ and rejection JSON.
+- Final pre-commit just check, whitespace, Python syntax and CI YAML pass; all
+  478 local documentation links resolve. No deferred assertion/gate was weakened.
 
 ## Open / deferred
 
-- A08 next: platform carrying/one-way collision, dedicated controller Inspector
-  widgets and full authored obstacle-course/save-load/hardware acceptance.
-  Controllers assume stationary ancestors and one movement owner per body.
+- A08: dedicated controller Inspector widgets, complete authored obstacle-course/
+  save-load/hardware/performance acceptance. Carry supports translation; angular
+  carrying/crushing remains open. One-way planes are intended for horizontal
+  character surfaces, not a global dynamic-body one-way solver.
 - A07 full OS authoring/reimport, external rig import and hardware/performance
   acceptance remain open. A05/A06 gaps remain.
-- A04 source widget gate exhausted three attempts; older general saved-physics pose
+- A04 source widget gate exhausted three attempts; older general saved-physics
   divergence remains. A03 identity/override/crash-transaction and A02 combined
-  Inspector gates remain deferred; do not retry them in the next feature batch.
+  Inspector gates remain deferred; do not retry in the next feature batch.
 - Browser sprite_offscreen/sprite_overflow screenshot timeouts remain blocked,
-  not passed. Their assertions and strict first-failure CI behavior are unchanged.
-- Preserve APIs, samples/history, SDKs, caches, recovery and saves. Use matching v20
-  tools/SDK; prior SDK and physics-disabled fixtures remain for compatibility checks.
+  not passed; their assertions and strict first-failure CI behavior are unchanged.
+- Preserve APIs, samples/history, SDKs, caches, recovery and saves. Use matching v21
+  tools/SDK. Controllers assume stationary ancestors and one movement owner per body.
 
 ## Next
 
-Continue A08 platform carrying/one-way tools and complete course/save-load acceptance.
-Finish independent work/checks and skip documented blockers after bounded attempts.
-Do not start A09 unasked. G2D still gates integrated 3D work.
+Continue A08 controller authoring/acceptance work. Finish independent features/checks
+and skip documented blockers after bounded attempts. Do not start A09 unasked;
+G2D still gates integrated 3D work.

@@ -256,6 +256,7 @@ def installation_readme(platform):
         'Open examples/collider_shapes/kiln.toml for saved capsule/polygon collider authoring.\n'
         'Open examples/character_course/kiln.toml for collision-aware kinematic stairs/slopes/walls.\n'
         'Open examples/platformer_jumps/kiln.toml for saved coyote/buffered/variable jumps and player input.\n'
+        'Open examples/platforms_2d/kiln.toml for translating supports and one-way character platforms.\n'
         + system +
         'This candidate does not certify physical-device compatibility.\n'
         'Keep all project and third-party license texts; provenance limits are recorded in bundle.json.\n'
@@ -337,6 +338,7 @@ def prepare(args):
         copy_tree(REPO/'samples/collider_shapes', root/'examples/collider_shapes')
         copy_tree(REPO/'samples/character_course', root/'examples/character_course')
         copy_tree(REPO/'samples/platformer_jumps', root/'examples/platformer_jumps')
+        copy_tree(REPO/'samples/platforms_2d', root/'examples/platforms_2d')
         copy_tree(REPO/'samples/materials2d', root/'examples/materials2d')
         copy_file(REPO/'Cargo.lock', root/'Cargo.lock')
         if identity['platform'] == 'linux':

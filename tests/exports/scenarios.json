@@ -292,6 +292,18 @@
         "native": "target/a08-platformer-native",
         "browser": "target/a08-platformer-browser"
       }
+    },
+    {
+      "id": "platforms_2d",
+      "project": "samples/platforms_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "platforms-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-platforms-native",
+        "browser": "target/a08-platforms-browser"
+      }
     }
   ]
 }

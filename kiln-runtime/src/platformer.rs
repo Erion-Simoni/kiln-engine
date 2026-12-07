@@ -27,6 +27,8 @@ pub struct PlatformerConfig {
     pub jump_cut: f64,
     /// Geometry policy shared with the lower-level mover.
     pub movement: CharacterOptions,
+    /// Carry translating Kinematic supports; disable for a custom movement owner.
+    pub carry_platforms: bool,
 }
 impl Default for PlatformerConfig {
     fn default() -> Self {
@@ -42,7 +44,9 @@ impl Default for PlatformerConfig {
                 slope_degrees: 45.0,
                 step_height: 0.0,
                 snap_distance: 1.0,
+                ..Default::default()
             },
+            carry_platforms: true,
         }
     }
 }
@@ -54,6 +58,17 @@ impl PlatformerConfig {
         };
         let mut config = Self::default();
         for (key, value) in fields {
+            if key == "ignore_one_way" || key == "carry_platforms" {
+                let flag = value
+                    .as_bool()
+                    .ok_or_else(|| format!("Platformer {key} must be boolean"))?;
+                if key == "ignore_one_way" {
+                    config.movement.ignore_one_way = flag;
+                } else {
+                    config.carry_platforms = flag;
+                }
+                continue;
+            }
             let number = value
                 .to_f64()
                 .filter(|v| v.is_finite())
@@ -69,6 +84,12 @@ impl PlatformerConfig {
                 "slope_degrees" => config.movement.slope_degrees = number as f32,
                 "step_height" => config.movement.step_height = number as f32,
                 "snap_distance" => config.movement.snap_distance = number as f32,
+                "one_way_mask" => {
+                    if !(0.0..=65535.0).contains(&number) || number.fract() != 0.0 {
+                        return Err("Platformer one_way_mask must be an integer in 0..65535".into());
+                    }
+                    config.movement.one_way_mask = number as u16;
+                }
                 _ => return Err(format!("Unknown platformer setting '{key}'")),
             }
         }
@@ -95,13 +116,16 @@ impl PlatformerConfig {
 }
 
 /// Private versioned state encoded as an ordinary saved dictionary.
-#[derive(Debug, Clone, Copy, Default, PartialEq)]
+#[derive(Debug, Clone, Default, PartialEq)]
 pub(crate) struct State {
     pub velocity_y: f64,
     pub coyote_remaining: f64,
     pub buffer_remaining: f64,
     pub jump_held: bool,
     pub grounded: bool,
+    pub support_source: String,
+    pub ignored_support: String,
+    pub legacy_support: bool,
 }
 pub(crate) fn state_key(source: &str) -> Result<String, String> {
     if source.is_empty() || source.len() > 200 {
@@ -121,7 +145,9 @@ impl State {
         let Value::Map(fields) = value else {
             return Err("Invalid saved platformer state".into());
         };
-        if fields.len() != 6 || fields.get("version") != Some(&Value::I64(1)) {
+        let legacy = fields.get("version") == Some(&Value::I64(1)) && fields.len() == 6;
+        let current = fields.get("version") == Some(&Value::I64(2)) && fields.len() == 8;
+        if !legacy && !current {
             return Err("Unsupported saved platformer state version/fields".into());
         }
         let number = |key: &str, min, max| {
@@ -143,23 +169,42 @@ impl State {
             buffer_remaining: number("buffer_remaining", 0.0, 1.0)?,
             jump_held: flag("jump_held")?,
             grounded: flag("grounded")?,
+            support_source: if legacy {
+                String::new()
+            } else {
+                support_id(fields.get("support_source"))?
+            },
+            ignored_support: if legacy {
+                String::new()
+            } else {
+                support_id(fields.get("ignored_support"))?
+            },
+            legacy_support: legacy,
         })
     }
     #[cfg(feature = "physics")]
-    pub(crate) fn value(self) -> Value {
+    pub(crate) fn value(&self) -> Value {
         Value::Map(BTreeMap::from([
-            ("version".into(), Value::I64(1)),
+            ("version".into(), Value::I64(2)),
             ("velocity_y".into(), Value::F64(self.velocity_y)),
             ("coyote_remaining".into(), Value::F64(self.coyote_remaining)),
             ("buffer_remaining".into(), Value::F64(self.buffer_remaining)),
             ("jump_held".into(), Value::Bool(self.jump_held)),
             ("grounded".into(), Value::Bool(self.grounded)),
+            (
+                "support_source".into(),
+                Value::Str(self.support_source.clone()),
+            ),
+            (
+                "ignored_support".into(),
+                Value::Str(self.ignored_support.clone()),
+            ),
         ]))
     }
     /// Prepare one fixed update without mutating the caller or physics snapshot.
     #[cfg(feature = "physics")]
     pub(crate) fn prepare(
-        self,
+        &self,
         config: PlatformerConfig,
         axis: f64,
         held: bool,
@@ -174,7 +219,8 @@ impl State {
             }
         };
         let pressed = held && !self.jump_held;
-        let mut next = self;
+        let mut next = self.clone();
+        next.legacy_support = false;
         next.jump_held = held;
         next.coyote_remaining = if self.grounded && self.velocity_y <= 0.0 {
             config.coyote_time
@@ -200,14 +246,8 @@ impl State {
         if next.velocity_y > 0.0 && ((!held && self.jump_held) || (jumped && !held)) {
             next.velocity_y *= config.jump_cut;
         }
-        (
-            next,
-            [
-                (axis * config.speed * dt) as f32,
-                (next.velocity_y * dt) as f32,
-            ],
-            jumped,
-        )
+        let dy = next.velocity_y * dt;
+        (next, [(axis * config.speed * dt) as f32, dy as f32], jumped)
     }
     #[cfg(feature = "physics")]
     pub(crate) fn finish(&mut self, movement: CharacterMovement) {
@@ -219,7 +259,12 @@ impl State {
         self.grounded = movement.grounded && self.velocity_y <= 0.0;
     }
     #[cfg(feature = "physics")]
-    pub(crate) fn result(self, movement: CharacterMovement, jumped: bool) -> Value {
+    pub(crate) fn result(
+        &self,
+        movement: CharacterMovement,
+        jumped: bool,
+        carry: [f32; 2],
+    ) -> Value {
         Value::Map(BTreeMap::from([
             ("grounded".into(), Value::Bool(self.grounded)),
             ("wall_left".into(), Value::Bool(movement.wall_left)),
@@ -232,6 +277,20 @@ impl State {
             ("velocity_y".into(), Value::F64(self.velocity_y)),
             ("coyote_remaining".into(), Value::F64(self.coyote_remaining)),
             ("buffer_remaining".into(), Value::F64(self.buffer_remaining)),
+            (
+                "support_entity".into(),
+                Value::Str(self.support_source.clone()),
+            ),
+            ("carry_dx".into(), Value::F64(carry[0] as f64)),
+            ("carry_dy".into(), Value::F64(carry[1] as f64)),
         ]))
     }
+}
+
+fn support_id(value: Option<&Value>) -> Result<String, String> {
+    value
+        .and_then(Value::as_str)
+        .filter(|s| s.len() <= 200)
+        .map(str::to_owned)
+        .ok_or_else(|| "Invalid saved platformer support ID".into())
 }

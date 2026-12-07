@@ -1,6 +1,6 @@
 # Platformer jump assistance
 
-Use matching **v20** editor, player, CLI and physics-enabled browser SDK. Open
+Use current matching **v21** editor, player, CLI and physics-enabled browser SDK. Open
 [the saved example](../samples/platformer_jumps/README.md) or the portable editor's
 `examples/platformer_jumps/kiln.toml`. Four automatic characters prove coyote time,
 buffering, variable jump height and held-input behavior; the yellow character uses
@@ -45,8 +45,11 @@ Space in the project's action map.
 | `slope_degrees` | 45 | 0..89 degrees from horizontal |
 | `step_height` | 0 | 0..100000 world units; zero disables stairs |
 | `snap_distance` | 1 | 0..100000 world units; zero disables snap |
+| `one_way_mask` | 0 | Integer membership bitset in 0..65535 |
+| `ignore_one_way` | false | Boolean: request drop-through of matching platforms |
+| `carry_platforms` | true | Boolean: follow translating Kinematic supports |
 
-All values must be finite numbers; unknown names and invalid values abort the
+Numeric settings must be finite; carry/drop switches must be boolean. Unknown names and invalid values abort the
 callback before movement commits. Axis must be a number in -1..1 and jump input
 must be boolean. Unsupported/unready/ambiguous bodies, disabled physics,
 non-Update callbacks and duplicate movement requests return `false` without
@@ -95,5 +98,6 @@ python3 tests/exports/run_scenarios.py --backend browser --case platformer_jumps
 ```
 
 See [executed evidence](evidence/A08_PLATFORMER_JUMPS.md). A08 remains PARTIAL:
-platform carrying/one-way collision, dedicated controller widgets, complete
-obstacle-course/save-load and hardware/performance acceptance remain open.
+[translating supports and one-way character platforms](MOVING_PLATFORMS_2D.md) are
+now available in v21. Dedicated controller widgets, complete obstacle-course/
+save-load and hardware/performance acceptance remain open.
