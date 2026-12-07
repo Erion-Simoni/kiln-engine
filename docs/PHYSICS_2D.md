@@ -60,6 +60,8 @@ The saved `character_course` example runs in native/browser exports.
 [Platformer Jumps](PLATFORMER_JUMPS_2D.md) adds saved coyote/buffer/variable-jump policy
 with the helper and authored Script properties. v21 adds
 [translating supports and one-way character platforms](MOVING_PLATFORMS_2D.md).
+Use [Platformer Controller Authoring](PLATFORMER_AUTHORING_2D.md) for the starter
+action, labelled settings and Apply/Cancel workflow in the Inspector.
 
 Editor/player schedule one physics step per fixed 1/60-second gameplay tick.
 Rapier owns simulated world poses; the bridge converts them back into local

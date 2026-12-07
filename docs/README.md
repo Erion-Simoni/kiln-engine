@@ -25,3 +25,5 @@ For saved jump assistance and an interactive example, see
 [Platformer Jumps](PLATFORMER_JUMPS_2D.md).
 For moving supports and one-way character surfaces, see
 [Moving Platforms](MOVING_PLATFORMS_2D.md).
+For creating and tuning a collision controller in the Inspector, see
+[Platformer Controller Authoring](PLATFORMER_AUTHORING_2D.md).

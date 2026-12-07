@@ -236,14 +236,22 @@ impl ScriptEditor {
     }
 
     pub(crate) fn create_movement(root: &Path) -> Result<String, String> {
-        let target = resource(root, "scripts/character_movement.ks")?;
+        Self::create_starter(root, "character_movement", MOVEMENT)
+    }
+
+    pub(crate) fn create_platformer(root: &Path) -> Result<String, String> {
+        Self::create_starter(root, "platformer", include_str!("platformer_starter.ks"))
+    }
+
+    fn create_starter(root: &Path, name: &str, source: &str) -> Result<String, String> {
+        let target = resource(root, &format!("scripts/{name}.ks"))?;
         std::fs::create_dir_all(target.parent().ok_or("Missing script directory")?)
             .map_err(|e| e.to_string())?;
         for index in 0..1000 {
             let path = if index == 0 {
-                "scripts/character_movement.ks".into()
+                format!("scripts/{name}.ks")
             } else {
-                format!("scripts/character_movement_{index}.ks")
+                format!("scripts/{name}_{index}.ks")
             };
             let target = resource(root, &path)?;
             match std::fs::OpenOptions::new()
@@ -252,7 +260,7 @@ impl ScriptEditor {
                 .open(target)
             {
                 Ok(mut file) => {
-                    file.write_all(MOVEMENT.as_bytes())
+                    file.write_all(source.as_bytes())
                         .map_err(|e| e.to_string())?;
                     return Ok(path);
                 }
@@ -260,7 +268,7 @@ impl ScriptEditor {
                 Err(error) => return Err(error.to_string()),
             }
         }
-        Err("Too many movement scripts; attach an existing file instead".into())
+        Err("Too many starter scripts; attach an existing file instead".into())
     }
 
     fn validate(&self) -> Result<(), String> {

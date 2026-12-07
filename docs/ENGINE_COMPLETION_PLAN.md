@@ -785,6 +785,15 @@ passage/landing/drop and render-rate/save continuation. Dedicated controller wid
 full course/save-load/hardware acceptance, angular carrying and crushing/damage remain
 open. See [guide](MOVING_PLATFORMS_2D.md) and [evidence](evidence/A08_MOVING_PLATFORMS.md).
 
+**Controller-authoring checkpoint 2026-12-07:** Opted-in scripts now have labelled
+Platformer Controller settings with bounded runtime validation, draft Apply/Cancel,
+defaults preserving custom properties and one-command Undo. A uniquely named starter
+attaches collision movement/jump/drop input to an existing solid Kinematic body.
+The two platformer examples use these controls. Runtime/SDK remains v21. Full
+course/save-load/hardware acceptance, angular carrying and crushing/damage remain
+open. See [guide](PLATFORMER_AUTHORING_2D.md) and
+[evidence](evidence/A08_CONTROLLER_AUTHORING.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

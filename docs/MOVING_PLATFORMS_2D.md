@@ -99,6 +99,7 @@ python3 tests/exports/run_scenarios.py --backend native --case platforms_2d
 python3 tests/exports/run_scenarios.py --backend browser --case platforms_2d
 ```
 
-See [executed evidence](evidence/A08_MOVING_PLATFORMS.md). A08 remains PARTIAL:
-dedicated controller widgets and complete obstacle-course/save-load/hardware
-acceptance remain open, alongside angular carrying and crushing/damage behavior.
+See [executed evidence](evidence/A08_MOVING_PLATFORMS.md) and
+[controller Inspector/starter authoring](PLATFORMER_AUTHORING_2D.md). A08 remains
+PARTIAL: complete obstacle-course/save-load/hardware acceptance, angular carrying
+and crushing/damage behavior remain open.

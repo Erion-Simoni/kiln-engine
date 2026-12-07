@@ -380,6 +380,7 @@ fn validate(component: &Component, project: &Project) -> Result<(), String> {
         {
             Err("Script path must be project-relative and properties must be finite".into())
         }
+        Component::Script { properties, .. } => crate::platformer_inspector::validate(properties),
         Component::Transform {
             x,
             y,

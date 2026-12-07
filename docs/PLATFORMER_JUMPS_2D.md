@@ -28,10 +28,11 @@ if script_phase()=="update" {
 ```
 
 An empty dictionary uses defaults. In the sample, `scripts/settings.ks` reads saved
-Script properties so the Inspector can author settings without editing runtime
-code. Its demonstration `mode=4` enables manual input; copy the settings helper and
-a simple Update call when creating your own character. Bind the `jump` action to
-Space in the project's action map.
+Script properties through the dedicated **Platformer Controller** Inspector controls.
+Its demonstration `mode=4` enables manual input. Use
+[Create Platformer Controller](PLATFORMER_AUTHORING_2D.md) to attach a complete
+starter to your own Kinematic character, or copy the helper for custom source.
+Bind the `jump` action to Space in the project's action map.
 
 | Setting | Default | Accepted range / units |
 | --- | --- | --- |
@@ -99,5 +100,5 @@ python3 tests/exports/run_scenarios.py --backend browser --case platformer_jumps
 
 See [executed evidence](evidence/A08_PLATFORMER_JUMPS.md). A08 remains PARTIAL:
 [translating supports and one-way character platforms](MOVING_PLATFORMS_2D.md) are
-now available in v21. Dedicated controller widgets, complete obstacle-course/
-save-load and hardware/performance acceptance remain open.
+now available in v21, with [controller Inspector/starter tools](PLATFORMER_AUTHORING_2D.md).
+Complete obstacle-course/save-load and hardware/performance acceptance remain open.

@@ -15,8 +15,9 @@ Layer `4`; actors use Layer `1`, Mask `6`, and `one_way_mask=4`. Floor uses Laye
 `2`. This is a character-query policy; raycasts, overlaps and dynamic-body contacts
 retain their usual geometry behavior.
 
-Select a character to edit saved Script properties. `carry_platforms=1` enables
-carrying; `mode=3` enables player input. The settings script turns the numeric
+Select a character to edit the **Platformer Controller** settings, then Apply
+Controller and Save. The carrying checkbox stores `carry_platforms=1` when enabled;
+the custom property `mode=3` enables player input. The settings script turns the numeric
 carry property into a boolean and passes Down as `ignore_one_way`. Initial support,
 jump detachment and saved support IDs are handled by the platformer helper.
 

@@ -250,6 +250,10 @@ jobs:
         run: python3 tests/native/platformer_jumps_smoke.py
       - name: Verify moving support and one-way landing/drop with actual editor input
         run: python3 tests/native/platforms_2d_smoke.py
+      - name: Author platformer settings and starter with history, input and restart
+        run: |
+          python3 tests/native/platformer_authoring_smoke.py
+          python3 tests/exports/run_scenarios.py --backend native --catalog target/a08-controller-authoring/export-catalog.json
       - name: Verify scene selection, locks, visibility, alignment and recovery
         run: python3 tests/native/scene_controls_smoke.py
       - name: Verify snapped transform gestures, history and two-scene recovery
@@ -425,6 +429,14 @@ jobs:
             target/a08-platforms-editor/editor/*.log
             target/a08-platforms-editor/reopened/*.png
             target/a08-platforms-editor/reopened/*.log
+            target/a08-controller-authoring/result.json
+            target/a08-controller-authoring/failure.json
+            target/a08-controller-authoring/export-catalog.json
+            target/a08-controller-authoring/editor/*.png
+            target/a08-controller-authoring/editor/*.log
+            target/a08-controller-authoring/reopened/*.png
+            target/a08-controller-authoring/reopened/*.log
+            target/a08-controller-native/**
             target/a04-graph-authoring/result.json
             target/a04-graph-authoring/failure.json
             target/a04-graph-authoring/browser-play.log

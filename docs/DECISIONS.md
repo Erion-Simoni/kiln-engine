@@ -2908,3 +2908,26 @@ Bump runtime contract to v21 for the config/behavior change. Add saved translati
 one-way examples, editor authoring/replay, removal/blockage/drop/save regressions
 and native/browser exports. Full A08 course/hardware acceptance and earlier
 deferred gates remain explicit.
+
+## ADR-0128 — Platformer Inspector and controller starter (2026-12-07)
+
+Continue A08 with an explicit `__kiln_platformer=1` Script-property opt-in for
+dedicated controller controls. Reuse the numeric Script property map and runtime
+PlatformerConfig validation; no component, save format, dependency or runtime ABI
+change. All twelve settings are required for opted-in scripts, including numeric
+0/1 carrying and an integer one-way mask. Unmarked custom scripts retain their
+ordinary property editor. Opt-in alone does not add movement to custom source.
+
+Stage settings in an Inspector draft and apply them through one existing SetScript
+command. Cancel discards the draft; defaults replace only controller fields and
+preserve custom properties and source paths. Undo/reload/selection changes discard
+stale drafts. Existing Play, nested-scene and lock restrictions still apply.
+
+Create a uniquely named platformer starter only for a Transform with a solid
+Kinematic collider and no attached script. Keep existing scripts/files untouched.
+The starter reads the saved settings and current input, then calls platformer_move;
+Up/W or the jump action jumps, Down/S drops through configured one-way layers.
+Undo detaches the component while retaining its source asset, matching movement
+starter behavior. Add real Inspector/save/restart/input evidence and headless
+command/runtime tests. Broader course, hardware and earlier deferred gates remain
+open.
