@@ -47,31 +47,58 @@ just package  # experimental binary archives; complete bundles use portable-edit
 
 ## Coding rules
 
-1. ONE milestone per session. Never start the next unasked.
-2. Plan ≤10 bullets, then implement in small steps.
+1. Choose a primary milestone and complete a substantial connected batch. Follow the larger-session policy below; do not stop after one small step.
+2. Plan ≤10 bullets covering the batch, then implement in reviewable steps.
 3. Tests alongside code; `just check` must pass before every commit.
 4. Small functions; clear module boundaries.
 5. No new dependency without an ADR entry in `docs/DECISIONS.md`.
 6. Targeted search/grep; never re-read or paste whole large files; summarize.
 7. Boring, explicit Rust; no clever macros; document public items.
 8. Never refactor unrelated code. Architecture changes → `DECISIONS.md` first.
-9. Commit after each completed step with a clear message.
+9. Commit completed, reviewable batches with clear messages; related fixes can share a commit and verification run.
 10. End every session by rewriting `docs/STATE.md` (never only append).
-11. If ambiguous: ask ONE concise question; else decide and log in ADR/`STATE.md`.
-12. Stuck after 3 attempts: stop; describe blocker in `STATE.md`.
+11. Resolve routine choices using the plan and existing authorization. Ask one concise question only when missing information materially blocks safe progress.
+12. After 3 focused attempts on one blocker, record evidence/attempts in `STATE.md` and continue independent work. The count persists across prompts; a new prompt does not reset it.
+
+## Larger-session policy (user-directed 2026-12-08)
+
+- A continuation authorizes the next practical batch in the plan. Usually target
+  3–5 connected deliverables, such as controls plus saved data, runtime/export
+  integration, error handling and meaningful checks. This is a planning target,
+  not a feature quota; one complex complete workflow can be a substantial batch.
+- Finish the batch's feasible work before ending the turn. Discovery, a plan,
+  one tiny fix, a passing test or a new demo alone is not the default stopping
+  point. A request specifically for review/planning can finish with verified
+  findings, concrete plan changes and the updated workflow.
+- If only external/unavailable or exhausted gates remain, preserve PARTIAL/BLOCKED
+  status and advance to the next independent Phase A work in the same session
+  when useful. The user's continue/skip-blockers policy authorizes this; do not
+  ask for another continuation merely to cross a milestone boundary. Keep G2D,
+  G3D and publication gates intact; never turn a skipped check into a pass.
+- Run focused checks while implementing, then appropriate broader checks once
+  per coherent batch. Reuse unchanged matching tools/SDKs and prior unaffected
+  evidence. Rebuild affected targets; do not rebuild all SDKs or repeat unchanged
+  full suites after every small edit. `just check` still precedes each commit.
+- Batch independent reads/checks when safe. Complete builds before GUI replays;
+  run GUI/browser replays serially with isolated profiles. Preserve assertions,
+  saves, recovery, SDKs and caches. Investigate observed state/persistence rather
+  than increasing sleeps or rerunning the same failing action blindly.
+- End with completed behavior, actual checks, deferred work and the next concrete
+  batch. Measure progress by working user workflows, not commit/test/file counts.
+  Details and examples: [Session workflow](docs/SESSION_WORKFLOW.md).
 
 ## Session protocol
 
 1. Read `/AGENTS.md` and `/docs/STATE.md` first.
 2. Read `/docs/ENGINE_COMPLETION_PLAN.md` for the authoritative milestone plan; older roadmap files are historical references.
-3. Confirm current milestone; do only that milestone.
+3. Choose the primary milestone and next connected deliverables; apply the larger-session policy when a gate cannot be completed here.
 4. Update `STATE.md` before finishing (Done / Next / Known issues).
 
 ## Do not
 
 - Use Electron. Prefer pure-Rust native; Tauri only via ADR.
 - Add engine/runtime crates until M0 is approved. (All crates now exist; new ones need an ADR.)
-- Start M(n+1) in the same session as M(n).
+- Start integrated 3D before recorded G2D acceptance, or expand to unrelated phases without user authorization.
 - Bypass active performance/resource budgets in `docs/BUDGETS.md` without an ADR. Package size is informational per ADR-0062.
 - Commit secrets, large binaries, or generated `target/` artifacts.
 

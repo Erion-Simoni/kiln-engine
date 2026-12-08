@@ -84,6 +84,14 @@ See [samples/vertical_slice/README.md](samples/vertical_slice/README.md).
 
 New to Kiln? Start with the [Tutorial](docs/TUTORIAL.md) to build your first game.
 
+## Contributing and development status
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for development, bug reports and validation,
+and [CHANGELOG.md](CHANGELOG.md) for unreleased changes. The
+[completion plan](docs/ENGINE_COMPLETION_PLAN.md) and
+[progress summary](docs/PLAN_PROGRESS.md) separate implemented workflows from
+remaining release acceptance.
+
 ## Documentation
 
 - **AGENTS.md** - Agent brief and coding rules

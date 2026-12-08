@@ -1,8 +1,8 @@
 # Repository guide
 
 Use this page to navigate the repository without treating historical milestone
-claims as current release acceptance. Cleanup is maintenance of the current
-2D/A07 checkpoint; it does not start A08 or unblock 3D by itself.
+claims as current release acceptance. Maintenance and library foundations do not
+by themselves establish release acceptance or unblock integrated 3D.
 
 ## Current sources of truth
 
@@ -11,6 +11,9 @@ claims as current release acceptance. Cleanup is maintenance of the current
 | What is required and accepted? | [Engine completion plan](ENGINE_COMPLETION_PLAN.md) |
 | What is implemented versus still awaiting acceptance? | [Progress summary](PLAN_PROGRESS.md) |
 | What changed in the latest session? | [Session handoff](STATE.md) |
+| How should a continuation complete more work? | [Session workflow](SESSION_WORKFLOW.md) and [agent rules](../AGENTS.md) |
+| How was the December project review applied? | [Checked findings and plan mapping](REVIEW_2026_12_08.md) |
+| How do I contribute or report a bug? | [Contribution guide](../CONTRIBUTING.md) and [changelog](../CHANGELOG.md) |
 | Why was an architecture decision made? | [Decisions](DECISIONS.md) |
 | Where is validation recorded? | [Evidence directory](evidence/) and the milestone's linked evidence |
 | What is the current runtime compatibility contract? | `RUNTIME_CONTRACT` in [export.rs](../kiln-core/src/export.rs) |

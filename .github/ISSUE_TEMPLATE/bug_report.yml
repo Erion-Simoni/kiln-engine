@@ -1,0 +1,41 @@
+name: Bug report
+description: Report a reproducible editor, runtime, asset or export problem.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Include the source and target so local, hosted and older-candidate results can be distinguished.
+        See [contribution guidance](https://github.com/Erion-Simoni/kiln-engine/blob/master/CONTRIBUTING.md).
+  - type: input
+    id: version
+    attributes:
+      label: Source and tools
+      description: Commit/version, build or workflow URL, and runtime contract if exporting.
+    validations:
+      required: true
+  - type: input
+    id: target
+    attributes:
+      label: Environment
+      description: OS/version and browser/version; include GPU/backend and display scale for visual issues.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Name the sample/project and list actions from a fresh open. Include Save/reopen or export steps where relevant.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and actual behavior
+      description: Describe the visible or saved result, including exact errors and whether it repeats.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Logs and evidence
+      description: Relevant log excerpt, screenshot/replay or a minimal project; link the failing job/step for CI reports.

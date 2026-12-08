@@ -1,64 +1,62 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current checkpoint: A08 combined physics course,
-2026-12-08, following 0f6e55c. User requested continuation; ADR-0133 records this
-batch. A08 remains PARTIAL. Maximum three focused attempts per blocker; user
-explicitly requested moving on from checks that cannot be completed here.
-G2D still gates full 3D.
+Branch fix/a01-ci-baseline. Current checkpoint: review adoption and larger-session
+policy, 2026-12-08, following master 5dc9978. User supplied a full project review
+and requested useful additions to the A01–A... plan plus more work per prompt.
+This is a review/planning/documentation batch; no engine feature or gate closes.
+Latest completed feature checkpoint remains A08 combined course, 0e9dcd6.
 
 ## Done
 
-- Extended existing platforms_2d instead of copying its controllers into another
-  example. First nine entity IDs/order, input/settings and original carry/lift/
-  one-way jump/landing/drop proofs retained. Add an isolated capsule stair/slope
-  probe, a cyan sensor removed at tick 200 while the rider is inside, filtered
-  overlap/ray queries, exact rider/root enter/exit counts and a contactless
-  limited motorized slider. Trigger bit 8 raises only the orange rider's mask
-  from 6 to 14. Other actors retain their masks/settings.
-- Live marker is blue during checkpoint overlap; green after tick 240 requires
-  every original/new proof. Slider motor speed 12, force 10000, limits 0..30;
-  zero motor speed refuses proof. Separate collision layers isolate new probes.
-- Actual Inspector replay edits joint drafts, Cancel/Apply, Undo/Redo and restart;
-  actual F5/F9 inside continues through one removal exit; completed load replays
-  neither event. Stop/Save retains authored poses/source bytes. Replay emits a
-  catalog pointing to its exact saved project; native/browser exports use it.
-- Guide, runtime course regressions, native/browser UI tests and CI artifacts
-  added. Shared catalog retains 27 cases/prior assertions. Existing v25 schema,
-  components/APIs and physics-enabled browser SDK reused. Native tools built.
-  No dependency, engine contract change or solver-cache serialization.
+- Read the full supplied review and checked its snapshot against local source.
+  Fast-forwarded to merge 5dc9978 (identical tree to 0e9dcd6). Reviewed archive
+  reader/writer, scheduler, renderer capacity, saved UI kinds and existing plan.
+  Separated source-confirmed concerns, reported CI symptoms, existing scope and
+  subjective scores. Ratings/percentages are not project acceptance or estimates.
+- Added owned RV01–RV14 follow-ups to ENGINE_COMPLETION_PLAN.md. Urgent A03
+  archive validation/atomic packing precedes scheduled A09. Current-source atlas/
+  reference-game/artifact triage is source-pinned; existing API/animation/input/
+  audio/VFX/navigation tasks are refined rather than duplicated. Maintenance,
+  capacity/scheduler measurement and public newcomer/security evidence are explicit.
+- Source inspection confirms unchecked archive metadata/ranges and size-based
+  allocations, duplicate entries and truncation-before-validation packing. No
+  exploit or dangerous allocation was attempted, and these engineering fixes
+  remain OPEN. Parser resource contracts must not become a blanket package-size
+  ceiling. No new dependencies/runtime contract/schema changes.
+- AGENTS.md/SESSION_WORKFLOW.md now target substantial connected batches, usually
+  3–5 deliverables (not a quota), complete feasible work within the prompt, carry
+  three-attempt limits across sessions and permit the next independent Phase A
+  work when only unavailable/exhausted gates remain. Reuse matching tools/evidence,
+  batch checks, keep builds before serial GUI replays and retain release gates.
+- Replaced the stale Immediate next session instruction to restart A01. Added
+  CONTRIBUTING.md, structured bug/feature issue forms, an explicitly unreleased
+  CHANGELOG.md and navigation links. Corrected stale A07-only repository-guide
+  wording. Existing three reference games remain the integration target; an extra
+  RPG is optional. G2D still gates 3D; publication remains separately authorized.
 
-## Executed validation
+## Validation and evidence
 
-- 1,099 locked full-workspace Rust tests pass, including four new cases. Combined
-  course agrees exactly at 30/60/144 render Hz. Saves at ticks 100/200/260 continue
-  with matching scene identities and positions within 0.005 units, retaining
-  callback/query counts, removal and completed proofs.
-- Negative motor/sensor/over-height stair runs refuse proof. Low-level joint test
-  reverses motor, tightens limits, removes/recreates endpoint collider and joint
-  component; one constraint restored and surviving body handle/generation retained.
-- 55 Python tests, just check and native editor/CLI/player build pass. All builds
-  finished before serial GUI checks. Existing matched v25 SDK reused.
-- New actual Editor replay passes first full run: pending Save isolation, Cancel,
-  two-field Apply in one Undo, exact Redo, restart of disabled settings, disabled
-  motor refuses proof, original settings restore full proof. Actual F5/F9 before
-  removal and after completion retain exact counts. Authored source/poses survive.
-- Live relocated nested-route Chromium/SwiftShader export passes actual F5/F9
-  inside/completed course with source unavailable. Counts/removal/gate/all proof
-  flags retained; no page errors. Previous platform-input and controller-authoring/
-  starter/history/restart replays pass. Exact editor-saved project exports pass
-  native/browser at [144,14,176,46], 950 green pixels.
-- Eight shared-catalog native/browser regression exports pass: platforms_2d,
-  contact_save_2d, rotating_platforms_2d and advanced_animation. Existing bounds,
-  pixel and fade/tree mixed-texture assertions retained. Ten exports pass including
-  the exact authored project. Final just check, 55 Python tests, native/browser
-  replay syntax, CI YAML and whitespace checks pass. All 554 local README/docs
-  links resolve; receipt target/a08-course-doclinks.json.
-- Logs target/a08-course-*.log. Receipts: a08-course-editor/ (includes actual saved
-  project catalog), a08-course-browser-live/, a08-course-controller/,
-  a08-course-authored-{native,browser}/, a08-course-exports/ (all under target/). Guide
-  PHYSICS_COURSE_2D.md; evidence evidence/A08_COMBINED_COURSE.md.
+- Full review assessment/source links and hosted observation table:
+  docs/REVIEW_2026_12_08.md. Authoritative actions: completion plan RV01–RV14.
+- GitHub metadata: master 5dc9978 CI/reference games were in progress; Windows
+  candidate successful; release candidate 48035994415 failed Download artifact
+  probe before building. Previous-source 0e9dcd6 CI 48027852911 failed native/
+  browser atlas recipe steps; reference run 48027852607 failed authoring. Supplied
+  KeyError/pixel timeout causes remain reported, not reproduced here. Releases
+  endpoint returned zero. Metadata receipts: target/review-2026-12-08/.
+- Direct log fetch returned HTTP 403 (one attempt); job metadata provided the
+  failed steps instead. Do not loop on unavailable log downloads or infer a Linux
+  compilation defect from the artifact probe.
+- Required just check, documentation links, issue-form shape/YAML, workflow YAML,
+  plan milestone/action IDs and whitespace checks pass. All 595 local links
+  resolve; two issue forms/four workflow YAML files validate. CI-pinned mdBook
+  0.4.52 builds the docs including new review/session chapters. Receipts/logs:
+  target/review-2026-12-08/{validation.json,check.log,mdbook.log,observations.json}.
+  No runtime code changed, so the unchanged full workspace/GUI/hardware
+  campaign is not rerun. Prior A08 evidence is 1,099 Rust/55 Python tests and ten
+  exports; those counts are historical, not fresh results for this docs batch.
 
-## Open / deferred
+## Prior engine limitations retained
 
 - A08: complete authored obstacle-course/general dynamic save-load/hardware/
   performance acceptance. Logical contact history does not serialize Rapier
@@ -81,9 +79,20 @@ G2D still gates full 3D.
 
 ## Next
 
-At the next continuation, advance to independent A09 input/UI work under the
-user's explicit policy to skip unavailable checks and continue the plan. Retain
-A08 as partial: general dynamic-pose and hardware/performance acceptance are
-still open; do not repeat exhausted blockers. This session changes only A08;
-full integrated 3D remains gated by G2D. Fetched master is 11ea08d; branch was
-0 behind/6 ahead before this batch (seven ahead including this checkpoint).
+1. Complete the urgent A03 archive batch: define bounded reader/writer contracts,
+   add safe malformed V1/V2/metadata/mmap/changed-file fixtures, implement checked
+   pre-allocation validation, preflight inputs/atomic pack publication and verify
+   valid packed native/browser exports. Use existing dependencies; keep valid
+   old archives and source data intact.
+2. Refresh source-pinned A01/A03/A07 atlas/reference failures and reproduce only
+   actionable symptoms. Record attempts/new prerequisites, never reset old
+   exhausted gates. Current service access is not compilation evidence.
+3. Proceed to the connected A09 settings/input batch (saved Slider/Toggle controls,
+   authored data/validation, focus/events/script wiring, capture/focus-loss and
+   reopen/export checks). Follow A09–A12 feature order, advancing independent
+   feasible Phase A work in the same prompt when appropriate.
+
+Do not stop after the first tiny fix or require another continue to move past a
+known unavailable gate. Keep test assertions, saves/recovery/SDKs and release
+acceptance intact. Use matching v25 tools until an actual semantic change needs
+another contract. Master at review inspection is 5dc9978.
