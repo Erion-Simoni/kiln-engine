@@ -1,7 +1,7 @@
 # Implementation and acceptance progress
 
-Updated 2026-12-08 on `fix/a01-ci-baseline`, after review/queue and session-policy
-updates. The last feature checkpoint is the A08 combined course. The
+Updated 2026-12-08 on `fix/a01-ci-baseline`, at the A03 archive-hardening and atlas-replay checkpoint. The larger-session
+policy remains active. The
 [engine completion plan](ENGINE_COMPLETION_PLAN.md) owns milestone status and
 release gates. This summary separates available features from acceptance work.
 G2D has not passed; full 3D remains paused. Historical checkpoints below retain
@@ -11,7 +11,7 @@ their original dates and claims as evidence of incremental work.
 | --- | --- | --- |
 | A01 baseline | Historical configured baseline accepted in the plan | Current-source atlas/reference-game/artifact follow-ups remain open; see [review evidence](REVIEW_2026_12_08.md#hosted-checks-observed). |
 | A02 project editing | Scene editing, transactions, undo, guarded saves and recovery | Combined inspector, multi-scene and crash/recovery acceptance. |
-| A03 assets/prefabs | Asset refresh, atlases, dependency-aware moves and sprite overrides | Urgent archive validation/atomic packing (RV01), identity/variant propagation, arbitrary overrides and multi-file crash transactions; deferred gates remain open. |
+| A03 assets/prefabs | Asset refresh, atlases, dependency-aware moves, sprite overrides and validated/atomic streaming archives | Archive contract implemented; identity/variant propagation, arbitrary overrides and multi-file crash transactions; deferred gates remain open. |
 | A04 scripting | Shared VM/host registry, functions/modules, collections/tasks, gameplay graphs and source debugging | Full debug/export acceptance and saved-physics pose divergence; bounded-attempt deferrals retained. |
 | A05 rendering | Culling/capacity diagnostics, camera effects, parallax, prepared views and pointer mapping | Full split-screen authoring/host and remaining rendering/hardware acceptance. |
 | A06 tilemaps | Sparse chunk traversal, terrain/collision and saved editing | Stamps/streaming and complete level-authoring/reimport acceptance. |
@@ -20,11 +20,12 @@ their original dates and claims as evidence of incremental work.
 | A09–A12 | Existing UI, audio, VFX and gameplay foundations | Complete the required input/UI/localization, persistence, lighting/VFX and navigation/content workflows in the plan. |
 | A13–A15 | Existing diagnostics, export and reference-game checks | Runtime/editor maintenance, verified newcomer/distribution path, soak/performance/independent usability, clean-machine delivery and named G2D sign-off. |
 
-The review adds owned RV01–RV14 follow-ups, not engine acceptance. Next is the
-urgent archive boundary, bounded current-source CI triage and then the A09
-settings/input batch. The [session workflow](SESSION_WORKFLOW.md) replaces the
-one-small-step stopping pattern; unavailable checks remain open while independent
-Phase A work progresses.
+RV01 archive software work is implemented under ADR-0134, including native
+player/export resource-budget checks and atomic packing. The atlas authoring
+replay now passes locally with persisted-state/scene readiness checks; fresh
+hosted and Skybridge evidence remain open. See [archive evidence](evidence/A03_ARCHIVE_BOUNDARIES.md).
+Next is the A09 connected settings/input batch. [Session workflow](SESSION_WORKFLOW.md)
+keeps unavailable gates open while independent Phase A work progresses.
 
 Project maintenance now separates editor orchestration/panels, isolates legacy
 animation helpers and shares native/browser export scenario configuration. This

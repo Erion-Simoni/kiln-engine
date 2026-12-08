@@ -91,6 +91,8 @@ def main():
         # Move the source through the same typed asset operation used by authors.
         editor.held_click(65,688); editor.panel(80,96); editor.large=False; editor.enlarge()
         editor.held_click(1055,166); editor.panel(18,102)
+        editor.wait(lambda:'art/hero.png' in saved().get('asset_ids',{}),
+                    description='Imported source identity persisted before rename')
         source_id=saved()['asset_ids']['art/hero.png']
         editor.held_click(110,220); editor.held_click(528,220); editor.held_click(960,166)
         field(980,177,'art/hero-renamed.png'); editor.held_click(872,203); editor.panel(18,102)
@@ -99,8 +101,15 @@ def main():
         assert saved()['asset_ids']['art/hero-renamed.png']==source_id
         assert not source.exists(); source=project/'art/hero-renamed.png'
         source.write_bytes(png([0,255,0,255])); editor.held_click(90,132)
+        editor.wait(lambda:pixels(1)<100 and pixels(2)>200,
+                    description='Scene shows prior blue bake after source browser closes')
         green_before=pixels(1)
-        open_atlas(load=True); editor.held_click(525,502); editor.panel(18,102); close_atlas()
+        editor.shot('before_renamed_source_rebuild')
+        before_rebuild=saved()['atlases']['atlas']['built_hash']
+        open_atlas(load=True); editor.held_click(525,502); editor.panel(18,102)
+        editor.wait(lambda:saved()['atlases']['atlas']['built_hash']!=before_rebuild,
+                    description='Renamed-source atlas rebuild persisted before checking pixels')
+        close_atlas()
         editor.wait(lambda:pixels(1)>green_before+200 and pixels(2)<100,
                     description='Rebuild follows renamed source and renders new pixels')
         assert saved()['asset_ids']['art/atlas.png']==identity

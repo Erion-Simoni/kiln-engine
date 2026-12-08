@@ -1,4 +1,5 @@
 //! Host-native export without a source checkout or toolchain at export/play time.
+mod archive_check;
 mod resources;
 mod web;
 use anyhow::{bail, Context, Result};
@@ -190,15 +191,16 @@ pub fn run(options: Options) -> Result<()> {
         let archive_path = stage.0.join("assets.kar");
         Archive::new(archive_path.clone()).pack_with_version(&files, Some(&project.version))?;
         let archive = Archive::load(&archive_path)?;
+        archive.validate_buffered_budget(export::MAX_RESIDENT_ARCHIVE_BYTES)
+            .context("Native player requires streamed resources for this project; output was not published")?;
         for file in &files {
             cancelled(&marker)?;
             let relative = file
                 .strip_prefix(&snapshot)?
                 .to_string_lossy()
                 .replace('\\', "/");
-            if archive.extract(&relative)? != fs::read(file)? {
-                bail!("Archive verification failed: {relative}");
-            }
+            archive_check::verify(&archive, &relative, file)
+                .with_context(|| format!("Archive verification failed: {relative}"))?;
         }
         println!("Copying standalone runtime");
         let game_path = stage.0.join(export::game_binary());

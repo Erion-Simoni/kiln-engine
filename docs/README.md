@@ -18,6 +18,8 @@ The [December review assessment](REVIEW_2026_12_08.md) records source-checked
 findings and their plan ownership. [Session workflow](SESSION_WORKFLOW.md) defines
 larger connected batches and persistent blocker limits. Contributors can start
 with [CONTRIBUTING](../CONTRIBUTING.md) and the [unreleased changelog](../CHANGELOG.md).
+For packed data validation, atomic writing and streaming limits, see
+[Archives](ARCHIVES.md).
 
 For packaging and target limitations, read [Portable Editor](PORTABLE_EDITOR.md),
 [Windows Portable](WINDOWS_PORTABLE.md) and [Physical Device Testing](PHYSICAL_DEVICE_TEST.md).

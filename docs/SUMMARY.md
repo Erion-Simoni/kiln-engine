@@ -14,6 +14,7 @@
 
 * [Engine Overview](ENGINE_OVERVIEW.md)
 * [Project Format](PROJECT_FORMAT.md)
+* [Validated packed archives](ARCHIVES.md)
 * [Tilemaps](TILEMAPS.md)
 
 ## Scripting

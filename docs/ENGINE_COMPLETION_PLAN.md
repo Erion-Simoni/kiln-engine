@@ -378,10 +378,22 @@ pass locally; every-field widget and cross-platform acceptance remain open.
 
 **Status:** PARTIAL. **Depends on:** A02.
 
-- [ ] **RV01, urgent archive boundary:** validate V1/V2 headers/metadata/table and entry ranges against the actual file before extraction/allocation; checked offsets/conversions, bounded metadata/counts/per-read allocations, normalized unique paths and an explicit overlapping-entry policy. Cover metadata, buffered and mmap readers plus changed/truncated files. Preflight pack inputs and publish through an atomic temporary-file replacement so errors preserve existing archives; verify copied sizes and field-width limits. Add adversarial fixtures and ordinary packed export round trips. Large valid payloads need a streaming/bounded-read strategy; parser memory bounds are not a blanket package-size ceiling. Source finding is confirmed by inspection, not a reproduced exploit. See [RV01](REVIEW_2026_12_08.md#archive-boundary-rv01).
+- [x] **RV01 archive software contract (ADR-0134; see checkpoint below):** validate V1/V2 headers/metadata/table and entry ranges against the actual file before extraction/allocation; checked offsets/conversions, bounded metadata/counts/per-read allocations, normalized unique paths and an explicit overlapping-entry policy. Cover metadata, buffered and mmap readers plus changed/truncated files. Preflight pack inputs and publish through an atomic temporary-file replacement so errors preserve existing archives; verify copied sizes and field-width limits. Add adversarial fixtures and ordinary packed export round trips. Large valid payloads need a streaming/bounded-read strategy; parser memory bounds are not a blanket package-size ceiling. Source finding is confirmed by inspection, not a reproduced exploit. See [RV01](REVIEW_2026_12_08.md#archive-boundary-rv01).
 
 - [ ] Complete stable IDs/dependency tracking, search/filter/previews, import/reimport/file-change detection, rename/move, missing/duplicate diagnostics, atlas packing, slicing/pivots and platform import presets. Verify nested prefabs, variants, override apply/revert and reference-safe propagation.
 - [ ] **Acceptance:** Reimport renamed art used by prefabs in multiple scenes; retain overrides and IDs, rebuild an atlas, reopen and export with identical intended visuals and no stale references.
+
+**Archive-boundary checkpoint 2026-12-08:** V1/V2 framing, normalized unique keys,
+metadata/index/range/overlap validation, pinned readers, bounded extraction,
+streaming copy and atomic pack publication are implemented. Eager-player resource
+budgets are shared with native export so unsupported resources refuse publication.
+Generic packing/streaming has no archive-size ceiling; format/runtime stays v25.
+Safe adversarial, sparse, mmap, failure-preservation and real CLI tests pass.
+The native atlas replay also now waits for persisted source/bake state and the
+prior blue scene before comparing rebuilt green pixels; original assertions stay.
+A03 remains PARTIAL: prior identity/override/crash-transaction and cross-platform
+acceptance gaps are retained. See [archive guide](ARCHIVES.md) and
+[evidence](evidence/A03_ARCHIVE_BOUNDARIES.md).
 
 **Asset batch 2026-11-14:** project-file polling refreshes browser listings,
 previews and rendered PNGs while retaining the selected preview/filter and project
@@ -1184,7 +1196,7 @@ recorded; adopting a recommendation does not implement it.
 
 | ID | Priority / owner | Concrete outcome and acceptance |
 | --- | --- | --- |
-| RV01 | Urgent A03; C05 tracking | Bounded validated V1/V2 archive readers and atomic pack publication; malformed fixtures fail before allocation/publication while valid packed games still run. |
+| RV01 | A03 software checkpoint implemented; C05 tracking | Bounded validated V1/V2 archive readers and atomic pack publication; malformed fixtures fail before allocation/publication while valid packed games still run. |
 | RV02 | Urgent A01/A14 | Refresh source-pinned job/artifact evidence; separate artifact-service access from compilation/product failures. Historical green runs never certify new source. |
 | RV03 | Urgent A03/A07; A01 tracking | Reproduce atlas rebuild/rename and Skybridge animation-clip failures; observe persisted manifest/resource/pixels and fix the responsible boundary without dropped assertions or blind sleeps. |
 | RV04 | A13/C02 maintenance | Extract runtime/editor orchestration incrementally with behavior/API/order regressions, alongside related work; no architecture rewrite. |
@@ -1245,22 +1257,23 @@ All future milestone status changes belong here, with evidence linked back.
 ## 11. Immediate next session
 
 The old instruction to restart A01 is superseded by this queue and `STATE.md`.
-This review/planning batch closes no engine acceptance gate.
+Completed software substeps do not accept whole milestones; use STATE.md and
+the linked checkpoint evidence for current executed outcomes.
 
-1. **Urgent A03 archive batch (RV01):** define reader/writer resource contracts,
-   add safe malformed V1/V2/metadata/mmap fixtures, implement checked validation
-   before allocations and atomic packing, then verify valid packed exports.
-   This newly inspected correctness risk precedes the planned A09 feature work.
-2. **A01/A03/A07 current-source triage (RV02/RV03):** refresh the named failed jobs
-   and obtain a minimal repro for atlas/persistence/clip failures. A denied artifact
-   log/download is an external blocker, not a compiler diagnosis. Bound attempts
-   and continue unaffected work; do not reset exhausted historical widget gates.
-3. **A09 settings-screen batch:** integrate saved Slider/Toggle values, authored
+1. **A09 settings-screen batch:** integrate saved Slider/Toggle values, authored
    editing/validation, pointer/keyboard focus and value events, script/preferences
    wiring, input-capture/focus-loss behavior, reopen and native/browser export.
-   Reuse current action-map, glyph, preferences and Panel/Label/Button foundations;
-   inspect existing support first. Continue the remaining A09–A12 feature order
-   in substantial connected batches under the session policy.
+   Reuse the current action-map, glyph, preferences and Panel/Label/Button
+   foundations. Continue remaining A09–A12 work in substantial connected batches.
+2. **A01/A03/A07 current-source triage (RV02/RV03):** native atlas source-identity
+   and renamed-bake pixel failures now reproduce and pass locally with readiness
+   checks. Fresh hosted gates and Skybridge's reported clip failure remain open;
+   use source-pinned evidence and bounded attempts without blocking independent
+   feature work. Do not reset exhausted historical widget gates.
+3. **RV01 follow-up:** retain archive contract/adversarial/export regressions.
+   Broader platform/power-loss/hostile-filesystem and future live resource-streaming
+   acceptance remain separate; do not repeat the completed software batch just
+   because unrelated A03 identity/crash gates remain partial.
 
 Keep deferred A02/A03/A04/A08 and sprite-stress checks visible. Hardware/independent
 acceptance remains external work; it does not require repeating unavailable tests

@@ -16,6 +16,13 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Fixed
 
+- V1/V2 archive framing, metadata, paths and ranges validate before allocation.
+  Atomic packing preserves existing archives on failure; repeated CLI packing
+  excludes its previous output. Streaming handles large valid payloads. Native
+  player/export enforces 64 MiB per buffered entry/256 MiB resident payload and
+  refuses unsupported resources before publishing a game.
+- Atlas replay waits for persisted identities/bake state and the prior scene
+  frame before pixel comparisons, retaining rename/rebuild/restart assertions.
 - Current gameplay saves retain delivered logical collision pairs, preventing
   duplicate trigger enters after loading inside an overlap and retaining pending
   exits. Legacy saves without history keep their previous cold initialization.

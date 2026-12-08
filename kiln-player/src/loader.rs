@@ -19,6 +19,10 @@ use thiserror::Error;
 /// Manifest file names looked for inside an archive or project directory.
 pub const PROJECT_FILE_NAMES: &[&str] = &["kiln.toml", "kiln.ron", "project.toml", "project.ron"];
 
+/// Resident bytes allowed by the current eager archive loader. Larger packages
+/// remain valid archives and can use streaming APIs; live streaming is separate.
+pub const MAX_RESIDENT_ARCHIVE_BYTES: u64 = kiln_core::export::MAX_RESIDENT_ARCHIVE_BYTES;
+
 /// Errors that can occur while loading a game.
 #[derive(Debug, Error)]
 pub enum LoaderError {
@@ -156,13 +160,11 @@ fn load_directory(dir: &Path) -> LoadResult {
 /// Load from a packed `.kar` archive.
 fn load_archive(path: &Path) -> LoadResult {
     let archive = Archive::load(path)?;
-
+    archive.validate_buffered_budget(MAX_RESIDENT_ARCHIVE_BYTES)?;
     let mut assets = HashMap::new();
     for name in archive.list() {
         let name = name.to_string();
-        if let Ok(bytes) = archive.extract(&name) {
-            assets.insert(name, bytes);
-        }
+        assets.insert(name.clone(), archive.extract(&name)?);
     }
 
     let (manifest_name, manifest_bytes) = assets
@@ -298,6 +300,49 @@ fn select_scene(project: &Project, requested: Option<&str>) -> Result<String, Lo
 mod tests {
     use super::*;
     use kiln_core::WindowSettings;
+
+    #[test]
+    fn sparse_packed_resources_refuse_eager_budgets_before_loading_payloads() {
+        use std::io::{Seek, SeekFrom, Write};
+        let path = std::env::temp_dir().join(format!(
+            "kiln-loader-budget-{}-{}.kar",
+            std::process::id(),
+            kiln_core::next_id()
+        ));
+        struct Remove(PathBuf);
+        impl Drop for Remove {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_file(&self.0);
+            }
+        }
+        let _cleanup = Remove(path.clone());
+        for sizes in [
+            vec![kiln_assets::archive::MAX_EXTRACT_BYTES + 1],
+            vec![kiln_assets::archive::MAX_EXTRACT_BYTES; 5],
+        ] {
+            let mut file = std::fs::File::create(&path).unwrap();
+            file.write_all(b"KILNARV1\0\0\0\0").unwrap();
+            let table = 12 + sizes.iter().sum::<u64>();
+            file.set_len(table).unwrap();
+            file.seek(SeekFrom::Start(table)).unwrap();
+            file.write_all(&(sizes.len() as u32).to_le_bytes()).unwrap();
+            let mut offset = 12u64;
+            for (i, size) in sizes.iter().enumerate() {
+                file.write_all(&1u16.to_le_bytes()).unwrap();
+                file.write_all(&[b'a' + i as u8]).unwrap();
+                file.write_all(&offset.to_le_bytes()).unwrap();
+                file.write_all(&size.to_le_bytes()).unwrap();
+                offset += size;
+            }
+            file.write_all(&table.to_le_bytes()).unwrap();
+            drop(file);
+            let result = load(&path, None);
+            assert!(matches!(
+                result,
+                Err(LoaderError::Archive(ArchiveError::LimitExceeded(_)))
+            ));
+        }
+    }
 
     fn write_project(dir: &Path) {
         let mut project = Project {

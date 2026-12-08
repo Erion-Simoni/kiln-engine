@@ -3056,3 +3056,38 @@ endpoint lifetime, then actual Inspector history/restart and exported artifacts.
 These are explicit combined-course checks, not a retry or acceptance of the older
 general dynamic-pose gate. Hardware/performance and broader original acceptance
 remain open. Bound focused blocker attempts to three and keep earlier deferrals.
+
+## ADR-0134 — Validated archive indices and atomic packing (2026-12-08)
+
+RV01/A03: keep the existing V1/V2 byte layout and runtime contract v25. Parse one
+validated index shared by load/metadata/read/mmap paths. Bound metadata at 1 MiB,
+index at 16 MiB, entries at 65,536 and normalized UTF-8 keys at 4,096 bytes.
+Reject traversal/absolute/backslash/colon/control keys, duplicates, invalid UTF-8,
+header/footer/table inconsistencies, checked-range overflow and overlapping
+nonempty payloads. Empty entries may share offsets; gaps are allowed.
+
+Retain the opened file behind a mutex and its length/mtime so atomic pathname
+replacement cannot redirect a validated index to another file. Refuse observed
+in-place changes before/after reads. Mmap views must match the validated framing
+digest; payload authentication is not claimed. As with memmap2, callers must keep
+mapped files immutable while views live; external truncation cannot be prevented
+by a pre-read check. Whole-file mappings must fit the target address space.
+
+Buffered extract is fallible and capped at 64 MiB per entry; add streaming
+copy_entry_to with bounded buffers and no payload/package-size ceiling. The
+current eager player preflights a 256 MiB resident archive-resource budget and
+propagates extraction errors instead of silently skipping assets. Larger live
+resource streaming belongs to A10; parser/read bounds are not release-size goals.
+Native export verifies entries with streaming byte comparison, not two full-file
+allocations. It enforces the current eager player's shared resource budgets
+before publishing output; generic packing/streaming supports larger archives.
+Reuse existing SHA-256 dependency; no new dependency.
+
+Preflight pack input paths/regular files/counts/metadata, reject self-inclusion,
+stream through a uniquely created sibling temporary file, detect observed source
+growth/shrink/metadata changes, flush/sync and validate the completed index before
+atomic rename. Errors preserve the destination, current Archive instance and
+unrelated temporary files. Clean only this invocation's temporary file. Preserve existing Unix permission bits during replacement.
+This is atomic publication, not multi-file filesystem isolation or a universal power-loss
+durability guarantee. Add adversarial/round-trip/stream/mmap/failure tests and
+exercise actual native/browser exports before closing the software checkpoint.
