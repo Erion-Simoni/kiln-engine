@@ -248,6 +248,24 @@ jobs:
         run: python3 tests/native/character_course_smoke.py
       - name: Verify real platformer jump edges, held input and editor save/restart
         run: python3 tests/native/platformer_jumps_smoke.py
+      - name: Verify moving support and one-way landing/drop with actual editor input
+        run: python3 tests/native/platforms_2d_smoke.py
+      - name: Author platformer settings and starter with history, input and restart
+        run: |
+          python3 tests/native/platformer_authoring_smoke.py
+          python3 tests/exports/run_scenarios.py --backend native --catalog target/a08-controller-authoring/export-catalog.json
+      - name: Author full CCD with history, impact proof and restart
+        run: python3 tests/native/ccd_smoke.py
+      - name: Author sensor masks and verify swept callbacks and F5/F9 continuation
+        run: python3 tests/native/swept_sensors_smoke.py
+      - name: Author angular velocity and verify upright carrying, jumps and F5/F9
+        run: python3 tests/native/rotating_platforms_smoke.py
+      - name: Author trigger masks and verify inside/outside F5/F9 contact continuity
+        run: python3 tests/native/contact_save_smoke.py
+      - name: Author joint drafts and save through combined-course trigger removal
+        run: |
+          python3 tests/native/physics_course_smoke.py
+          python3 tests/exports/run_scenarios.py --backend native --catalog target/a08-course-editor/export-catalog.json
       - name: Verify scene selection, locks, visibility, alignment and recovery
         run: python3 tests/native/scene_controls_smoke.py
       - name: Verify snapped transform gestures, history and two-scene recovery
@@ -417,6 +435,49 @@ jobs:
             target/a08-platformer-editor/editor/*.log
             target/a08-platformer-editor/reopened/*.png
             target/a08-platformer-editor/reopened/*.log
+            target/a08-platforms-editor/result.json
+            target/a08-platforms-editor/failure.json
+            target/a08-platforms-editor/editor/*.png
+            target/a08-platforms-editor/editor/*.log
+            target/a08-platforms-editor/reopened/*.png
+            target/a08-platforms-editor/reopened/*.log
+            target/a08-controller-authoring/result.json
+            target/a08-controller-authoring/failure.json
+            target/a08-controller-authoring/export-catalog.json
+            target/a08-controller-authoring/editor/*.png
+            target/a08-controller-authoring/editor/*.log
+            target/a08-controller-authoring/reopened/*.png
+            target/a08-controller-authoring/reopened/*.log
+            target/a08-controller-native/**
+            target/a08-ccd-editor/result.json
+            target/a08-ccd-editor/failure.json
+            target/a08-ccd-editor/editor/*.png
+            target/a08-ccd-editor/editor/*.log
+            target/a08-ccd-editor/reopened/*.png
+            target/a08-ccd-editor/reopened/*.log
+            target/a08-sensors-editor/result.json
+            target/a08-sensors-editor/failure.json
+            target/a08-sensors-editor/editor/*.png
+            target/a08-sensors-editor/editor/*.log
+            target/a08-sensors-editor/reopened/*.png
+            target/a08-sensors-editor/reopened/*.log
+            target/a08-angular-editor/result.json
+            target/a08-angular-editor/failure.json
+            target/a08-angular-editor/editor/*.png
+            target/a08-angular-editor/editor/*.log
+            target/a08-angular-editor/reopened/*.png
+            target/a08-angular-editor/reopened/*.log
+            target/a08-contact-editor/*.json
+            target/a08-contact-editor/editor/*.png
+            target/a08-contact-editor/editor/*.log
+            target/a08-contact-editor/reopened/*.png
+            target/a08-contact-editor/reopened/*.log
+            target/a08-course-editor/*.json
+            target/a08-course-editor/editor/*.png
+            target/a08-course-editor/editor/*.log
+            target/a08-course-editor/reopened/*.png
+            target/a08-course-editor/reopened/*.log
+            target/a08-course-authored-native/
             target/a04-graph-authoring/result.json
             target/a04-graph-authoring/failure.json
             target/a04-graph-authoring/browser-play.log
@@ -538,6 +599,10 @@ jobs:
         env:
           WEB_PHYSICS_MINIMAL_RUNTIME: target/web-no-physics-runtime
         run: node tests/web/physics.cjs target/debug/web-runtime
+      - name: Save and reload active trigger overlaps in the relocated browser game
+        run: node tests/web/contact_save.cjs target/debug/web-runtime
+      - name: Save through the combined platform course and checkpoint removal
+        run: node tests/web/physics_course.cjs target/debug/web-runtime
       - name: Exercise exported sprite materials, texture parameters and save restoration
         run: node tests/web/materials.cjs target/debug/web-runtime
       - name: Exercise Browser export in the native editor
@@ -602,6 +667,8 @@ jobs:
             target/task8-portable-evidence/
             target/task8-clean-linux-evidence/
             target/task8-physics-evidence/
+            target/a08-contact-browser-live/
+            target/a08-course-browser-live/
             target/task8-material-evidence/
             target/a03-a04-workflow/*.log
             target/a03-a04-workflow/failure.json

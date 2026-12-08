@@ -1,6 +1,10 @@
 //! Collision-aware kinematic movement; gravity and jump policy remain scripted.
 use kiln_core::{Transform, Vec2};
 #[cfg(feature = "physics")]
+mod carry;
+#[cfg(feature = "physics")]
+pub(crate) mod platforms;
+#[cfg(feature = "physics")]
 mod solver;
 
 /// World-space stair/snap distances and the maximum walkable slope in degrees.
@@ -12,6 +16,21 @@ pub struct CharacterOptions {
     pub step_height: f32,
     /// Downward ground snap distance; zero disables snapping.
     pub snap_distance: f32,
+    /// Collider membership bits treated as horizontal one-way character surfaces.
+    pub one_way_mask: u16,
+    /// Ignore matching one-way surfaces for an explicit drop-through request.
+    pub ignore_one_way: bool,
+}
+impl Default for CharacterOptions {
+    fn default() -> Self {
+        Self {
+            slope_degrees: 45.0,
+            step_height: 0.0,
+            snap_distance: 0.0,
+            one_way_mask: 0,
+            ignore_one_way: false,
+        }
+    }
 }
 impl CharacterOptions {
     /// Reject unsupported angles and unbounded/nonfinite distances.
@@ -58,7 +77,6 @@ impl crate::physics::PhysicsWorld {
         delta: [f32; 2],
         options: CharacterOptions,
     ) -> Result<CharacterMovement, String> {
-        use rapier2d::prelude::*;
         options.validate()?;
         if delta
             .iter()
@@ -66,6 +84,26 @@ impl crate::physics::PhysicsWorld {
         {
             return Err("Character displacement must be finite and within +/-1000000".into());
         }
+        let (handle, collider) = self.character_actor(source)?;
+        let mut result = self
+            .solve_character(handle, collider, delta, options, [None; 2])
+            .movement;
+        result.start = self.rigid_body_set[handle].translation().to_array();
+        if result.translation.iter().any(|v| !v.is_finite()) {
+            return Err("Character solver produced an invalid displacement".into());
+        }
+        Ok(result)
+    }
+    fn character_actor(
+        &self,
+        source: &str,
+    ) -> Result<
+        (
+            rapier2d::prelude::RigidBodyHandle,
+            &rapier2d::prelude::Collider,
+        ),
+        String,
+    > {
         let mut matches = self
             .source_ids
             .iter()
@@ -85,21 +123,7 @@ impl crate::physics::PhysicsWorld {
         if collider.is_sensor() {
             return Err("Character collider must be solid".into());
         }
-        let query = self.broad_phase.as_query_pipeline(
-            self.narrow_phase.query_dispatcher(),
-            &self.rigid_body_set,
-            &self.collider_set,
-            QueryFilter::default()
-                .exclude_rigid_body(handle)
-                .exclude_sensors()
-                .groups(collider.collision_groups()),
-        );
-        let mut result = solver::solve(&query, collider, delta, options);
-        result.start = body.translation().to_array();
-        if result.translation.iter().any(|v| !v.is_finite()) {
-            return Err("Character solver produced an invalid displacement".into());
-        }
-        Ok(result)
+        Ok((handle, collider))
     }
 }
 

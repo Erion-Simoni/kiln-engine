@@ -63,6 +63,51 @@ certification. Physics can be explicitly opted out; runtime capability checks
 prevent silently exporting unsupported authored physics. Package sizes remain
 informational only (ADR-0062). See [BROWSER_PHYSICS_2D.md](BROWSER_PHYSICS_2D.md).
 
+## A08 continuous collision detection — 2026-12-07
+
+One physics step per shared fixed 1/60-second gameplay tick, with Rapier CCD
+substeps explicitly bounded at one. Dynamic linear speed is bounded at 10,000
+world units/second; this replaces the dependency's implicit 400-unit default so
+authored high-speed launches are exercised. The Full CCD flag extends automatic
+fixed-target sweeps to moving targets; two full-CCD dynamic bodies do not sweep
+each other. No new render passes, dependencies or gameplay catch-up work.
+The high-speed course tests functional impacts and render-rate equality, not
+reference-hardware frame-time or broad simulation-spike acceptance. See
+[Continuous Collision Detection](CONTINUOUS_COLLISION_2D.md).
+
+## A08 swept sensor events — 2026-12-08
+
+The transient collector stores one deduplicated flag entry per reported sensor
+source pair for the current physics step. It is consumed during synchronization;
+there is no cross-frame event history. Each crossing adds an enter/exit pair;
+an ending ordinary overlap may precede that pair with its exit. Existing fixed
+tick, catch-up, CCD-substep and speed bounds remain unchanged. No new render pass,
+dependency or save payload. Functional event/rate/save tests do not certify
+hardware timing or close simulation-spike acceptance. See
+[Fast Sensor Crossings](SWEPT_SENSORS_2D.md).
+
+## A08 angular carry — 2026-12-08
+
+Rotating solid-support carrying uses at most eight environment shape-cast chords
+per fixed tick, with at most 0.25 radians of support rotation and finite motion/
+radius bounded at 1,000,000 units. A conservative sagitta bound must fit within
+one quarter of character skin; unsupported motion is excluded from carrying.
+Each chord invokes the existing mover with at most 20 cast iterations. Pure
+translations retain one carry sweep. Existing fixed-step,
+CCD and catch-up bounds remain. No new render pass/dependency/save payload.
+This bounds work and curved-path approximation; physical-device performance and
+full simulation-spike acceptance remain open. See [guide](ROTATING_PLATFORMS_2D.md).
+
+## A08 logical contact saves — 2026-12-08
+
+The optional saved collision history is bounded at 65,536 canonical source-ID
+pairs and 256 bytes per ID, within the existing 8 MiB save-document limit. Capture
+copies at most one excess pair to detect/refuse overflow without silently dropping
+history. Validation precedes candidate sources/world construction. Restoring seeds
+the existing logical overlap set; no extra physics tick/query pass or solver-cache
+snapshot. Full save-time/frame-time hardware acceptance remains open. See
+[Contact Save Continuity](CONTACT_SAVE_2D.md).
+
 ## Task 8 clean Ubuntu userspace — 2026-11-10
 
 The prepared editor and native export passed clean Ubuntu 24.04 container

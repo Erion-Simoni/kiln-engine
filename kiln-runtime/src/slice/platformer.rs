@@ -50,22 +50,38 @@ impl SliceHost {
         #[cfg(feature = "physics")]
         if let Some(physics) = &self.physics {
             let state = match saved {
-                Some(state) => state,
-                None => {
+                Some(state) if !state.legacy_support => state,
+                previous => {
                     let Ok(probe) = physics.character_movement(source, [0.0; 2], config.movement)
                     else {
                         return Ok(Value::Bool(false));
                     };
-                    State {
-                        grounded: probe.grounded,
-                        ..Default::default()
-                    }
+                    let support = physics
+                        .initial_platform_support(source, config.movement)
+                        .unwrap_or_default();
+                    let mut state = previous.unwrap_or_default();
+                    state.grounded = probe.grounded || !support.is_empty();
+                    state.support_source = support;
+                    state.legacy_support = false;
+                    state
                 }
             };
             let (mut next, delta, jumped) = state.prepare(config, axis, held);
-            let Ok(movement) = physics.character_movement(source, delta, config.movement) else {
+            let support = if state.grounded && config.carry_platforms {
+                state.support_source.as_str()
+            } else {
+                ""
+            };
+            let Ok(motion) = physics.platformer_movement(
+                source,
+                delta,
+                config.movement,
+                support,
+                &state.ignored_support,
+            ) else {
                 return Ok(Value::Bool(false));
             };
+            let movement = motion.movement;
             let target = [
                 movement.start[0] + movement.translation[0],
                 movement.start[1] + movement.translation[1],
@@ -74,6 +90,12 @@ impl SliceHost {
                 return Ok(Value::Bool(false));
             }
             next.finish(movement);
+            next.support_source = if next.grounded {
+                motion.support
+            } else {
+                String::new()
+            };
+            next.ignored_support = motion.ignored;
             self.commands.push(SliceCommand::MovePlatformer {
                 source_id: source.into(),
                 start: movement.start,
@@ -81,7 +103,7 @@ impl SliceHost {
                 state_key: key,
                 state: next.value(),
             });
-            return Ok(next.result(movement, jumped));
+            return Ok(next.result(movement, jumped, motion.carry));
         }
         #[cfg(not(feature = "physics"))]
         let _ = (axis, held, config, saved);

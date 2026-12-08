@@ -8,6 +8,8 @@ impl TabViewer<'_> {
         }
         ui.vertical(|ui| {
 
+                    crate::platformer_inspector::selection(ui, self.asset_browser.root(), self.scenes.active_id(), *self.selected_entity, self.editing_locked());
+
                     if self.editing_locked() { ui.disable(); }
 
                     // The selected entity is copied out, so the world can be
@@ -536,7 +538,19 @@ impl TabViewer<'_> {
                                     ui.colored_label(egui::Color32::YELLOW, "Script resource is missing");
                                 }
                                 let mut edited = properties.clone();
+                                let platformer = crate::platformer_inspector::enabled(&properties);
+                                if platformer {
+                                    if let Err(error) = crate::platformer_inspector::require_body(&authored.components) {
+                                        ui.colored_label(egui::Color32::YELLOW, error);
+                                    }
+                                    if let Some(settings) = crate::platformer_inspector::ui(ui, &authored.id, &path, &properties) {
+                                        self.queue_component(entity, ComponentEdit::SetScript { path: path.clone(), properties: settings });
+                                    }
+                                    ui.separator();
+                                    ui.label("Custom script properties");
+                                }
                                 let mut names: Vec<_> = properties.keys().cloned().collect(); names.sort();
+                                if platformer { names.retain(|name| !crate::platformer_inspector::controller_property(name)); }
                                 let mut changed = false;
                                 for name in names {
                                     ui.horizontal_wrapped(|ui| {
@@ -548,7 +562,8 @@ impl TabViewer<'_> {
                                 let mut name = ui.data_mut(|data| data.get_temp::<String>(widget_id).unwrap_or_default());
                                 ui.horizontal_wrapped(|ui| {
                                     ui.text_edit_singleline(&mut name);
-                                    if ui.button("Add Property").clicked() && !name.trim().is_empty() {
+                                    if ui.button("Add Property").clicked() && !name.trim().is_empty()
+                                        && !(platformer && crate::platformer_inspector::controller_property(name.trim())) {
                                         edited.entry(name.trim().into()).or_insert(0.0); changed = true;
                                     }
                                 });
@@ -562,6 +577,26 @@ impl TabViewer<'_> {
                             ui.label("Add behavior to this character. Start with movement or attach a .ks file.");
                             let can_create = !self.editing_locked() && !self.project_blocked
                                 && authored.components.iter().any(|c| matches!(c, kiln_core::Component::Transform { .. }));
+                            let body_ready = crate::platformer_inspector::require_body(&authored.components);
+                            if ui.add_enabled(can_create && body_ready.is_ok(), egui::Button::new("+ Create Platformer Controller"))
+                                .on_hover_text("Create collision movement, jumping and drop-through. Requires a solid Kinematic Physics body.").clicked() {
+                                let result = self.shell.script_editor.require_saved().and_then(|_| {
+                                    let root = self.asset_browser.root().ok_or("Open a project first")?.to_path_buf();
+                                    let path = crate::script_editor::ScriptEditor::create_platformer(&root)?;
+                                    self.asset_browser.scan(&root);
+                                    Ok(path)
+                                });
+                                match result {
+                                    Ok(path) => {
+                                        self.queue_component(entity, ComponentEdit::Add(kiln_core::Component::Script {
+                                            path: path.clone(), properties: crate::platformer_inspector::defaults(),
+                                        }));
+                                        self.project_requests.push(ProjectRequest::OpenScript(path));
+                                    }
+                                    Err(error) => self.project_requests.push(ProjectRequest::ScriptError(error)),
+                                }
+                            }
+                            if let Err(error) = body_ready { ui.small(error); }
                             if ui.add_enabled(can_create, egui::Button::new("+ Create Movement Script"))
                                 .on_hover_text("Create and attach arrow/WASD movement. Requires a Transform.").clicked() {
                                 let result = self.shell.script_editor.require_saved().and_then(|_| {

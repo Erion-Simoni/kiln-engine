@@ -181,7 +181,7 @@ browser localStorage adapter remains unfinished.
 | `raycast_query(x, y, dx, dy, distance, mask)` | 6 (numbers; integer mask) | [source_id, distance, normal_x, normal_y] or false | Ray query with range and membership bitset |
 | `overlap_circle(x, y, radius, mask)` | 4 (numbers; integer mask) | [source_id...] | Actual shape overlap; includes sensors, sorted unique IDs |
 | `move_character(id, dx, dy, slope, step, snap)` | 6 (string, numbers) | [grounded, left, right, ceiling, dx, dy, sliding] or false | Kinematic shape casts, world-unit displacement, symmetric slope/stair/snap policy; host API v19+ |
-| `platformer_move(id, axis, jump_held, config)` | 4 (string, number, boolean, dictionary) | motion dictionary or false | Fixed-tick gravity, coyote/buffered/variable jumps and saved controller state; matching v20 physics runtime |
+| `platformer_move(id, axis, jump_held, config)` | 4 (string, number, boolean, dictionary) | motion dictionary or false | Fixed-tick jump policy; v21 adds translating support/one-way settings, v24 bounded solid angular carry; host API v20+ |
 | `platformer_reset(id)` | 1 (string) | true | Queue a caller-owned controller reset after teleport/ownership changes |
 | `get_frame_count()` | 0 | i64 | Current frame number |
 | `get_time_scale()` | 0 | f64 | Current time scale |
@@ -255,7 +255,8 @@ should use clipped camera mapping and `set_world_pointer(Some(point))` or `None`
 `set_mouse_world(point)` remains a finite-checked convenience. Debugger-suspended
 ticks retain their captured pointer/validity, including attached/UI callbacks.
 See [Physics and cameras](PHYSICS_2D.md), [Character Movement](CHARACTER_MOVEMENT_2D.md)
-and [Platformer Jumps](PLATFORMER_JUMPS_2D.md) for contracts and checked-in editor samples.
+[Platformer Jumps](PLATFORMER_JUMPS_2D.md) and [Moving Platforms](MOVING_PLATFORMS_2D.md)
+for contracts and checked-in editor samples.
 
 ### Localization builtins
 
@@ -274,6 +275,10 @@ and [Platformer Jumps](PLATFORMER_JUMPS_2D.md) for contracts and checked-in edit
 | `has_save(slot_id)` | 1 (i64, 0–99) | bool | Compatible gameplay payload exists |
 | `save_status()` | 0 | str | idle / queued / saved / loaded / error |
 | `save_error()` | 0 | str | Last storage/restore failure, empty after success |
+
+v25 saves retain [logical contact history](CONTACT_SAVE_2D.md). Loading while still
+inside a trigger preserves the delivered enter and retains its future exit.
+Legacy saves without this optional history retain cold contact initialization.
 
 UI completion events: `save_complete`, `load_complete`, `save_failed`,
 `load_failed`. They dispatch even while gameplay is paused. F5/F9 in native Play
@@ -356,7 +361,10 @@ if script_phase() == "signal" {
 
 Lifecycle phases are `start` once, `update` each gameplay tick, `signal` for
 queued signals, `collision_enter`/`collision_exit` for backend collision events,
-and `stop` when the attachment/world is removed. `event_entity()` identifies
+and `stop` when the attachment/world is removed. v23 also delivers enter then exit
+for [fast sensor crossings](SWEPT_SENSORS_2D.md) in one fixed tick, before Update;
+the root `get_collision_events()` query sees the same transitions.
+`event_entity()` identifies
 the other collider; `signal_value()` reads a signal's payload. Signals emitted
 during a tick are delivered on the next tick in stable entity order, with a
 256-event limit. Collision generation requires a physics backend; the runtime

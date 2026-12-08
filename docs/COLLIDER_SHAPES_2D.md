@@ -1,7 +1,7 @@
 # Capsule and convex polygon colliders
 
 This A08 checkpoint adds persistent collider shapes to the existing physics
-workflow. Use current matching **v20** editor, player, CLI and physics-enabled browser SDK.
+workflow. Use current matching **v25** editor, player, CLI and physics-enabled browser SDK.
 Open [the sample](../samples/collider_shapes/README.md) to see query checks and a
 falling capsule. Portable editor packaging includes `examples/collider_shapes`.
 
@@ -92,6 +92,7 @@ See [shape evidence](evidence/A08_COLLIDER_SHAPES.md) and
 [Scene View handle evidence](evidence/A08_COLLIDER_HANDLES.md). A08 remains PARTIAL:
 Scripted slope/stair/wall locomotion is now available in
 [Character Movement](CHARACTER_MOVEMENT_2D.md), and
-[jump assistance](PLATFORMER_JUMPS_2D.md) is also available. Platform carrying/one-way
-tools and complete obstacle-course/save-load acceptance remain open. Earlier
+[jump assistance](PLATFORMER_JUMPS_2D.md) is also available, together with
+[translating supports and one-way character platforms](MOVING_PLATFORMS_2D.md).
+Complete obstacle-course/save-load acceptance remains open. Earlier
 deferred gates and hardware acceptance remain open.

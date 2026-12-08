@@ -41,6 +41,9 @@ scripts. Do not initialize global progress unconditionally on every scene start.
   sprite appearance/resource references, UV/layout, roles and script properties.
 - Rigid bodies, colliders, joints, velocities, live tile data and logical animation
   playback. Texture handles are resolved again from project resources.
+- Delivered logical collision pairs in current v25 saves: an active overlap keeps
+  its enter state across load and produces one future exit. See
+  [contact continuity and legacy-save limits](CONTACT_SAVE_2D.md).
 - Root and attached script locals, instance state, lifecycle/timing, queued signals
   and scene request; shared custom game data and monotonic spawned-ID counter.
 - Active UI screen, navigation stack/focus, dynamic text/visibility/enabled state.
@@ -48,7 +51,7 @@ scripts. Do not initialize global progress unconditionally on every scene start.
 
 Audio voices continue through an in-process load; they are not serialized.
 Music starts through the normal startup callback in a fresh process. GPU objects,
-input, collision contacts, solver caches and particle instances are transient;
+input, solver handles/contact caches and particle instances are transient;
 particle definitions survive and restart. This is logical game restoration, not a
 bit-for-bit replay of an engine process. Only the active world's entities are
 saved; other scenes load their authored definitions when visited, with persistent

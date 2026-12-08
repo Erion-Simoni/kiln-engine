@@ -4,9 +4,15 @@
 #[cfg(feature = "physics")]
 use rapier2d::prelude::*;
 
+/// Explicit dynamic-body speed bound in world units/second, consistent with character limits.
+pub const MAX_LINEAR_SPEED: f32 = 10_000.0;
+
 /// Physics world wrapper
 #[cfg(feature = "physics")]
 pub struct PhysicsWorld {
+    pub(crate) swept_sensor_pairs: std::collections::BTreeSet<crate::physics_events::SourcePair>,
+    pub(crate) platform_motions:
+        std::collections::HashMap<RigidBodyHandle, crate::character::platforms::BodyMotion>,
     pub(crate) tilemaps:
         std::collections::HashMap<hecs::Entity, crate::physics_tilemap::TrackedTilemap>,
     pub(crate) tracked: std::collections::HashMap<hecs::Entity, crate::physics_sync::TrackedBody>,
@@ -38,6 +44,7 @@ impl std::fmt::Debug for PhysicsWorld {
 impl PhysicsWorld {
     /// Remove a body and its attached colliders and joints.
     pub fn remove_body(&mut self, handle: RigidBodyHandle) {
+        self.platform_motions.remove(&handle);
         self.rigid_body_set.remove(
             handle,
             &mut self.island_manager,
@@ -61,6 +68,8 @@ impl PhysicsWorld {
     /// Create a new physics world with default gravity.
     pub fn new() -> Self {
         PhysicsWorld {
+            swept_sensor_pairs: Default::default(),
+            platform_motions: Default::default(),
             tilemaps: Default::default(),
             tracked: Default::default(),
             source_ids: Default::default(),
@@ -69,7 +78,11 @@ impl PhysicsWorld {
             rigid_body_set: RigidBodySet::new(),
             collider_set: ColliderSet::new(),
             gravity: Vec2::new(0.0, -9.81),
-            integration_parameters: IntegrationParameters::default(),
+            integration_parameters: IntegrationParameters {
+                normalized_max_linear_velocity: MAX_LINEAR_SPEED,
+                max_ccd_substeps: 1,
+                ..Default::default()
+            },
             physics_pipeline: PhysicsPipeline::new(),
             island_manager: IslandManager::new(),
             broad_phase: BroadPhaseBvh::new(),
@@ -103,7 +116,14 @@ impl PhysicsWorld {
 
     /// Step the physics simulation
     pub fn step(&mut self) {
+        let previous: Vec<_> = self
+            .rigid_body_set
+            .iter()
+            .filter(|(_, b)| b.is_kinematic())
+            .map(|(h, b)| (h, *b.position()))
+            .collect();
         self.integration_parameters.dt = crate::play_clock::PLAY_STEP as f32;
+        let sensors = crate::physics_events::SensorEvents::new(&self.source_ids);
         self.physics_pipeline.step(
             self.gravity,
             &self.integration_parameters,
@@ -117,8 +137,23 @@ impl PhysicsWorld {
             &mut self.soft_body_set,
             &mut self.ccd_solver,
             &(),
-            &(),
+            &sensors,
         );
+        self.swept_sensor_pairs = sensors.crossings();
+        self.platform_motions = previous
+            .into_iter()
+            .filter_map(|(handle, before)| {
+                self.rigid_body_set.get(handle).map(|body| {
+                    (
+                        handle,
+                        crate::character::platforms::BodyMotion {
+                            before,
+                            after: *body.position(),
+                        },
+                    )
+                })
+            })
+            .collect();
     }
 
     /// Get rigid body position

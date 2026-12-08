@@ -1,0 +1,38 @@
+id="contact-save-2d"
+name="Save while inside a trigger"
+version="0.1.0"
+features=["physics"]
+[window]
+width=320
+height=240
+[scenes.main]
+id="main"
+name="One enter, reload, one exit"
+script="scripts/main.ks"
+nested_scenes=[]
+
+[[scenes.main.entities]]
+id="hero"
+name="Enter once; Right leaves the zone"
+components=[
+ {type="Transform",x=40.0,y=120.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.5,0.1,1.0],width=8.0,height=8.0,layer=1.0},
+ {type="Physics",body={body_type="Dynamic",linear_velocity=[60.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Circle={radius=4.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=1,mask=2}},
+ {type="Script",path="scripts/contact.ks",properties={mover=1.0,departure_speed=120.0}},
+]
+[[scenes.main.entities]]
+id="zone"
+name="Saved sensor overlap"
+components=[
+ {type="Transform",x=160.0,y=120.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.2,0.5,1.0,0.2],width=80.0,height=80.0,layer=0.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=40.0,half_height=40.0}},is_sensor=true,friction=0.0,restitution=0.0,density=1.0,layer=2,mask=1}},
+ {type="Script",path="scripts/contact.ks",properties={mover=0.0,departure_speed=0.0}},
+]
+[[scenes.main.entities]]
+id="ready"
+name="Live contact proof (green after one enter)"
+components=[
+ {type="Transform",x=160.0,y=210.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.0,0.0,1.0],width=32.0,height=32.0,layer=3.0},
+]

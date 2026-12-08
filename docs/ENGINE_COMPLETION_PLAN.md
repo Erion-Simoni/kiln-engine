@@ -777,6 +777,74 @@ kinematic mid-jump continuation. Platform carrying/one-way collision, dedicated
 controller widgets and complete course/save-load/hardware acceptance remain open.
 See [guide](PLATFORMER_JUMPS_2D.md) and [evidence](evidence/A08_PLATFORMER_JUMPS.md).
 
+**Platform-support checkpoint 2026-12-07:** v21 adds collision-clipped carrying
+on translating Kinematic supports and character-only one-way layers/drop-through.
+Stable support IDs persist through saves with version-1 controller-state migration.
+Saved examples verify first-tick acquisition, obstruction/detachment, removal,
+passage/landing/drop and render-rate/save continuation. Dedicated controller widgets,
+full course/save-load/hardware acceptance, angular carrying and crushing/damage remain
+open. See [guide](MOVING_PLATFORMS_2D.md) and [evidence](evidence/A08_MOVING_PLATFORMS.md).
+
+**Controller-authoring checkpoint 2026-12-07:** Opted-in scripts now have labelled
+Platformer Controller settings with bounded runtime validation, draft Apply/Cancel,
+defaults preserving custom properties and one-command Undo. A uniquely named starter
+attaches collision movement/jump/drop input to an existing solid Kinematic body.
+The two platformer examples use these controls. Runtime/SDK remains v21. Full
+course/save-load/hardware acceptance, angular carrying and crushing/damage remain
+open. See [guide](PLATFORMER_AUTHORING_2D.md) and
+[evidence](evidence/A08_CONTROLLER_AUTHORING.md).
+
+**CCD checkpoint 2026-12-07:** A saved Full CCD checkbox configures fast dynamic
+projectiles against moving targets while retaining automatic fixed-geometry
+sweeps. Existing omitted fields remain enabled. An explicit 10,000-unit/second
+speed bound replaces Rapier's silent 400-unit clamp; a high-speed saved course
+verifies circle/capsule/polygon impacts, real contacts and an ordinary comparison
+at 30/60/144 render Hz. Live toggles preserve body/joint identity and contact state;
+logical-save flag compatibility and authoring history/reopen are tested. Matching
+v22 tools/SDK are required. Full course/dynamic save-continuation/hardware
+acceptance remains open. See [guide](CONTINUOUS_COLLISION_2D.md) and
+[evidence](evidence/A08_CCD.md).
+
+**Swept-sensor checkpoint 2026-12-08:** v23 bridges transient CCD sensor crossings
+into the existing collision query and attached enter/exit callbacks. Both bodies
+receive ordered callbacks before Update; ordinary overlaps remain deduplicated.
+Masks, solid-impact clipping, repeated/removal behavior, callback source-stop
+continuation, completed-crossing save/restore and 30/60/144 Hz results are checked
+by a saved trigger course. Teleports and character-position commits do not infer
+a trigger path. Full course/general dynamic save/hardware acceptance remains open.
+See [guide](SWEPT_SENSORS_2D.md) and [evidence](evidence/A08_SWEPT_SENSORS.md).
+
+**Rotating-support checkpoint 2026-12-08:** v24 carries upright characters on
+solid rotating Kinematic supports through bounded arc sweeps. Obstruction detaches
+the support until separation; slope limits, jump detachment, removal/masks/sensors
+and callback atomicity remain enforced. The saved course verifies positive/negative
+rotation, jumping, 30/60/144 Hz equality and saved continuation within explicit float
+tolerances, including version-1 support reacquisition. Rotating one-way carrying,
+arbitrary spinning/crushing and complete course/general dynamic save/hardware
+acceptance remain open. See [guide](ROTATING_PLATFORMS_2D.md) and
+[evidence](evidence/A08_ROTATING_PLATFORMS.md).
+
+**Contact-continuity checkpoint 2026-12-08:** v25 saves retain delivered physical
+collision pairs by stable source IDs. Loading inside a trigger no longer repeats
+enter; future exits, saved movement/removal and fresh re-entry remain correct.
+Canonical bounded metadata is validated before candidate source construction;
+legacy files without history retain their previous initialization behavior.
+The saved contact course tests both listeners and root queries across inside/
+outside saves. Solver caches/general dynamic pose and broader course/hardware
+acceptance remain open. See [guide](CONTACT_SAVE_2D.md) and
+[evidence](evidence/A08_CONTACT_SAVE.md).
+
+**Combined-course checkpoint 2026-12-08:** The existing platforms_2d example now
+combines stairs/slopes, moving and one-way support, jump/drop, filtered queries,
+sensor removal during overlap and a limited motorized joint. The live proof also
+checks exact rider/root enter/exit counts. 30/60/144 Hz runs agree; selected saves
+continue within 0.005 units. Motor/limit edits and endpoint recreation are tested,
+and actual Inspector draft/Cancel/Apply/history/restart and F5/F9 checks pass.
+Existing controllers/schema/runtime v25 are reused. Complete general dynamic-pose
+and physical-device/performance acceptance remain open; this does not retry the
+older pose blocker. See [guide](PHYSICS_COURSE_2D.md) and
+[evidence](evidence/A08_COMBINED_COURSE.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

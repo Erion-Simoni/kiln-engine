@@ -58,7 +58,18 @@ Use [Character Movement](CHARACTER_MOVEMENT_2D.md) for collision-aware Kinematic
 locomotion with slopes, stairs, snap, wall/ceiling flags and atomic script commits.
 The saved `character_course` example runs in native/browser exports.
 [Platformer Jumps](PLATFORMER_JUMPS_2D.md) adds saved coyote/buffer/variable-jump policy
-with the v20 helper and authored Script properties.
+with the helper and authored Script properties. v21 adds
+[translating supports and one-way character platforms](MOVING_PLATFORMS_2D.md).
+Use [Platformer Controller Authoring](PLATFORMER_AUTHORING_2D.md) for the starter
+action, labelled settings and Apply/Cancel workflow in the Inspector.
+Use [Continuous Collision Detection](CONTINUOUS_COLLISION_2D.md) for the Full CCD
+checkbox, automatic fixed-geometry sweeps and the saved high-speed barrier course.
+The v23 [sensor bridge](SWEPT_SENSORS_2D.md) also delivers ordered enter/exit
+callbacks when a fast dynamic body crosses a trigger entirely within one tick.
+v24 [rotating supports](ROTATING_PLATFORMS_2D.md) carry upright characters through
+bounded arc sweeps, with obstruction detachment and the existing slope policy.
+v25 [logical contact history](CONTACT_SAVE_2D.md) preserves delivered enter/exit
+state through saves, including overlaps active at the moment of saving.
 
 Editor/player schedule one physics step per fixed 1/60-second gameplay tick.
 Rapier owns simulated world poses; the bridge converts them back into local

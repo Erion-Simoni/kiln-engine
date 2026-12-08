@@ -21,6 +21,7 @@ impl SliceHost {
             slope_degrees: number(3)?,
             step_height: number(4)?,
             snap_distance: number(5)?,
+            ..Default::default()
         };
         options.validate().map_err(VmError::HostCallError)?;
         if delta.iter().any(|v| v.abs() > 1_000_000.0) {

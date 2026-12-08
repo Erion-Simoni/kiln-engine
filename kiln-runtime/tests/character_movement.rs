@@ -12,6 +12,7 @@ fn options() -> CharacterOptions {
         slope_degrees: 45.0,
         step_height: 0.0,
         snap_distance: 0.2,
+        ..Default::default()
     }
 }
 fn session(source: &str) -> SliceSession {

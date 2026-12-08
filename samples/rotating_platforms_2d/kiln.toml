@@ -1,0 +1,75 @@
+id="rotating-platforms-2d"
+name="Rotating solid platforms"
+version="0.1.0"
+features=["physics"]
+[window]
+width=320
+height=240
+[scenes.main]
+id="main"
+name="Upright riders and rotating supports"
+script="scripts/main.ks"
+nested_scenes=[]
+
+[[scenes.main.entities]]
+id="rider"
+name="Carried by positive rotation"
+components=[
+ {type="Transform",x=110.0,y=98.08,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.5,0.1,1.0],width=8.0,height=8.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Circle={radius=4.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=1,mask=2}},
+ {type="Script",path="scripts/hero.ks",properties={__kiln_platformer=1.0,mode=0.0,speed=60.0,jump_speed=220.0,gravity=600.0,max_fall_speed=500.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=1.0,one_way_mask=0.0,carry_platforms=1.0}},
+]
+[[scenes.main.entities]]
+id="jumper"
+name="Jump detaches from negative rotation"
+components=[
+ {type="Transform",x=250.0,y=102.16,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.2,0.7,1.0,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=1,mask=2}},
+ {type="Script",path="scripts/hero.ks",properties={__kiln_platformer=1.0,mode=1.0,speed=60.0,jump_speed=220.0,gravity=600.0,max_fall_speed=500.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=1.0,one_way_mask=0.0,carry_platforms=1.0}},
+]
+[[scenes.main.entities]]
+id="player"
+name="You: arrows and Space"
+components=[
+ {type="Transform",x=60.0,y=102.16,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.85,0.1,1.0],width=8.0,height=16.0,layer=1.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Capsule={half_height=4.0,radius=4.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=1,mask=2}},
+ {type="Script",path="scripts/hero.ks",properties={__kiln_platformer=1.0,mode=2.0,speed=60.0,jump_speed=220.0,gravity=600.0,max_fall_speed=500.0,coyote_time=0.1,jump_buffer=0.12,jump_cut=0.5,slope_degrees=45.0,step_height=0.0,snap_distance=1.0,one_way_mask=0.0,carry_platforms=1.0}},
+]
+[[scenes.main.entities]]
+id="rotor"
+name="Solid support: +0.1 rad per second"
+components=[
+ {type="Transform",x=80.0,y=90.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.3,0.4,0.8,1.0],width=80.0,height=8.0,layer=0.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=0.1,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=40.0,half_height=4.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id="negative_rotor"
+name="Solid support: -0.1 rad per second"
+components=[
+ {type="Transform",x=220.0,y=90.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.4,0.5,0.8,1.0],width=80.0,height=8.0,layer=0.0},
+ {type="Physics",body={body_type="Kinematic",linear_velocity=[0.0,0.0],angular_velocity=-0.1,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=40.0,half_height=4.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id="floor"
+name="Solid floor"
+components=[
+ {type="Transform",x=160.0,y=10.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[0.4,0.4,0.5,1.0],width=320.0,height=20.0,layer=0.0},
+ {type="Physics",body={body_type="Static",linear_velocity=[0.0,0.0],angular_velocity=0.0,gravity_scale=0.0,can_sleep=true},collider={shape={Rectangle={half_width=160.0,half_height=10.0}},is_sensor=false,friction=0.0,restitution=0.0,density=1.0,layer=2,mask=1}},
+]
+[[scenes.main.entities]]
+id="ready"
+name="Angular proof (red until passed)"
+components=[
+ {type="Transform",x=160.0,y=210.0,rotation=0.0,scale=1.0},
+ {type="Sprite",color=[1.0,0.0,0.0,1.0],width=32.0,height=32.0,layer=3.0},
+]
+[action_map.actions.jump]
+id="jump"
+name="Jump"
+bindings=[{binding_type={Key="Space"}}]

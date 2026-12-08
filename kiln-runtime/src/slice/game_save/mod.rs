@@ -1,4 +1,5 @@
 //! Versioned logical gameplay snapshots and completed-tick storage requests.
+mod contacts;
 mod value;
 mod world;
 use super::*;
@@ -37,6 +38,9 @@ pub struct AttachedSnapshot {
 /// A complete active-scene save, independent of the sample score/coin API.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GameSave {
+    /// Delivered logical overlap pairs; old saves lack this history.
+    #[serde(default)]
+    pub collision_pairs: Vec<(String, String)>,
     #[serde(default)]
     pub tweens: crate::tweens::TweenSnapshot,
     pub version: u32,
@@ -68,9 +72,11 @@ impl GameSave {
                 saved.version
             ));
         }
+        contacts::validate(&saved.collision_pairs)?;
         Ok(saved)
     }
     pub fn to_json(&self) -> Result<String, String> {
+        contacts::validate(&self.collision_pairs)?;
         if self.version != GAME_SAVE_VERSION {
             return Err("Unsupported gameplay save version".into());
         }
@@ -90,6 +96,7 @@ impl GameSave {
         if self.version != GAME_SAVE_VERSION || self.project_id != project.id {
             return Err("Save belongs to a different project or schema".into());
         }
+        contacts::validate(&self.collision_pairs)?;
         let original = project
             .scenes
             .get(&self.scene.id)
@@ -109,6 +116,7 @@ impl GameSave {
             .scenes
             .insert(self.scene.id.clone(), self.scene.clone());
         let mut session = SliceSession::with_scene_sources(&candidate, &self.scene.id, read)?;
+        contacts::restore(session.vm.host_mut(), &self.collision_pairs)?;
         if self
             .pending_scene
             .as_ref()
@@ -424,6 +432,7 @@ impl SliceSession {
         }
         self.vm.host().tweens.validate(world)?;
         let saved = GameSave {
+            collision_pairs: contacts::capture(self.vm.host())?,
             tweens: self.vm.host().tweens.clone(),
             version: GAME_SAVE_VERSION,
             spawn_counter: self.vm.host().spawn_counter,

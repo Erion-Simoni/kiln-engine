@@ -25,6 +25,7 @@ pub mod inspector;
 pub mod panels;
 pub mod physics_editor;
 pub mod physics_inspector;
+mod platformer_inspector;
 pub mod play_changes;
 pub mod plugin_manager_panel;
 pub mod prefab_editor;

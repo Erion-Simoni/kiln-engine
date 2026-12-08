@@ -292,6 +292,66 @@
         "native": "target/a08-platformer-native",
         "browser": "target/a08-platformer-browser"
       }
+    },
+    {
+      "id": "platforms_2d",
+      "project": "samples/platforms_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "platforms-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-platforms-native",
+        "browser": "target/a08-platforms-browser"
+      }
+    },
+    {
+      "id": "ccd_2d",
+      "project": "samples/ccd_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "ccd-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-ccd-native",
+        "browser": "target/a08-ccd-browser"
+      }
+    },
+    {
+      "id": "swept_sensors_2d",
+      "project": "samples/swept_sensors_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "swept-sensors-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-sensors-native",
+        "browser": "target/a08-sensors-browser"
+      }
+    },
+    {
+      "id": "rotating_platforms_2d",
+      "project": "samples/rotating_platforms_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "rotating-platforms-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-angular-native",
+        "browser": "target/a08-angular-browser"
+      }
+    },
+    {
+      "id": "contact_save_2d",
+      "project": "samples/contact_save_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "contact-save-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-contact-native",
+        "browser": "target/a08-contact-browser"
+      }
     }
   ]
 }

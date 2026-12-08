@@ -2876,3 +2876,183 @@ Add a saved multi-character course, authored properties, real editor input and
 native/browser replays. Bump runtime/host contract to v20; v19 SDKs reject before
 publishing. Platform carrying/one-way collision, dedicated controller widgets,
 complete course/save-load/hardware acceptance and older deferred gates remain open.
+
+## ADR-0127 — Translating supports and one-way character platforms (2026-12-07)
+
+Continue A08 with collision-clipped carrying on translating Kinematic supports and
+per-controller one-way collision layers. Reuse existing body velocity/transform
+authoring and collider Layer/Mask controls; no new component or dependency. Add
+`one_way_mask` (integer bitset), `ignore_one_way` (boolean) and `carry_platforms`
+(boolean) to platformer config. One-way behavior applies to character queries,
+using a horizontal plane at the collider's upper world bound; intended platforms
+are horizontal rectangles. Other physics queries/dynamic-body contacts retain
+ordinary collision behavior. Upward passage and requested drop-through ignore
+matching surfaces; descending characters starting above the plane may land.
+
+Record actual Kinematic motion around each physics step, keyed only in transient
+Rapier storage. Controller state retains stable support IDs, never solver handles.
+Acquire initial support against the previous platform pose, apply its latest
+translation through an environment cast excluding that support, then solve the
+character's input against the current snapshot. Jump applies the current support
+translation and detaches for following ticks; drop-through detaches immediately.
+Horizontal obstruction clips carry while retaining usable ground. Vertical
+compression detaches and ignores that support until separation, preventing a
+platform from teleporting its rider through a ceiling. Crushing/damage and
+rotational carrying remain outside this checkpoint.
+
+Extend the saved private controller dictionary to version 2 with support/ignored
+support IDs; accept version 1 and reacquire support without losing jump timers or
+input edges. Pose and support state remain callback-atomic; removal/masks/sensors
+are revalidated. Provide support ID and actual carry displacement in results.
+Bump runtime contract to v21 for the config/behavior change. Add saved translating/
+one-way examples, editor authoring/replay, removal/blockage/drop/save regressions
+and native/browser exports. Full A08 course/hardware acceptance and earlier
+deferred gates remain explicit.
+
+## ADR-0128 — Platformer Inspector and controller starter (2026-12-07)
+
+Continue A08 with an explicit `__kiln_platformer=1` Script-property opt-in for
+dedicated controller controls. Reuse the numeric Script property map and runtime
+PlatformerConfig validation; no component, save format, dependency or runtime ABI
+change. All twelve settings are required for opted-in scripts, including numeric
+0/1 carrying and an integer one-way mask. Unmarked custom scripts retain their
+ordinary property editor. Opt-in alone does not add movement to custom source.
+
+Stage settings in an Inspector draft and apply them through one existing SetScript
+command. Cancel discards the draft; defaults replace only controller fields and
+preserve custom properties and source paths. Undo/reload/selection changes discard
+stale drafts. Existing Play, nested-scene and lock restrictions still apply.
+
+Create a uniquely named platformer starter only for a Transform with a solid
+Kinematic collider and no attached script. Keep existing scripts/files untouched.
+The starter reads the saved settings and current input, then calls platformer_move;
+Up/W or the jump action jumps, Down/S drops through configured one-way layers.
+Undo detaches the component while retaining its source asset, matching movement
+starter behavior. Add real Inspector/save/restart/input evidence and headless
+command/runtime tests. Broader course, hardware and earlier deferred gates remain
+open.
+
+## ADR-0129 — Authored continuous collision detection (2026-12-07)
+
+Continue A08 with a saved `RigidBody2D.ccd_enabled` boolean and a Physics Inspector
+checkbox. Omitted fields default true, matching the previous always-enabled
+runtime policy for existing manifests and logical saves. Explicit false retains
+automatic CCD against fixed geometry; true extends sweeps to kinematic and
+ordinary dynamic targets. Two full-CCD dynamic bodies do not
+sweep each other in Rapier 0.36.1. Update existing Rapier bodies in place when this
+flag changes; preserve handles, contacts, velocities and joint associations.
+
+Keep the shared fixed 1/60-second tick and Rapier's bounded CCD configuration.
+Set an explicit 10,000-world-unit/second dynamic linear-speed limit, matching the
+controller's supported speed range. Rapier's default 400-unit limit otherwise
+silently reduces authored high-speed launches before CCD is exercised. Speeds
+above the engine bound remain clamped; do not make the solver limit unbounded.
+CCD targets dynamic solid-body motion through thin obstacles, with the flag
+extending targets to moving bodies. Fixed-geometry sweeps remain automatic. It does not make
+teleports, sensor transitions or arbitrary kinematic transform writes swept;
+character motion continues to use its existing shape casts. Do not promise exact
+dynamic solver continuation from logical saves or physical-device performance.
+
+Add a saved high-speed course showing circle/capsule/polygon projectiles stopped
+by a thin Kinematic barrier and an ordinary comparison passing through it. Verify
+render-rate equality, live toggling without body/joint replacement, legacy defaults,
+undo/reopen and the actual Editor checkbox. Export the course to native/browser
+profiles. Bump the runtime contract to v22 so older browser SDKs cannot silently
+ignore an authored CCD opt-out. No new dependency or save-schema version.
+
+## ADR-0130 — Swept sensor enter/exit callbacks (2026-12-08)
+
+Continue A08 by bridging Rapier's transient CCD sensor events into the existing
+get_collision_events and attached collision callbacks. End-of-tick contact/
+intersection sets alone miss a fast body that enters and leaves a thin sensor
+within one fixed tick. Enable collision-event reporting on authored sensors and
+collect sensor Started/Stopped flags through a per-step EventHandler, keyed by
+sorted stable source-ID pairs rather than transient solver handles.
+
+Retain existing overlap transition ordering/semantics. Append one enter then exit
+for each fully crossed sensor pair absent from the current overlap set, sorted
+by source IDs; deduplicate repeated collider hits for the entity pair. If an
+earlier overlap is ending, retain that exit before the fresh crossing's enter/exit.
+Clear the transient collection each physics step and consume it during ECS sync.
+No cross-tick history, serialization, new scripts APIs or dependency. Attached
+callbacks consume both events before their Update, through the existing pending
+tick queue. Logical saves after a completed crossing retain user script state
+without replaying already-delivered events after restore.
+
+Scope follows the actual CCD sweep path and tier rules: dynamic bodies against
+fixed sensors, plus moving targets when full CCD permits the pair. Honor masks,
+sensors remaining nonblocking and solid-impact clipping; do not infer crossings
+from teleports or the character controller's separate position commits. Event
+order is deterministic per source pair, not geometric hit-time order across
+different sensors. Add a saved trigger course, callback/removal/save/rate tests,
+native editor/restart checks and native/browser exports. Bump runtime contract to
+v23 for changed collision-query/callback behavior. Full dynamic solver snapshot,
+hardware and older deferred gates remain open.
+
+## ADR-0131 — Bounded rotating-platform carrying (2026-12-08)
+
+Continue A08 with carrying on slowly rotating solid Kinematic supports. Transport
+the upright character center through the support's actual before/after rigid pose,
+then solve input/gravity against the current physics snapshot. Reuse carry_platforms,
+support/ignored-support source IDs and existing saved angular velocity controls;
+do not rotate the character or impart platform angular momentum on jumping.
+
+Sweep the carry along at most eight arc chords. Require at most 0.25 radians of
+rotation per fixed tick, finite motion/radius bounded at 1,000,000 units, and an
+arc-to-chord error bound within one quarter of the character's collision skin.
+Refuse carrying when the bounded subdivision cannot satisfy that margin. Existing
+pure translations retain their one-cast path. Resolve environment collisions per
+chord; an obstructed rotating carry detaches/ignores its support until separation,
+preserving the existing translating-platform compression policy. Crushing/damage,
+arbitrary spinning motion and continuous multi-body geometry are not provided.
+
+Rotating one-way platforms retain the horizontal top-plane query convention and
+are excluded from angular carrying. Walkable slope limits, masks/sensors, removed
+supports, callback atomicity and one movement owner per character still apply.
+No new saved state/component/API/dependency. Bump runtime contract to v24 for the
+carry behavior. Add a saved rotating course, bounded collision/jump/save/rate tests,
+actual editor angular-velocity authoring and native/browser exports. Keep general
+dynamic-solver/hardware acceptance and older deferred gates open.
+
+## ADR-0132 — Save logical contact continuity (2026-12-08)
+
+Continue A08 by preserving delivered collision-pair state in logical game saves.
+An active sensor overlap currently emits another enter after restoring into a
+cold PhysicsWorld, duplicating counters while user script state already says
+inside. Add optional collision_pairs to GameSave, storing sorted canonical stable
+source-ID pairs. Missing legacy fields default empty; do not infer past callbacks
+from restored geometry. Keep save version 1 and existing old-file acceptance.
+
+Validate at most 65,536 pairs, nonempty IDs of at most 256 bytes, a < b and strict
+pair ordering/uniqueness. Reject invalid metadata before source/world candidate
+construction. Removed endpoints remain valid tombstones: a completed callback can
+despawn a body before the next physics sync delivers its exit. Seed only the fresh
+root physics world's logical active_pairs; the normal synchronization computes
+future enters/exits. Never restore handles, broad-phase or warm-start caches.
+Physics-disabled restoration refuses nonempty contact history.
+
+Capture at completed ticks, including the prior logical overlap state when scripts
+have just moved/removed entities. This retains a future exit rather than silently
+recomputing history. Swept enter/exit pairs completed within one tick leave no
+active pair. Preserve candidate restore atomicity, scene isolation and source
+callback order. No dependency/component/new script API. Bump runtime contract to
+v25 for save/callback behavior. Add sensor-inside/save/exit/removal/legacy/corrupt
+tests, a saved demo and real native/browser save/load checks. General dynamic pose
+continuation, solver snapshots and older deferred gates remain open.
+
+## ADR-0133 — Combined A08 course in the existing platform example (2026-12-08)
+
+Extend platforms_2d rather than copy its controllers into another sample. Retain
+the first nine entities, input/settings APIs and original carry/jump/drop proofs.
+Add a separate masked stair/slope probe, a checkpoint sensor removed while the
+carried rider is inside, and a motorized limited slider. Live proof requires
+the existing behaviors plus real queries, exactly one listener/root enter/exit,
+endpoint removal and constrained motor motion. Zero motor speed must fail proof.
+
+Use the existing components, script APIs, fixed clock and runtime contract v25;
+no dependency/schema change or solver-cache serialization. Check varied render
+rates, bounded contactless-slider/kinematic save continuation and joint edit/
+endpoint lifetime, then actual Inspector history/restart and exported artifacts.
+These are explicit combined-course checks, not a retry or acceptance of the older
+general dynamic-pose gate. Hardware/performance and broader original acceptance
+remain open. Bound focused blocker attempts to three and keep earlier deferrals.

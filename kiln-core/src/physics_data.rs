@@ -44,6 +44,15 @@ pub struct RigidBody2D {
     pub gravity_scale: f32,
     /// Whether the body can sleep.
     pub can_sleep: bool,
+    /// Extend automatic fixed-geometry CCD to kinematic/ordinary dynamic targets.
+    /// Two full-CCD dynamic bodies do not sweep each other in the current solver.
+    /// Old manifests/saves retain the previously always-enabled policy.
+    #[serde(default = "default_ccd")]
+    pub ccd_enabled: bool,
+}
+
+fn default_ccd() -> bool {
+    true
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -61,6 +70,7 @@ impl Default for RigidBody2D {
             angular_velocity: 0.0,
             gravity_scale: 1.0,
             can_sleep: true,
+            ccd_enabled: true,
         }
     }
 }
@@ -277,6 +287,26 @@ pub fn validate_joint(joint: &Joint2D) -> Result<(), String> {
 #[cfg(test)]
 mod capability_tests {
     use super::*;
+    #[test]
+    fn legacy_bodies_keep_ccd_and_explicit_opt_out_roundtrips() {
+        let legacy = r#"{"body_type":"Dynamic","linear_velocity":[0.0,0.0],"angular_velocity":0.0,"gravity_scale":1.0,"can_sleep":true}"#;
+        let body: RigidBody2D = serde_json::from_str(legacy).unwrap();
+        assert!(body.ccd_enabled);
+        assert!(RigidBody2D::default().ccd_enabled);
+        let disabled = RigidBody2D {
+            ccd_enabled: false,
+            ..body
+        };
+        let json = serde_json::to_string(&disabled).unwrap();
+        assert_eq!(
+            serde_json::from_str::<RigidBody2D>(&json).unwrap(),
+            disabled
+        );
+        assert!(serde_json::from_str::<RigidBody2D>(
+            &legacy.replace("\"can_sleep\":true", "\"can_sleep\":true,\"ccd_enabled\":1")
+        )
+        .is_err());
+    }
     #[test]
     fn body_joint_prefab_and_solid_tilemap_capabilities_are_detected() {
         let mut project =

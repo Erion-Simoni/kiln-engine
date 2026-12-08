@@ -31,6 +31,8 @@ pub mod audio;
 #[cfg(feature = "physics")]
 pub mod physics;
 #[cfg(feature = "physics")]
+mod physics_events;
+#[cfg(feature = "physics")]
 mod physics_sync;
 #[cfg(feature = "physics")]
 mod physics_tilemap;

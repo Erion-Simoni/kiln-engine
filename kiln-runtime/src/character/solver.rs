@@ -3,6 +3,11 @@ use super::{CharacterMovement, CharacterOptions};
 use rapier2d::parry::query::ShapeCastOptions;
 use rapier2d::{control::KinematicCharacterController, prelude::*};
 
+pub(super) struct Solution {
+    pub movement: CharacterMovement,
+    pub ground: Option<ColliderHandle>,
+}
+
 fn cast(
     query: &QueryPipeline<'_>,
     collider: &Collider,
@@ -71,7 +76,7 @@ pub(super) fn solve(
     collider: &Collider,
     delta: [f32; 2],
     options: CharacterOptions,
-) -> CharacterMovement {
+) -> Solution {
     let floor_y = options.slope_degrees.to_radians().cos();
     let skin = (collider.shape().compute_local_aabb().extents().y * 0.01).max(0.000001);
     let mut result = CharacterMovement {
@@ -155,7 +160,8 @@ pub(super) fn solve(
     } else {
         0.0
     };
-    if let Some((_, hit)) = cast(
+    let mut ground = None;
+    if let Some((handle, hit)) = cast(
         query,
         collider,
         &target,
@@ -169,9 +175,15 @@ pub(super) fn solve(
                 translation.y -= hit.time_of_impact;
                 result.grounded = true;
             }
+            if result.grounded {
+                ground = Some(handle);
+            }
         }
     }
     result.translation = translation.to_array();
     result.sliding = steep && translation.y < -0.00001 && !result.grounded;
-    result
+    Solution {
+        movement: result,
+        ground,
+    }
 }
