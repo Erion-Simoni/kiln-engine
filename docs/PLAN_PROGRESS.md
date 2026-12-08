@@ -1,6 +1,6 @@
 # Implementation and acceptance progress
 
-Updated 2026-12-08 on `fix/a01-ci-baseline`, at the A08 contact-continuity checkpoint. The
+Updated 2026-12-08 on `fix/a01-ci-baseline`, at the A08 combined-course checkpoint. The
 [engine completion plan](ENGINE_COMPLETION_PLAN.md) owns milestone status and
 release gates. This summary separates available features from acceptance work.
 G2D has not passed; full 3D remains paused. Historical checkpoints below retain
@@ -15,7 +15,7 @@ their original dates and claims as evidence of incremental work.
 | A05 rendering | Culling/capacity diagnostics, camera effects, parallax, prepared views and pointer mapping | Full split-screen authoring/host and remaining rendering/hardware acceptance. |
 | A06 tilemaps | Sparse chunk traversal, terrain/collision and saved editing | Stamps/streaming and complete level-authoring/reimport acceptance. |
 | A07 animation | State graphs, property timelines, cues, Scene View preview, soft skins, FK/IK, texture fades and automatic 1D trees | Full OS authoring/reimport and hardware/performance acceptance; external rig import is separate. See [advanced animation](ADVANCED_ANIMATION_2D.md). |
-| A08 physics | Saved collider editing, shared queries, kinematic slopes/stairs/snap/walls, jump assistance, translating/solid rotating supports, one-way character policy, controller Inspector/starter, authored full CCD, swept sensor callbacks and contact save continuity | Arbitrary spinning/crushing and complete obstacle-course/general dynamic save-load/hardware acceptance. See [shapes](COLLIDER_SHAPES_2D.md), [movement](CHARACTER_MOVEMENT_2D.md), [jumps](PLATFORMER_JUMPS_2D.md), [platforms](MOVING_PLATFORMS_2D.md), [controller authoring](PLATFORMER_AUTHORING_2D.md), [CCD](CONTINUOUS_COLLISION_2D.md), [sensors](SWEPT_SENSORS_2D.md), [rotating supports](ROTATING_PLATFORMS_2D.md) and [contact saves](CONTACT_SAVE_2D.md). |
+| A08 physics | Saved collider editing, shared queries, kinematic slopes/stairs/snap/walls, jump assistance, translating/solid rotating supports, one-way character policy, controller Inspector/starter, authored full CCD, swept sensor callbacks, contact save continuity and a combined stair/slope/platform/trigger/joint course | Arbitrary spinning/crushing and complete obstacle-course/general dynamic save-load/hardware acceptance. See [shapes](COLLIDER_SHAPES_2D.md), [movement](CHARACTER_MOVEMENT_2D.md), [jumps](PLATFORMER_JUMPS_2D.md), [platforms](MOVING_PLATFORMS_2D.md), [controller authoring](PLATFORMER_AUTHORING_2D.md), [CCD](CONTINUOUS_COLLISION_2D.md), [sensors](SWEPT_SENSORS_2D.md), [rotating supports](ROTATING_PLATFORMS_2D.md) and [contact saves](CONTACT_SAVE_2D.md) and [combined course](PHYSICS_COURSE_2D.md). |
 | A09–A12 | Existing UI, audio, VFX and gameplay foundations | Complete the required input/UI/localization, persistence, lighting/VFX and navigation/content workflows in the plan. |
 | A13–A15 | Existing diagnostics, export and reference-game checks | Soak/performance/independent usability, clean-machine delivery and named G2D sign-off. |
 

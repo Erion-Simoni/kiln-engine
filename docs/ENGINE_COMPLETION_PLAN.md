@@ -834,6 +834,17 @@ outside saves. Solver caches/general dynamic pose and broader course/hardware
 acceptance remain open. See [guide](CONTACT_SAVE_2D.md) and
 [evidence](evidence/A08_CONTACT_SAVE.md).
 
+**Combined-course checkpoint 2026-12-08:** The existing platforms_2d example now
+combines stairs/slopes, moving and one-way support, jump/drop, filtered queries,
+sensor removal during overlap and a limited motorized joint. The live proof also
+checks exact rider/root enter/exit counts. 30/60/144 Hz runs agree; selected saves
+continue within 0.005 units. Motor/limit edits and endpoint recreation are tested,
+and actual Inspector draft/Cancel/Apply/history/restart and F5/F9 checks pass.
+Existing controllers/schema/runtime v25 are reused. Complete general dynamic-pose
+and physical-device/performance acceptance remain open; this does not retry the
+older pose blocker. See [guide](PHYSICS_COURSE_2D.md) and
+[evidence](evidence/A08_COMBINED_COURSE.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

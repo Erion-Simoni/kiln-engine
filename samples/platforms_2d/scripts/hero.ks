@@ -1,7 +1,12 @@
 import "settings.ks";
+if event_entity()=="checkpoint" {
+ if script_phase()=="collision_enter" {state_set("course_enters",state_get("course_enters",0)+1);}
+ if script_phase()=="collision_exit" {state_set("course_exits",state_get("course_exits",0)+1);}
+}
 if script_phase()=="update" {
  let f=state_get("ticks",0)+1;state_set("ticks",f);
  let mode=get_property("mode");let p=get_entity_pos(self_entity());let x=array_get(p,0);let y=array_get(p,1);
+ if mode==0 {game_set("listener_counts_ok",state_get("course_enters",0)==1 && state_get("course_exits",0)==1);}
  let axis=0.0;let jump=false;let drop=false;
  if mode==1 {drop=f>=150 && f<175;}
  if mode==2 {jump=f>=5 && f<45;drop=f>=140 && f<165;}

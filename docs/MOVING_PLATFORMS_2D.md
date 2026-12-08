@@ -7,6 +7,10 @@ lift, jumping through a shelf, landing and dropping back to the solid floor.
 The yellow character uses arrows, Space and Down; automatic actors drive the
 proof marker. These features extend [Platformer Jumps](PLATFORMER_JUMPS_2D.md).
 
+The example also includes a stair/slope probe, trigger removal with listener/query
+counts and a limited motorized slider. See the [combined course](PHYSICS_COURSE_2D.md).
+Its orange rider adds trigger bit 8 to the ordinary Mask 6, producing Mask 14.
+
 ## Authoring supports and layers
 
 Give a support a solid Physics collider and **Kinematic** body. Use existing

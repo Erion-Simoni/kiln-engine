@@ -3039,3 +3039,20 @@ callback order. No dependency/component/new script API. Bump runtime contract to
 v25 for save/callback behavior. Add sensor-inside/save/exit/removal/legacy/corrupt
 tests, a saved demo and real native/browser save/load checks. General dynamic pose
 continuation, solver snapshots and older deferred gates remain open.
+
+## ADR-0133 — Combined A08 course in the existing platform example (2026-12-08)
+
+Extend platforms_2d rather than copy its controllers into another sample. Retain
+the first nine entities, input/settings APIs and original carry/jump/drop proofs.
+Add a separate masked stair/slope probe, a checkpoint sensor removed while the
+carried rider is inside, and a motorized limited slider. Live proof requires
+the existing behaviors plus real queries, exactly one listener/root enter/exit,
+endpoint removal and constrained motor motion. Zero motor speed must fail proof.
+
+Use the existing components, script APIs, fixed clock and runtime contract v25;
+no dependency/schema change or solver-cache serialization. Check varied render
+rates, bounded contactless-slider/kinematic save continuation and joint edit/
+endpoint lifetime, then actual Inspector history/restart and exported artifacts.
+These are explicit combined-course checks, not a retry or acceptance of the older
+general dynamic-pose gate. Hardware/performance and broader original acceptance
+remain open. Bound focused blocker attempts to three and keep earlier deferrals.
