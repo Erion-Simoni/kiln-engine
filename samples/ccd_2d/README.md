@@ -1,6 +1,6 @@
 # Continuous collision detection
 
-Open `kiln.toml` in matching **v24** tools and Play. Green, blue and purple
+Open `kiln.toml` in matching **v25** tools and Play. Green, blue and purple
 projectiles use full CCD and stop at the thin moving barrier. The orange comparison
 has full CCD off and crosses the barrier before stopping. The marker turns green only after all three
 solid contacts and the ordinary crossing are observed.

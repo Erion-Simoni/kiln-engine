@@ -260,6 +260,8 @@ jobs:
         run: python3 tests/native/swept_sensors_smoke.py
       - name: Author angular velocity and verify upright carrying, jumps and F5/F9
         run: python3 tests/native/rotating_platforms_smoke.py
+      - name: Author trigger masks and verify inside/outside F5/F9 contact continuity
+        run: python3 tests/native/contact_save_smoke.py
       - name: Verify scene selection, locks, visibility, alignment and recovery
         run: python3 tests/native/scene_controls_smoke.py
       - name: Verify snapped transform gestures, history and two-scene recovery
@@ -461,6 +463,11 @@ jobs:
             target/a08-angular-editor/editor/*.log
             target/a08-angular-editor/reopened/*.png
             target/a08-angular-editor/reopened/*.log
+            target/a08-contact-editor/*.json
+            target/a08-contact-editor/editor/*.png
+            target/a08-contact-editor/editor/*.log
+            target/a08-contact-editor/reopened/*.png
+            target/a08-contact-editor/reopened/*.log
             target/a04-graph-authoring/result.json
             target/a04-graph-authoring/failure.json
             target/a04-graph-authoring/browser-play.log
@@ -582,6 +589,8 @@ jobs:
         env:
           WEB_PHYSICS_MINIMAL_RUNTIME: target/web-no-physics-runtime
         run: node tests/web/physics.cjs target/debug/web-runtime
+      - name: Save and reload active trigger overlaps in the relocated browser game
+        run: node tests/web/contact_save.cjs target/debug/web-runtime
       - name: Exercise exported sprite materials, texture parameters and save restoration
         run: node tests/web/materials.cjs target/debug/web-runtime
       - name: Exercise Browser export in the native editor
@@ -646,6 +655,7 @@ jobs:
             target/task8-portable-evidence/
             target/task8-clean-linux-evidence/
             target/task8-physics-evidence/
+            target/a08-contact-browser-live/
             target/task8-material-evidence/
             target/a03-a04-workflow/*.log
             target/a03-a04-workflow/failure.json

@@ -68,6 +68,8 @@ The v23 [sensor bridge](SWEPT_SENSORS_2D.md) also delivers ordered enter/exit
 callbacks when a fast dynamic body crosses a trigger entirely within one tick.
 v24 [rotating supports](ROTATING_PLATFORMS_2D.md) carry upright characters through
 bounded arc sweeps, with obstruction detachment and the existing slope policy.
+v25 [logical contact history](CONTACT_SAVE_2D.md) preserves delivered enter/exit
+state through saves, including overlaps active at the moment of saving.
 
 Editor/player schedule one physics step per fixed 1/60-second gameplay tick.
 Rapier owns simulated world poses; the bridge converts them back into local

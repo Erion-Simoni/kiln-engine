@@ -340,6 +340,18 @@
         "native": "target/a08-angular-native",
         "browser": "target/a08-angular-browser"
       }
+    },
+    {
+      "id": "contact_save_2d",
+      "project": "samples/contact_save_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "contact-save-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-contact-native",
+        "browser": "target/a08-contact-browser"
+      }
     }
   ]
 }

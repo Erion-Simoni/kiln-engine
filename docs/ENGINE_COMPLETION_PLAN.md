@@ -824,6 +824,16 @@ arbitrary spinning/crushing and complete course/general dynamic save/hardware
 acceptance remain open. See [guide](ROTATING_PLATFORMS_2D.md) and
 [evidence](evidence/A08_ROTATING_PLATFORMS.md).
 
+**Contact-continuity checkpoint 2026-12-08:** v25 saves retain delivered physical
+collision pairs by stable source IDs. Loading inside a trigger no longer repeats
+enter; future exits, saved movement/removal and fresh re-entry remain correct.
+Canonical bounded metadata is validated before candidate source construction;
+legacy files without history retain their previous initialization behavior.
+The saved contact course tests both listeners and root queries across inside/
+outside saves. Solver caches/general dynamic pose and broader course/hardware
+acceptance remain open. See [guide](CONTACT_SAVE_2D.md) and
+[evidence](evidence/A08_CONTACT_SAVE.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

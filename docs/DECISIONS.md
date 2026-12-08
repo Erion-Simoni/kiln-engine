@@ -3013,3 +3013,29 @@ No new saved state/component/API/dependency. Bump runtime contract to v24 for th
 carry behavior. Add a saved rotating course, bounded collision/jump/save/rate tests,
 actual editor angular-velocity authoring and native/browser exports. Keep general
 dynamic-solver/hardware acceptance and older deferred gates open.
+
+## ADR-0132 — Save logical contact continuity (2026-12-08)
+
+Continue A08 by preserving delivered collision-pair state in logical game saves.
+An active sensor overlap currently emits another enter after restoring into a
+cold PhysicsWorld, duplicating counters while user script state already says
+inside. Add optional collision_pairs to GameSave, storing sorted canonical stable
+source-ID pairs. Missing legacy fields default empty; do not infer past callbacks
+from restored geometry. Keep save version 1 and existing old-file acceptance.
+
+Validate at most 65,536 pairs, nonempty IDs of at most 256 bytes, a < b and strict
+pair ordering/uniqueness. Reject invalid metadata before source/world candidate
+construction. Removed endpoints remain valid tombstones: a completed callback can
+despawn a body before the next physics sync delivers its exit. Seed only the fresh
+root physics world's logical active_pairs; the normal synchronization computes
+future enters/exits. Never restore handles, broad-phase or warm-start caches.
+Physics-disabled restoration refuses nonempty contact history.
+
+Capture at completed ticks, including the prior logical overlap state when scripts
+have just moved/removed entities. This retains a future exit rather than silently
+recomputing history. Swept enter/exit pairs completed within one tick leave no
+active pair. Preserve candidate restore atomicity, scene isolation and source
+callback order. No dependency/component/new script API. Bump runtime contract to
+v25 for save/callback behavior. Add sensor-inside/save/exit/removal/legacy/corrupt
+tests, a saved demo and real native/browser save/load checks. General dynamic pose
+continuation, solver snapshots and older deferred gates remain open.

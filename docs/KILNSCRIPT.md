@@ -276,6 +276,10 @@ for contracts and checked-in editor samples.
 | `save_status()` | 0 | str | idle / queued / saved / loaded / error |
 | `save_error()` | 0 | str | Last storage/restore failure, empty after success |
 
+v25 saves retain [logical contact history](CONTACT_SAVE_2D.md). Loading while still
+inside a trigger preserves the delivered enter and retains its future exit.
+Legacy saves without this optional history retain cold contact initialization.
+
 UI completion events: `save_complete`, `load_complete`, `save_failed`,
 `load_failed`. They dispatch even while gameplay is paused. F5/F9 in native Play
 and the browser use slot 0. See [GAME_SAVING_2D.md](GAME_SAVING_2D.md) for the

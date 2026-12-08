@@ -1,6 +1,6 @@
 # Fast sensor crossings
 
-Use matching **v24** editor/player/CLI and physics-enabled browser SDK. Open
+Use matching **v25** editor/player/CLI and physics-enabled browser SDK. Open
 [`samples/swept_sensors_2d`](../samples/swept_sensors_2d/README.md) and Play. Three
 fast bodies pass through a thin sensor and receive ordered enter/exit callbacks;
 a masked probe and a shielded probe demonstrate excluded crossings. The live
@@ -45,6 +45,8 @@ Use F5 to save and F9 to load in Editor Play. The example's live marker and save
 query/attachment counts verify continuation. Stop/Save preserves authored data.
 This is completed-crossing continuation evidence; it does not serialize Rapier's
 contact/warm-start caches or close general dynamic solver save acceptance.
+For a save taken while an ordinary overlap is still active, v25 also retains
+[delivered contact-pair history](CONTACT_SAVE_2D.md), preventing a repeated enter.
 
 Swept triggers follow the [CCD target tiers](CONTINUOUS_COLLISION_2D.md): dynamic
 bodies against fixed sensors, plus permitted moving targets with Full CCD. Two

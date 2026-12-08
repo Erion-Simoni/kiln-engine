@@ -260,6 +260,7 @@ def installation_readme(platform):
         'Open examples/ccd_2d/kiln.toml for high-speed continuous collision detection.\n'
         'Open examples/swept_sensors_2d/kiln.toml for fast trigger enter/exit callbacks.\n'
         'Open examples/rotating_platforms_2d/kiln.toml for upright riders on rotating solid supports.\n'
+        'Open examples/contact_save_2d/kiln.toml to save inside a trigger without repeated enter callbacks.\n'
         + system +
         'This candidate does not certify physical-device compatibility.\n'
         'Keep all project and third-party license texts; provenance limits are recorded in bundle.json.\n'
@@ -345,6 +346,7 @@ def prepare(args):
         copy_tree(REPO/'samples/ccd_2d', root/'examples/ccd_2d')
         copy_tree(REPO/'samples/swept_sensors_2d', root/'examples/swept_sensors_2d')
         copy_tree(REPO/'samples/rotating_platforms_2d', root/'examples/rotating_platforms_2d')
+        copy_tree(REPO/'samples/contact_save_2d', root/'examples/contact_save_2d')
         copy_tree(REPO/'samples/materials2d', root/'examples/materials2d')
         copy_file(REPO/'Cargo.lock', root/'Cargo.lock')
         if identity['platform'] == 'linux':

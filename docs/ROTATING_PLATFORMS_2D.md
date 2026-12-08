@@ -1,6 +1,6 @@
 # Rotating solid supports
 
-Use matching **v24** editor/player/CLI and physics-enabled browser SDK. Open
+Use matching **v25** editor/player/CLI and physics-enabled browser SDK. Open
 [`samples/rotating_platforms_2d`](../samples/rotating_platforms_2d/README.md).
 Orange and blue automatic probes demonstrate angular carrying and jumping off;
 the yellow capsule uses arrows and Space. Steepening platforms eventually exceed

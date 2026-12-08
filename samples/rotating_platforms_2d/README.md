@@ -1,6 +1,6 @@
 # Rotating solid platforms
 
-Open `kiln.toml` in matching **v24** tools. Orange and blue probes demonstrate
+Open `kiln.toml` in matching **v25** tools. Orange and blue probes demonstrate
 positive/negative support rotation, upright riders and jump detachment. The marker
 turns green only after those automatic probes pass. The yellow capsule is yours:
 arrows move and Space jumps. Stop/Play restarts the course. Steepening supports

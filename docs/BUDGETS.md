@@ -98,6 +98,16 @@ CCD and catch-up bounds remain. No new render pass/dependency/save payload.
 This bounds work and curved-path approximation; physical-device performance and
 full simulation-spike acceptance remain open. See [guide](ROTATING_PLATFORMS_2D.md).
 
+## A08 logical contact saves — 2026-12-08
+
+The optional saved collision history is bounded at 65,536 canonical source-ID
+pairs and 256 bytes per ID, within the existing 8 MiB save-document limit. Capture
+copies at most one excess pair to detect/refuse overflow without silently dropping
+history. Validation precedes candidate sources/world construction. Restoring seeds
+the existing logical overlap set; no extra physics tick/query pass or solver-cache
+snapshot. Full save-time/frame-time hardware acceptance remains open. See
+[Contact Save Continuity](CONTACT_SAVE_2D.md).
+
 ## Task 8 clean Ubuntu userspace — 2026-11-10
 
 The prepared editor and native export passed clean Ubuntu 24.04 container

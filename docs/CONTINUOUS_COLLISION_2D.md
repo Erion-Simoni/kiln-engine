@@ -1,6 +1,6 @@
 # Continuous collision detection
 
-Use matching **v24** editor/player/CLI and physics-enabled browser SDK. Open
+Use matching **v25** editor/player/CLI and physics-enabled browser SDK. Open
 [`samples/ccd_2d`](../samples/ccd_2d/README.md), then Play. Three fast dynamic solids
 stop at a thin moving barrier; the orange comparison crosses it. The marker turns
 green after actual contacts and the comparison's crossing are observed.

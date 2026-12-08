@@ -33,3 +33,5 @@ For thin triggers crossed within one fixed tick, see
 [Fast Sensor Crossings](SWEPT_SENSORS_2D.md).
 For upright characters carried by solid rotating supports, see
 [Rotating Platforms](ROTATING_PLATFORMS_2D.md).
+For saving inside triggers without repeated enter callbacks, see
+[Contact Save Continuity](CONTACT_SAVE_2D.md).
