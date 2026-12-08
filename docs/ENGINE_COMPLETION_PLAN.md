@@ -2,6 +2,11 @@
 
 **Authoritative work plan • consolidated 2026-11-13 • baseline master `ae492f1`.**
 
+Review/queue update **2026-12-08**, inspected source `5dc9978`. The
+[review assessment](REVIEW_2026_12_08.md) separates checked findings from reported
+failures and subjective ratings. The [session workflow](SESSION_WORKFLOW.md)
+implements the user's larger-batch and bounded-blocker instructions.
+
 This is the single source for future scope, ordering, status and release gates.
 It supersedes the scheduling and completion claims in the planning files mapped
 at the end. Those files retain historical evidence and technical detail; their
@@ -76,10 +81,20 @@ entire implementation is absent. No release gate is currently accepted.
 
 ## 3. Execution and evidence contract
 
-Work on one milestone at a time; split large items into reviewable substeps.
+Choose a primary milestone and complete a substantial connected batch, normally
+3–5 deliverables spanning a useful authored/runtime/export workflow. A complex
+workflow can be one batch; the target is not a feature quota. Split large items
+into reviewable substeps without ending a prompt after each small fix.
 Reuse existing implementations and tests before replacing systems. Dependencies
 below are minimum prerequisites; listed phase order is the default work order.
 Each milestone gets an owner when started, a branch/source SHA and an evidence row.
+
+When only unavailable/exhausted acceptance checks remain, keep their status and
+continue independent Phase A work, including the next milestone where useful,
+under the user's continue/skip-blockers authorization. Three focused attempts
+per blocker persist across prompts; retry needs new evidence or a changed
+prerequisite. G2D/G3D and publication gates remain intact. Batch focused/broader
+verification and reuse unchanged matching tools per [session policy](SESSION_WORKFLOW.md).
 
 For every milestone:
 
@@ -117,6 +132,16 @@ Evidence ledger template (one row per accepted substep/target):
 ### A01 — Restore trustworthy CI and baseline
 
 **Status:** ACCEPTED (configured baseline on `6de428b`, 2026-11-15). **Depends on:** None.
+
+**Current-source regression follow-up, 2026-12-08:** historical baseline acceptance
+does not validate later commits. GitHub job metadata confirms failed atlas recipe
+steps in native/browser CI on `0e9dcd6`, failed reference-game authoring on that
+source, and an artifact-probe download failure on `5dc9978` before candidate
+building. The exact traceback causes reported in the supplied review need a
+source-pinned reproduction/log before a fix is selected; current CI/reference
+runs were still pending when checked. Track these as open A01/A03/A07/A14 work,
+preserving strict assertions and prior attempt limits. See
+[RV02/RV03 evidence](REVIEW_2026_12_08.md#hosted-checks-observed).
 
 - [x] Diagnose current CI/release/reference-game failures; repair causes without weakening checks. Run reference-game authoring/export/play acceptance on master and relevant pull requests. Align native, audio, WASM, feature-off and browser gates; detect stale/mismatched runtime bundles.
 - [x] **Acceptance:** A fresh source revision passes required hosted checks, all three game replays and artifact verification; deliberate exporter failures still fail visibly.
@@ -353,6 +378,8 @@ pass locally; every-field widget and cross-platform acceptance remain open.
 
 **Status:** PARTIAL. **Depends on:** A02.
 
+- [ ] **RV01, urgent archive boundary:** validate V1/V2 headers/metadata/table and entry ranges against the actual file before extraction/allocation; checked offsets/conversions, bounded metadata/counts/per-read allocations, normalized unique paths and an explicit overlapping-entry policy. Cover metadata, buffered and mmap readers plus changed/truncated files. Preflight pack inputs and publish through an atomic temporary-file replacement so errors preserve existing archives; verify copied sizes and field-width limits. Add adversarial fixtures and ordinary packed export round trips. Large valid payloads need a streaming/bounded-read strategy; parser memory bounds are not a blanket package-size ceiling. Source finding is confirmed by inspection, not a reproduced exploit. See [RV01](REVIEW_2026_12_08.md#archive-boundary-rv01).
+
 - [ ] Complete stable IDs/dependency tracking, search/filter/previews, import/reimport/file-change detection, rename/move, missing/duplicate diagnostics, atlas packing, slicing/pivots and platform import presets. Verify nested prefabs, variants, override apply/revert and reference-safe propagation.
 - [ ] **Acceptance:** Reimport renamed art used by prefabs in multiple scenes; retain overrides and IDs, rebuild an atlas, reopen and export with identical intended visuals and no stale references.
 
@@ -563,6 +590,8 @@ remain open. A04 stays PARTIAL. [Evidence](evidence/A04_SHARED_CALLS_AND_FRAMES.
 ### A05 — Sprite rendering, cameras and large-scene behavior
 
 **Status:** PARTIAL. **Depends on:** A03.
+
+- [ ] **RV05 capacity contract:** retain the current 16,384-sprite diagnostics and test visible capacity/overload workloads before selecting configurable buffers, multiple batches or another bounded strategy. Record CPU/memory/draw-call/tail-latency cost by tier; do not raise capacity blindly or equate culling tests with reference-hardware acceptance.
 
 - [ ] Complete sorting/masks/outlines/blend modes, flipping, materials, pixel scale, atlas batching, filtering/compression and transparent order. Add camera shake/dead zones/transitions, parallax, multiple viewports/split-screen with correct input mapping. Implement suitable culling and report sprite/texture capacity overflow rather than silently dropping submissions.
 - [ ] **Acceptance:** Pixel/interaction regressions cover transforms, camera resize/DPI, split view input and sorting; dense/offscreen scenes remain correct at and beyond configured capacity with visible diagnostics.
@@ -870,6 +899,12 @@ older pose blocker. See [guide](PHYSICS_COURSE_2D.md) and
 
 **Status:** PARTIAL. **Depends on:** A04, A08, A10.
 
+**RV09 integration target:** extend Emberwatch/Skybridge/Switchyard with a polished
+multi-location dialogue/inventory/settings/save flow covering A09–A12. Reuse their
+editor-authored projects and normal export paths. A fourth RPG is optional after
+the existing three games' gates; it is not a new prerequisite or replacement for
+their acceptance.
+
 - [ ] Integrate grid A*/2D navigation, dynamic obstacles, path overlays, behavior/state graphs, dialogue/quest tools, CSV data-table editing and inventory/stat examples. Make these reusable saved resources accessible to scripts/graphs rather than disconnected libraries or lists.
 - [ ] **Acceptance:** Author a data-driven NPC quest with obstacle navigation, branching localized dialogue and inventory rewards; save halfway, reopen and complete it in exported builds without hand-editing manifests.
 
@@ -877,12 +912,16 @@ older pose blocker. See [guide](PHYSICS_COURSE_2D.md) and
 
 **Status:** PARTIAL. **Depends on:** A02–A12.
 
+- [ ] **RV04/RV05 maintenance:** incrementally extract runtime command/session/scene responsibilities from `slice.rs` and split editor frame preparation/UI/runtime/submission/post-frame coordination when related work touches those boundaries. Preserve public APIs, callback/command ordering, source stops and native/browser/save behavior with focused regression coverage. Avoid a tree-wide rename/rewrite or line-count targets. Profile before adding scheduler complexity: world systems currently run sequentially with exclusive `&mut World`; only independent extracted jobs can run in parallel.
+
 - [ ] Add CPU/GPU timelines, script/system timings, memory/asset/audio statistics, draw-call inspection and warnings. Exercise multi-hour editing/play, large imports/maps, cancellation, recovery, missing/corrupt resources and feature-off builds. Rewrite editor-first getting-started/tutorials; have an independent developer follow them unaided.
 - [ ] **Acceptance:** Document measured startup/frame/memory budgets on real Low/Medium hardware, successful soak/recovery runs and an independent original-game tutorial report; resolve observed workflow blockers.
 
 ### A14 — Reliable desktop/browser delivery
 
 **Status:** PARTIAL. **Depends on:** A01–A13.
+
+- [ ] **RV10 public first-run path:** provide current verified Windows/Linux candidate links, a provenance-matched editor screenshot/gameplay clip, playable browser examples and an editor-first five-minute target tutorial: download/verify, open a sample, Play, change/Save, export/run. Maintain CONTRIBUTING, issue templates, an unreleased changelog and supported-feature/version matrix. Distinguish temporary Actions candidates from public releases and test the newcomer path; publication still requires the owner's instruction.
 
 - [ ] Finish real installed-editor export/play on Windows and Linux with no build tools, clean userspace/relocation and offline resource verification. Test claimed browser backends, loading/error/retry, storage/audio consent and hosted paths. Finish icons/versions/build profiles, debug symbols, dependency notices/provenance, OS signing/package verification and public support requirements.
 - [ ] **Acceptance:** A clean machine authors and exports all reference games; downloaded verified artifacts run elsewhere, including save/restart. CI and release evidence bind the same source/tools; support limits such as Linux GLIBC floor are explicit.
@@ -1026,6 +1065,12 @@ requirement to add dependencies before an ADR establishes the need.
 
 **Status:** PARTIAL. **Depends on:** A14, C01–C04.
 
+**RV01/RV11 early safety work:** the archive boundary is owned by A03 now and must
+not wait for Phase C/3D. Before public distribution, record dependency/security
+audit outcomes, malformed-input regression coverage and a supported private
+vulnerability-reporting route. Establish actual channel availability and support
+policy rather than inventing an email address or LTS promise.
+
 - [ ] Define SemVer/project compatibility, LTS/support windows, regression triage and patch policy. Maintain dependency/license/source notices and SBOM/provenance, verify downloaded signatures/archives, protect release credentials and document vulnerability reporting. Verify signed distributions and update/rollback procedures on supported desktop systems.
 - [ ] **Acceptance:** Produce a source-bound release candidate with all required gates, independently verify delivered bytes/signatures/notices, install/uninstall/upgrade and recover a failed upgrade. Public releases require the owner’s publication instruction.
 
@@ -1130,6 +1175,30 @@ These are required additions/refinements, not declarations that no related code 
   bounds, independent signing checks and long-term support (C01–C05).
 - Add dedicated-server authority/security/reconnection acceptance if multiplayer is selected (D07).
 
+### Review adoption — 2026-12-08
+
+These refine existing milestones; they add no new release phase. Detailed source
+checks and uncertainty are in [the review assessment](REVIEW_2026_12_08.md).
+All engineering actions below remain open unless separate execution evidence is
+recorded; adopting a recommendation does not implement it.
+
+| ID | Priority / owner | Concrete outcome and acceptance |
+| --- | --- | --- |
+| RV01 | Urgent A03; C05 tracking | Bounded validated V1/V2 archive readers and atomic pack publication; malformed fixtures fail before allocation/publication while valid packed games still run. |
+| RV02 | Urgent A01/A14 | Refresh source-pinned job/artifact evidence; separate artifact-service access from compilation/product failures. Historical green runs never certify new source. |
+| RV03 | Urgent A03/A07; A01 tracking | Reproduce atlas rebuild/rename and Skybridge animation-clip failures; observe persisted manifest/resource/pixels and fix the responsible boundary without dropped assertions or blind sleeps. |
+| RV04 | A13/C02 maintenance | Extract runtime/editor orchestration incrementally with behavior/API/order regressions, alongside related work; no architecture rewrite. |
+| RV05 | A05/A13 measurement | Define capacity/overload strategy and measure real hardware; state sequential world-system versus parallel extracted-job behavior accurately. |
+| RV06 | A04/C02 | Prioritize source completion/navigation/API diagnostics and typed reusable graph discovery/tracing/large-graph checks; full LSP remains C02, shared VM semantics retained. |
+| RV07 | A07 | Refine layer/property ownership and curve editing; validate external rig import/reimport only when implemented. Existing FK/IK/skins/fades are retained, not rebuilt. |
+| RV08 | A09 → A10 → A11 → A12 | Deliver connected input/settings controls, audio/save flows, supported lighting/VFX and navigation/dialogue/inventory batches with authored/native/browser paths together. |
+| RV09 | A12/A15 | Polish cross-system gameplay in the existing three games; an extra RPG is optional, never a substitute acceptance fixture. |
+| RV10 | A13/A14/C04 | Verify the short newcomer download/open/Play/edit/export path, current media/demos, contribution/issues/changelog and a supported-feature matrix. Public release remains separately authorized. |
+| RV11 | A14/C05 | Publish source-bound dependency/security audit evidence and establish a real vulnerability-reporting/support route before public distribution. |
+| RV12 | A13/A15 | Physical Low/Medium measurements, soak/recovery and an independent developer's original-game report; software rendering/test counts cannot satisfy these. |
+| RV13 | B/D scope guard | Preserve G2D before integrated 3D; defer multiplayer/Steam/mobile breadth/terrain/research to their existing milestones. Subjective ratings/competitor percentages set no gates. |
+| RV14 | Execution policy | Larger connected batches and persistent three-attempt limits in AGENTS/session workflow; assess future progress by completed working workflows, not a promised per-prompt count. |
+
 ## 10. Source inventory and old-to-new milestone crosswalk
 
 Planning documents were inventoried across root and docs, including names that do
@@ -1175,7 +1244,24 @@ All future milestone status changes belong here, with evidence linked back.
 
 ## 11. Immediate next session
 
-Start **A01**: retrieve the failed current-source job details, reproduce the first
-failure, fix it without weakening checks, and extend reference-game workflow
-coverage to master/PRs. Record source-pinned results, then proceed to A02.
-This consolidation itself implements no new engine feature and closes no gate.
+The old instruction to restart A01 is superseded by this queue and `STATE.md`.
+This review/planning batch closes no engine acceptance gate.
+
+1. **Urgent A03 archive batch (RV01):** define reader/writer resource contracts,
+   add safe malformed V1/V2/metadata/mmap fixtures, implement checked validation
+   before allocations and atomic packing, then verify valid packed exports.
+   This newly inspected correctness risk precedes the planned A09 feature work.
+2. **A01/A03/A07 current-source triage (RV02/RV03):** refresh the named failed jobs
+   and obtain a minimal repro for atlas/persistence/clip failures. A denied artifact
+   log/download is an external blocker, not a compiler diagnosis. Bound attempts
+   and continue unaffected work; do not reset exhausted historical widget gates.
+3. **A09 settings-screen batch:** integrate saved Slider/Toggle values, authored
+   editing/validation, pointer/keyboard focus and value events, script/preferences
+   wiring, input-capture/focus-loss behavior, reopen and native/browser export.
+   Reuse current action-map, glyph, preferences and Panel/Label/Button foundations;
+   inspect existing support first. Continue the remaining A09–A12 feature order
+   in substantial connected batches under the session policy.
+
+Keep deferred A02/A03/A04/A08 and sprite-stress checks visible. Hardware/independent
+acceptance remains external work; it does not require repeating unavailable tests
+before unrelated Phase A features. G2D still gates B01 and integrated 3D.

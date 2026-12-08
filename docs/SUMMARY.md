@@ -75,5 +75,7 @@
 
 ## Development
 
+* [Session workflow](SESSION_WORKFLOW.md)
+* [December review assessment](REVIEW_2026_12_08.md)
 * [Fixes Log](<fixes m1-29.md>)
 * [Progress](PROGRESS_F6_NEXT.md)

@@ -14,6 +14,11 @@ The [Engine Completion Plan](ENGINE_COMPLETION_PLAN.md) is the authoritative
 roadmap for remaining 2D, 3D, production and platform work. Historical plans and
 checked milestones retain their evidence; current acceptance follows that plan.
 
+The [December review assessment](REVIEW_2026_12_08.md) records source-checked
+findings and their plan ownership. [Session workflow](SESSION_WORKFLOW.md) defines
+larger connected batches and persistent blocker limits. Contributors can start
+with [CONTRIBUTING](../CONTRIBUTING.md) and the [unreleased changelog](../CHANGELOG.md).
+
 For packaging and target limitations, read [Portable Editor](PORTABLE_EDITOR.md),
 [Windows Portable](WINDOWS_PORTABLE.md) and [Physical Device Testing](PHYSICAL_DEVICE_TEST.md).
 

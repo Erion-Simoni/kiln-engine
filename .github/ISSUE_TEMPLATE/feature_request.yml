@@ -1,0 +1,27 @@
+name: Feature or workflow improvement
+description: Propose a concrete user workflow or improvement to the existing plan.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Check the [completion plan](https://github.com/Erion-Simoni/kiln-engine/blob/master/docs/ENGINE_COMPLETION_PLAN.md) first.
+        Existing milestone requests are welcome; explain the missing user workflow rather than just naming another panel.
+  - type: textarea
+    id: problem
+    attributes:
+      label: User problem
+      description: What are you trying to create or do, and where does the current workflow stop?
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: Proposed behavior and acceptance
+      description: Describe a concrete result, including editor, saved-data and exported-game behavior where relevant.
+    validations:
+      required: true
+  - type: input
+    id: milestone
+    attributes:
+      label: Related milestone or feature
+      description: Optional plan ID or existing feature; mention any current workaround.
