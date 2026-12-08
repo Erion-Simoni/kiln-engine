@@ -1,6 +1,6 @@
 # Moving and one-way character platforms
 
-Use matching **v22** editor, player, CLI and physics-enabled browser SDK. Open
+Use matching **v23** editor, player, CLI and physics-enabled browser SDK. Open
 [the saved example](../samples/platforms_2d/README.md) or portable editor example
 `examples/platforms_2d/kiln.toml`. It demonstrates horizontal carrying, an upward
 lift, jumping through a shelf, landing and dropping back to the solid floor.

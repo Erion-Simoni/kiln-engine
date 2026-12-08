@@ -2959,3 +2959,32 @@ render-rate equality, live toggling without body/joint replacement, legacy defau
 undo/reopen and the actual Editor checkbox. Export the course to native/browser
 profiles. Bump the runtime contract to v22 so older browser SDKs cannot silently
 ignore an authored CCD opt-out. No new dependency or save-schema version.
+
+## ADR-0130 — Swept sensor enter/exit callbacks (2026-12-08)
+
+Continue A08 by bridging Rapier's transient CCD sensor events into the existing
+get_collision_events and attached collision callbacks. End-of-tick contact/
+intersection sets alone miss a fast body that enters and leaves a thin sensor
+within one fixed tick. Enable collision-event reporting on authored sensors and
+collect sensor Started/Stopped flags through a per-step EventHandler, keyed by
+sorted stable source-ID pairs rather than transient solver handles.
+
+Retain existing overlap transition ordering/semantics. Append one enter then exit
+for each fully crossed sensor pair absent from the current overlap set, sorted
+by source IDs; deduplicate repeated collider hits for the entity pair. If an
+earlier overlap is ending, retain that exit before the fresh crossing's enter/exit.
+Clear the transient collection each physics step and consume it during ECS sync.
+No cross-tick history, serialization, new scripts APIs or dependency. Attached
+callbacks consume both events before their Update, through the existing pending
+tick queue. Logical saves after a completed crossing retain user script state
+without replaying already-delivered events after restore.
+
+Scope follows the actual CCD sweep path and tier rules: dynamic bodies against
+fixed sensors, plus moving targets when full CCD permits the pair. Honor masks,
+sensors remaining nonblocking and solid-impact clipping; do not infer crossings
+from teleports or the character controller's separate position commits. Event
+order is deterministic per source pair, not geometric hit-time order across
+different sensors. Add a saved trigger course, callback/removal/save/rate tests,
+native editor/restart checks and native/browser exports. Bump runtime contract to
+v23 for changed collision-query/callback behavior. Full dynamic solver snapshot,
+hardware and older deferred gates remain open.

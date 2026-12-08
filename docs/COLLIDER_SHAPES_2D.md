@@ -1,7 +1,7 @@
 # Capsule and convex polygon colliders
 
 This A08 checkpoint adds persistent collider shapes to the existing physics
-workflow. Use current matching **v22** editor, player, CLI and physics-enabled browser SDK.
+workflow. Use current matching **v23** editor, player, CLI and physics-enabled browser SDK.
 Open [the sample](../samples/collider_shapes/README.md) to see query checks and a
 falling capsule. Portable editor packaging includes `examples/collider_shapes`.
 

@@ -1,6 +1,6 @@
 # Continuous collision detection
 
-Use matching **v22** editor/player/CLI and physics-enabled browser SDK. Open
+Use matching **v23** editor/player/CLI and physics-enabled browser SDK. Open
 [`samples/ccd_2d`](../samples/ccd_2d/README.md), then Play. Three fast dynamic solids
 stop at a thin moving barrier; the orange comparison crosses it. The marker turns
 green after actual contacts and the comparison's crossing are observed.
@@ -45,7 +45,8 @@ authored launches silently. Speeds up to the bound are preserved; larger speeds
 are clamped by the solver. Angular speed retains Rapier's existing bound.
 
 Use CCD for fast **dynamic solid-body motion**, especially small bodies near thin
-walls. It does not sweep teleports or sensor transitions. Kinematic character
+walls. The [sensor bridge](SWEPT_SENSORS_2D.md) reports fast trigger crossings. Teleports
+do not infer a swept trigger path. Kinematic character
 movement uses its separate [shape-cast controller](CHARACTER_MOVEMENT_2D.md).
 Repeated ricochets and arbitrary high angular speeds require case-specific checks;
 the saved example verifies straight high-speed impacts, with zero restitution.

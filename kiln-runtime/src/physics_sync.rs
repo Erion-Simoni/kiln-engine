@@ -147,6 +147,11 @@ pub(crate) fn synchronize(physics: &mut PhysicsWorld, game: &mut GameWorld) -> V
                     .restitution(collider.restitution)
                     .density(collider.density)
                     .sensor(collider.is_sensor)
+                    .active_events(if collider.is_sensor {
+                        ActiveEvents::COLLISION_EVENTS
+                    } else {
+                        ActiveEvents::empty()
+                    })
                     .collision_groups(groups)
                     .active_collision_types(ActiveCollisionTypes::all()),
                 handle,
@@ -271,6 +276,22 @@ pub(crate) fn synchronize(physics: &mut PhysicsWorld, game: &mut GameWorld) -> V
                 started: false,
             }),
     );
+    for pair in std::mem::take(&mut physics.swept_sensor_pairs) {
+        if pairs.contains(&pair) {
+            continue;
+        }
+        let (a, b) = pair;
+        events.push(CollisionEvent {
+            entity_a: a.clone(),
+            entity_b: b.clone(),
+            started: true,
+        });
+        events.push(CollisionEvent {
+            entity_a: a,
+            entity_b: b,
+            started: false,
+        });
+    }
     physics.active_pairs = pairs;
     let poses: HashMap<_, _> = physics
         .tracked
@@ -348,9 +369,9 @@ pub(crate) fn synchronize(physics: &mut PhysicsWorld, game: &mut GameWorld) -> V
         }
     }
     let _ = crate::scene::update_global_transforms(game);
-    events.sort_by(|a, b| {
-        (&a.entity_a, &a.entity_b, a.started).cmp(&(&b.entity_a, &b.entity_b, b.started))
-    });
+    // Stable sorting keeps each pair's transition sequence: an earlier overlap
+    // exit can precede a fresh enter/exit crossing in this same tick.
+    events.sort_by(|a, b| (&a.entity_a, &a.entity_b).cmp(&(&b.entity_a, &b.entity_b)));
     events
 }
 

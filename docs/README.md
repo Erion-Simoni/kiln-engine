@@ -29,3 +29,5 @@ For creating and tuning a collision controller in the Inspector, see
 [Platformer Controller Authoring](PLATFORMER_AUTHORING_2D.md).
 For fast projectiles, CCD target tiers and the fixed-step speed bound, see
 [Continuous Collision Detection](CONTINUOUS_COLLISION_2D.md).
+For thin triggers crossed within one fixed tick, see
+[Fast Sensor Crossings](SWEPT_SENSORS_2D.md).

@@ -316,6 +316,18 @@
         "native": "target/a08-ccd-native",
         "browser": "target/a08-ccd-browser"
       }
+    },
+    {
+      "id": "swept_sensors_2d",
+      "project": "samples/swept_sensors_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "swept-sensors-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-sensors-native",
+        "browser": "target/a08-sensors-browser"
+      }
     }
   ]
 }

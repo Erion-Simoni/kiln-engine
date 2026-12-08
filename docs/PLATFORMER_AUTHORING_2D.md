@@ -1,8 +1,8 @@
 # Platformer controller authoring
 
-Use the current v22 editor and physics-enabled native/browser tools. The controller
+Use the current v23 editor and physics-enabled native/browser tools. The controller
 settings are ordinary saved Script properties; the saved CCD setting requires the
-current v22 tools/SDK. The controller authoring UI itself adds no project-format change.
+current v23 tools/SDK. The controller authoring UI itself adds no project-format change.
 
 ## Create a controller
 

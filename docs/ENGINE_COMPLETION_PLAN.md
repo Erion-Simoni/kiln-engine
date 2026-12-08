@@ -805,6 +805,15 @@ v22 tools/SDK are required. Full course/dynamic save-continuation/hardware
 acceptance remains open. See [guide](CONTINUOUS_COLLISION_2D.md) and
 [evidence](evidence/A08_CCD.md).
 
+**Swept-sensor checkpoint 2026-12-08:** v23 bridges transient CCD sensor crossings
+into the existing collision query and attached enter/exit callbacks. Both bodies
+receive ordered callbacks before Update; ordinary overlaps remain deduplicated.
+Masks, solid-impact clipping, repeated/removal behavior, callback source-stop
+continuation, completed-crossing save/restore and 30/60/144 Hz results are checked
+by a saved trigger course. Teleports and character-position commits do not infer
+a trigger path. Full course/general dynamic save/hardware acceptance remains open.
+See [guide](SWEPT_SENSORS_2D.md) and [evidence](evidence/A08_SWEPT_SENSORS.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

@@ -1,75 +1,78 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current checkpoint: A08 authored full CCD and high-speed
-course, 2026-12-07, following 75b133f. User requested continuation. ADR-0129 records
-this batch. A08 remains PARTIAL; earlier gates remain partial/deferred. G2D still
-gates full 3D. Maximum three focused attempts per blocker.
+Branch fix/a01-ci-baseline. Current checkpoint: A08 swept sensor callbacks,
+2026-12-08, following f149231. User requested continuation. ADR-0130 records this
+batch. A08 remains PARTIAL; earlier gates remain partial/deferred. G2D still gates
+full 3D. Maximum three focused attempts per blocker.
 
 ## Done
 
-- Saved RigidBody2D.ccd_enabled boolean and Physics Full CCD (moving bodies)
-  checkbox, through existing SetPhysics/history. Omitted fields default true for
-  old manifests and logical saves, preserving the previous enabled policy.
-- Documented/tested Rapier 0.36.1 tiers: fast dynamic bodies sweep fixed geometry
-  automatically; true also sweeps kinematic/ordinary dynamic targets. Two full-CCD
-  dynamic bodies do not sweep each other. Set ordinary dynamic targets false.
-  Masks/sensors retain nonblocking behavior. The checkbox is not a global CCD off.
-- Live changes update the existing solver body without replacing handles, velocity,
-  contact transitions or joints. Inspector authoring stays disabled during Play.
-- Explicit dynamic linear-speed bound 10,000 world units/second fixes Rapier's
-  silent default 400-unit clamp. Authored 6,000-unit launches now retain their
-  speed; larger values remain bounded. One fixed 1/60 step and one CCD substep;
-  angular-speed and gameplay catch-up limits unchanged.
-- Saved samples/ccd_2d: circle/capsule/polygon full-CCD projectiles stop against
-  a two-unit moving Kinematic barrier; ordinary comparison crosses. Marker requires
-  real impacts/contacts and comparison crossing. Shared catalog appends case 24,
-  retaining prior order/assertions. Portable example, guide, CI replay/artifacts added.
-- Runtime contract v22. Matching native editor/player/CLI and default browser SDK
-  rebuilt. Old v21 SDK: target/a08-prior-web-runtime-v21/. Matched fonts-only v22:
-  target/a08-ccd-no-physics-runtime/. Default raw WASM restored after opt-out build.
-  No dependencies/game-save version change. Previous controller authoring, jumps,
-  translating supports, one-way policy and controller-state v1 migration retained.
+- Bridge transient Rapier CCD sensor Started/Stopped reports into the existing
+  collision query and attached enter/exit callbacks. Authored sensors subscribe to
+  collision reporting. A fast body crossing a thin sensor entirely in one fixed
+  tick now reports enter then exit, on both bodies before their Update callbacks.
+- Deduplicate by sorted stable source-ID pair, merging with ordinary overlap
+  transitions. An older overlap exit stays before a fresh crossing's enter/exit.
+  Different pairs sort by source ID; geometric hit-time order is not promised.
+  Multiple collider hits do not duplicate the entity-pair crossing.
+- Per-step transient collection, consumed during synchronization; no cross-tick
+  history or save payload. Masks/CCD target tiers/solid impact clipping apply;
+  sensors remain nonblocking. Teleports and the character position owner infer
+  no trigger path. Existing ordinary overlap behavior is retained.
+- Saved samples/swept_sensors_2d: circle/capsule/polygon crossings, root query and
+  actor/sensor callbacks, masked and shielded comparisons. Marker is live and
+  returns red if counts/order fail. Shared catalog appends case 25 with previous
+  order/assertions retained. Portable example, guide, CI replay/artifacts added.
+- Runtime contract v23. Matching native editor/player/CLI and default browser SDK
+  rebuilt. Prior v22 SDK: target/a08-prior-web-runtime-v22/. Matched fonts-only v23:
+  target/a08-sensors-no-physics-runtime/. Default raw WASM restored after fixture.
+  No dependency/component/save-format change. Earlier 10,000-unit speed bound,
+  one CCD substep, controller authoring/jumps/support/one-way APIs remain intact.
 
 ## Executed validation
 
-- 1,061 locked full-workspace Rust tests pass, including 10 new cases. Four shape
-  types/both directions, automatic fixed/moving/bullet-pair tiers, sensors/masks,
-  real contact generation, preserved authored speeds and explicit upper clamp,
-  live handles/contact/velocity/joint preservation, one-command history/disk
-  reopen and current/legacy logical-save flag compatibility covered.
-- Saved high-speed course has exactly equal final poses at 30/60/144 render Hz
-  through the fixed clock. These are functional checks, not hardware timing claims.
+- 1,073 locked full-workspace Rust tests pass, including 12 new cases. Four moving
+  shapes/both directions, fixed/full/moving CCD tiers, masks/solid clipping,
+  ordinary overlaps/multi-collider deduplication, repeated crossings/removal/
+  teleports, stable source ordering and exit/enter/exit boundary continuity covered.
+  Sensor passage preserves velocity and neither blocks nor repeats on the next tick.
+- Root query and callbacks on both bodies see the complete crossing in that same
+  tick before Update. Masked/shielded probes receive none. Saved course final poses
+  and results are exactly equal at 30/60/144 render Hz through the fixed clock.
+- Completed-crossing JSON save/restore retains exact event counters without replay.
+  Source stops between enter and exit resume the pending callbacks without another
+  physics step; root frame and event counts remain exact. These checks are separate
+  from deferred source-widget and general dynamic-physics-pose gates.
 - 55 Python checks, just check, strict default/fonts-only WASM Clippy, native and
-  default/fonts-only SDK builds pass. New replay/packaging syntax and CI YAML pass.
+  default/fonts-only SDK builds pass. Replay/packaging syntax and CI YAML pass.
   All builds completed before serial GUI replays began.
-  Final pre-commit quality/whitespace passes; all 502 local README/docs links resolve.
-- New real Editor replay passes first full run: checkbox changes only CCD flag,
-  one Undo/exact Redo, off-state misses barrier/proof, false survives restart,
-  re-enable gives actual circle/capsule/polygon contacts and ordinary crossing,
-  exact Stop/Save authored data and unchanged source bytes. Previous controller
-  authoring/create/input/restart replay also passes with v22 and the new control.
-- Eight relocated native/browser exports pass: ccd_2d, platforms_2d,
-  character_course and advanced_animation. Expected bounds/proof pixels and
-  animation mixed-texture fade/tree assertions retained.
-- Broad browser physics regression passes with matched minimal-runtime branch
-  selected: gravity/contacts/filtering/sensors/rays, tiles/kinematics/three joint
-  types, checkpoint velocity/load/start-once, restored colliders, scene cleanup and
-  cross-scene load. Both exporter/browser reject physics-disabled runtime. Separate
-  v21 and matched no-physics v22 CLI checks reject before output publication.
-- Logs: target/a08-ccd-*.log. UI receipts/screenshots/project: a08-ccd-editor/;
-  exports: a08-ccd-exports/; broad browser: a08-ccd-physics-browser/;
-  boundary checks: a08-ccd-rejections/run-*/ (all under target/).
-  Guide: CONTINUOUS_COLLISION_2D.md; evidence: evidence/A08_CCD.md.
+  Final pre-commit quality/whitespace passes; all 517 local README/docs links resolve.
+- Actual Editor replay passes first full run: mask widgets, one Undo/exact Redo,
+  excluded trigger stays red, mask survives restart, restored mask passes actual
+  callbacks/root query, F5/F9 game save/load continues with exact stored counters
+  and no completed-event replay. Live marker stays green; Stop/Save authored poses
+  and original source bytes remain exact. Previous CCD editor/restart replay passes.
+- Eight relocated native/browser exports pass: swept_sensors_2d, ccd_2d,
+  platforms_2d and advanced_animation. Proof bounds/pixels and fade/tree mix
+  assertions remain selected. Broad browser physics regression passes, including
+  matched minimal-runtime branch, contacts/masks/sensors/rays, tiles/kinematics/
+  three joint types, checkpoint load/velocity/start-once and cross-scene cleanup.
+- Prior v22 and matched no-physics v23 SDKs reject before output publication;
+  matched minimal browser runtime refuses the physics project as well.
+- Logs: target/a08-sensors-*.log. UI receipts/screenshots/project: a08-sensors-editor/;
+  exports: a08-sensors-exports/; broad browser: a08-sensors-physics-browser/;
+  boundary receipts: a08-sensors-rejections/run-*/ (all under target/).
+  Guide: SWEPT_SENSORS_2D.md; evidence: evidence/A08_SWEPT_SENSORS.md.
 
 ## Open / deferred
 
-- A08: complete authored obstacle-course/save-load/hardware/performance acceptance.
-  Saved CCD-flag compatibility does not preserve Rapier warm-start/contact caches
-  or prove exact general dynamic continuation. Repeated ricochets/arbitrary angular
-  speeds need separate checks. Teleports and this engine's sensor-event bridge are
-  not swept; character movement retains its separate shape casts.
+- A08: complete authored obstacle-course/general dynamic save-load/hardware/
+  performance acceptance. Completed trigger continuation does not serialize
+  Rapier warm-start/contact caches or prove exact general dynamic continuation.
+  Repeated ricochets/arbitrary angular speeds need separate checks.
 - Platform carry supports translation; angular carrying/crushing remains open.
   One-way planes target horizontal character surfaces, not global body behavior.
+  Swept trigger paths follow dynamic CCD tiers, not teleports/character commits.
 - A07 full OS authoring/reimport, external rig import and hardware/performance
   acceptance remain open. A05/A06 gaps remain.
 - A04 source widget gate exhausted three attempts; older general saved-physics
@@ -77,13 +80,13 @@ gates full 3D. Maximum three focused attempts per blocker.
   Inspector gates remain deferred; do not retry in the next feature batch.
 - Browser sprite_offscreen/sprite_overflow screenshot timeouts remain blocked,
   not passed; assertions and strict first-failure CI behavior are unchanged.
-- Preserve APIs, samples/history, SDKs, caches, recovery and saves. Use matching v22
-  tools/SDK. Older v20/v19/v18 and v21 opt-out fixtures remain in target/.
-  Controllers assume stationary ancestors and one movement owner per body.
+- Preserve APIs, samples/history, SDKs, caches, recovery and saves. Use matching v23
+  tools/SDK. Older SDKs and opt-out fixtures remain in target/. Controllers assume
+  stationary ancestors and one movement owner per body.
 
 ## Next
 
 Continue independent A08 course/acceptance work, finishing feasible features/checks
 and skipping documented blockers after bounded attempts. Do not start A09 unasked;
-G2D still gates integrated 3D work. Branch was 0 behind/2 ahead of master before
+G2D still gates integrated 3D work. Branch was 0 behind/3 ahead of master before
 this checkpoint; origin/master remained 11ea08d when fetched.

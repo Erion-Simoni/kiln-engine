@@ -75,6 +75,17 @@ The high-speed course tests functional impacts and render-rate equality, not
 reference-hardware frame-time or broad simulation-spike acceptance. See
 [Continuous Collision Detection](CONTINUOUS_COLLISION_2D.md).
 
+## A08 swept sensor events — 2026-12-08
+
+The transient collector stores one deduplicated flag entry per reported sensor
+source pair for the current physics step. It is consumed during synchronization;
+there is no cross-frame event history. Each crossing adds an enter/exit pair;
+an ending ordinary overlap may precede that pair with its exit. Existing fixed
+tick, catch-up, CCD-substep and speed bounds remain unchanged. No new render pass,
+dependency or save payload. Functional event/rate/save tests do not certify
+hardware timing or close simulation-spike acceptance. See
+[Fast Sensor Crossings](SWEPT_SENSORS_2D.md).
+
 ## Task 8 clean Ubuntu userspace — 2026-11-10
 
 The prepared editor and native export passed clean Ubuntu 24.04 container

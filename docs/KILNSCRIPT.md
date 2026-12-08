@@ -357,7 +357,10 @@ if script_phase() == "signal" {
 
 Lifecycle phases are `start` once, `update` each gameplay tick, `signal` for
 queued signals, `collision_enter`/`collision_exit` for backend collision events,
-and `stop` when the attachment/world is removed. `event_entity()` identifies
+and `stop` when the attachment/world is removed. v23 also delivers enter then exit
+for [fast sensor crossings](SWEPT_SENSORS_2D.md) in one fixed tick, before Update;
+the root `get_collision_events()` query sees the same transitions.
+`event_entity()` identifies
 the other collider; `signal_value()` reads a signal's payload. Signals emitted
 during a tick are delivered on the next tick in stable entity order, with a
 256-event limit. Collision generation requires a physics backend; the runtime

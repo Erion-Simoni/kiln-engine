@@ -64,6 +64,8 @@ Use [Platformer Controller Authoring](PLATFORMER_AUTHORING_2D.md) for the starte
 action, labelled settings and Apply/Cancel workflow in the Inspector.
 Use [Continuous Collision Detection](CONTINUOUS_COLLISION_2D.md) for the Full CCD
 checkbox, automatic fixed-geometry sweeps and the saved high-speed barrier course.
+The v23 [sensor bridge](SWEPT_SENSORS_2D.md) also delivers ordered enter/exit
+callbacks when a fast dynamic body crosses a trigger entirely within one tick.
 
 Editor/player schedule one physics step per fixed 1/60-second gameplay tick.
 Rapier owns simulated world poses; the bridge converts them back into local
