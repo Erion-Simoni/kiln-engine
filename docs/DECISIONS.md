@@ -2988,3 +2988,28 @@ different sensors. Add a saved trigger course, callback/removal/save/rate tests,
 native editor/restart checks and native/browser exports. Bump runtime contract to
 v23 for changed collision-query/callback behavior. Full dynamic solver snapshot,
 hardware and older deferred gates remain open.
+
+## ADR-0131 — Bounded rotating-platform carrying (2026-12-08)
+
+Continue A08 with carrying on slowly rotating solid Kinematic supports. Transport
+the upright character center through the support's actual before/after rigid pose,
+then solve input/gravity against the current physics snapshot. Reuse carry_platforms,
+support/ignored-support source IDs and existing saved angular velocity controls;
+do not rotate the character or impart platform angular momentum on jumping.
+
+Sweep the carry along at most eight arc chords. Require at most 0.25 radians of
+rotation per fixed tick, finite motion/radius bounded at 1,000,000 units, and an
+arc-to-chord error bound within one quarter of the character's collision skin.
+Refuse carrying when the bounded subdivision cannot satisfy that margin. Existing
+pure translations retain their one-cast path. Resolve environment collisions per
+chord; an obstructed rotating carry detaches/ignores its support until separation,
+preserving the existing translating-platform compression policy. Crushing/damage,
+arbitrary spinning motion and continuous multi-body geometry are not provided.
+
+Rotating one-way platforms retain the horizontal top-plane query convention and
+are excluded from angular carrying. Walkable slope limits, masks/sensors, removed
+supports, callback atomicity and one movement owner per character still apply.
+No new saved state/component/API/dependency. Bump runtime contract to v24 for the
+carry behavior. Add a saved rotating course, bounded collision/jump/save/rate tests,
+actual editor angular-velocity authoring and native/browser exports. Keep general
+dynamic-solver/hardware acceptance and older deferred gates open.

@@ -1,6 +1,6 @@
 # Fast sensor crossings
 
-Use matching **v23** editor/player/CLI and physics-enabled browser SDK. Open
+Use matching **v24** editor/player/CLI and physics-enabled browser SDK. Open
 [`samples/swept_sensors_2d`](../samples/swept_sensors_2d/README.md) and Play. Three
 fast bodies pass through a thin sensor and receive ordered enter/exit callbacks;
 a masked probe and a shielded probe demonstrate excluded crossings. The live

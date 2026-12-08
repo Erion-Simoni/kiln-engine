@@ -328,6 +328,18 @@
         "native": "target/a08-sensors-native",
         "browser": "target/a08-sensors-browser"
       }
+    },
+    {
+      "id": "rotating_platforms_2d",
+      "project": "samples/rotating_platforms_2d",
+      "env": {
+        "KILN_PIXEL_SCENARIO": "rotating-platforms-2d",
+        "KILN_PIXEL_EXPECT_GREEN_BOUNDS": "144,14,176,46"
+      },
+      "evidence": {
+        "native": "target/a08-angular-native",
+        "browser": "target/a08-angular-browser"
+      }
     }
   ]
 }

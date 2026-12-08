@@ -1,6 +1,6 @@
 # Moving and one-way character platforms
 
-Use matching **v23** editor, player, CLI and physics-enabled browser SDK. Open
+Use matching **v24** editor, player, CLI and physics-enabled browser SDK. Open
 [the saved example](../samples/platforms_2d/README.md) or portable editor example
 `examples/platforms_2d/kiln.toml`. It demonstrates horizontal carrying, an upward
 lift, jumping through a shelf, landing and dropping back to the solid floor.
@@ -77,7 +77,8 @@ clips the rider while usable platform ground remains. Vertical compression
 detaches the rider and ignores that support until separation, preventing it from
 teleporting the character through a ceiling. The support continues its authored
 motion; this policy does not stop platforms or implement crushing/damage.
-Angular carrying is not implemented; rotating bodies remain ordinary geometry.
+v24 adds [bounded angular carrying on solid supports](ROTATING_PLATFORMS_2D.md).
+Rotating one-way surfaces remain excluded from angular carrying.
 
 Queries use the completed fixed 1/60 physics snapshot. Transform/tween targets
 enter physics on the next fixed tick under the existing ownership contract.
@@ -101,5 +102,5 @@ python3 tests/exports/run_scenarios.py --backend browser --case platforms_2d
 
 See [executed evidence](evidence/A08_MOVING_PLATFORMS.md) and
 [controller Inspector/starter authoring](PLATFORMER_AUTHORING_2D.md). A08 remains
-PARTIAL: complete obstacle-course/save-load/hardware acceptance, angular carrying
-and crushing/damage behavior remain open.
+PARTIAL: complete obstacle-course/general dynamic save-load/hardware acceptance,
+arbitrary spinning motion and crushing/damage behavior remain open.

@@ -175,10 +175,7 @@ pub(crate) fn ui(
             }
         });
     let mut carry = draft.edited.get("carry_platforms") == Some(&1.0);
-    if ui
-        .checkbox(&mut carry, "Carry translating platforms")
-        .changed()
-    {
+    if ui.checkbox(&mut carry, "Carry moving platforms").changed() {
         draft
             .edited
             .insert("carry_platforms".into(), f64::from(carry));

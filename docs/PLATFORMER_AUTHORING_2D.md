@@ -1,8 +1,8 @@
 # Platformer controller authoring
 
-Use the current v23 editor and physics-enabled native/browser tools. The controller
+Use the current v24 editor and physics-enabled native/browser tools. The controller
 settings are ordinary saved Script properties; the saved CCD setting requires the
-current v23 tools/SDK. The controller authoring UI itself adds no project-format change.
+current v24 tools/SDK. The controller authoring UI itself adds no project-format change.
 
 ## Create a controller
 
@@ -45,8 +45,9 @@ Invalid/missing controller settings refuse an authored component edit atomically
 Set One-way layers to an integer membership bitset, such as `4`, and give ordinary
 solids a different explicit Collider Layer. Zero means all surfaces remain solid.
 See [moving platforms](MOVING_PLATFORMS_2D.md) for mask examples and the horizontal
-one-way plane convention. Carrying applies to translating supports.
+one-way plane convention. Carrying applies to translating supports and
+[bounded solid rotating supports](ROTATING_PLATFORMS_2D.md).
 
 Use one movement owner per body and stationary ancestors. Play, locked entities
-and nested-scene restrictions follow the existing authoring rules. Angular carrying,
+and nested-scene restrictions follow the existing authoring rules. Arbitrary spinning,
 crushing/damage and complete A08 course/save-load/hardware acceptance remain open.

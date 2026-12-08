@@ -1,6 +1,6 @@
 # Platformer jump assistance
 
-Open `kiln.toml` in current matching **v23** tools. Play runs four automatic demonstrations:
+Open `kiln.toml` in current matching **v24** tools. Play runs four automatic demonstrations:
 blue jumps after leaving a ledge (coyote time), purple buffers a released tap before
 landing, and orange/pink compare held and released jump height. The proof marker
 turns green only after those checks, including one jump per held input.

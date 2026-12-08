@@ -1,6 +1,6 @@
 # Fast sensor crossings
 
-Open `kiln.toml` in matching **v23** tools and Play. Three probes cross the thin
+Open `kiln.toml` in matching **v24** tools and Play. Three probes cross the thin
 blue sensor at 6000 units/second, travelling 100 units per fixed tick. Each gets
 one `collision_enter` followed by one `collision_exit`, even though it never
 overlaps the sensor at a tick boundary. The sensor receives both callbacks too.

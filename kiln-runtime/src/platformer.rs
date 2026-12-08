@@ -27,7 +27,7 @@ pub struct PlatformerConfig {
     pub jump_cut: f64,
     /// Geometry policy shared with the lower-level mover.
     pub movement: CharacterOptions,
-    /// Carry translating Kinematic supports; disable for a custom movement owner.
+    /// Carry translating/bounded rotating solid supports; disable for a custom owner.
     pub carry_platforms: bool,
 }
 impl Default for PlatformerConfig {

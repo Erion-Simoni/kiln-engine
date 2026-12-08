@@ -1,6 +1,6 @@
 # Kinematic character movement
 
-This A08 checkpoint adds collision-aware scripted locomotion with current matching **v23**
+This A08 checkpoint adds collision-aware scripted locomotion with current matching **v24**
 editor, player, CLI and physics-enabled browser SDK. Open
 [the saved course](../samples/character_course/README.md) or the portable editor's
 `examples/character_course/kiln.toml`. Enable Scene View **Colliders** to see the

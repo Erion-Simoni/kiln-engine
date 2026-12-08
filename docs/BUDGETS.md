@@ -86,6 +86,18 @@ dependency or save payload. Functional event/rate/save tests do not certify
 hardware timing or close simulation-spike acceptance. See
 [Fast Sensor Crossings](SWEPT_SENSORS_2D.md).
 
+## A08 angular carry — 2026-12-08
+
+Rotating solid-support carrying uses at most eight environment shape-cast chords
+per fixed tick, with at most 0.25 radians of support rotation and finite motion/
+radius bounded at 1,000,000 units. A conservative sagitta bound must fit within
+one quarter of character skin; unsupported motion is excluded from carrying.
+Each chord invokes the existing mover with at most 20 cast iterations. Pure
+translations retain one carry sweep. Existing fixed-step,
+CCD and catch-up bounds remain. No new render pass/dependency/save payload.
+This bounds work and curved-path approximation; physical-device performance and
+full simulation-spike acceptance remain open. See [guide](ROTATING_PLATFORMS_2D.md).
+
 ## Task 8 clean Ubuntu userspace — 2026-11-10
 
 The prepared editor and native export passed clean Ubuntu 24.04 container

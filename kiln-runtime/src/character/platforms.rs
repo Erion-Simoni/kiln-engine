@@ -8,15 +8,6 @@ pub(crate) struct BodyMotion {
     pub before: Pose,
     pub after: Pose,
 }
-impl BodyMotion {
-    fn translation(self) -> Option<Vec2> {
-        let delta = self.after.translation - self.before.translation;
-        ((self.after.rotation.angle() - self.before.rotation.angle()).abs() < 0.00001
-            && delta.is_finite()
-            && delta.length_squared() <= 1.0e12)
-            .then_some(delta)
-    }
-}
 pub(crate) struct PlatformMovement {
     pub movement: CharacterMovement,
     pub support: String,
@@ -51,7 +42,12 @@ impl PhysicsWorld {
             Some(handle)
         }
     }
-    fn platform_id(&self, collider: Option<ColliderHandle>) -> String {
+    fn platform_id(
+        &self,
+        collider: Option<ColliderHandle>,
+        actor: &Collider,
+        options: CharacterOptions,
+    ) -> String {
         let Some(handle) = collider
             .and_then(|h| self.collider_set.get(h))
             .and_then(Collider::parent)
@@ -65,11 +61,13 @@ impl PhysicsWorld {
         {
             return String::new();
         }
-        if self
-            .platform_motions
-            .get(&handle)
-            .is_none_or(|m| m.translation().is_none())
-        {
+        if self.platform_motions.get(&handle).is_none_or(|m| {
+            m.path(actor.position().translation, skin(actor)).is_none()
+                || (m.rotating()
+                    && collider
+                        .and_then(|h| self.collider_set.get(h))
+                        .is_some_and(|c| one_way(c, options)))
+        }) {
             return String::new();
         }
         self.source_ids
@@ -112,7 +110,11 @@ impl PhysicsWorld {
         let (actor_handle, actor) = self.character_actor(source)?;
         let mut candidates = Vec::new();
         for (handle, motion) in &self.platform_motions {
-            if *handle == actor_handle || motion.translation().is_none() {
+            if *handle == actor_handle
+                || motion
+                    .path(actor.position().translation, skin(actor))
+                    .is_none()
+            {
                 continue;
             }
             let Some(body) = self.rigid_body_set.get(*handle) else {
@@ -122,6 +124,7 @@ impl PhysicsWorld {
                 let platform = &self.collider_set[*collider];
                 if platform.is_sensor()
                     || !platform.collision_groups().test(actor.collision_groups())
+                    || (motion.rotating() && one_way(platform, options))
                 {
                     continue;
                 }
@@ -143,7 +146,7 @@ impl PhysicsWorld {
                     c.dist >= -skin(actor)
                         && -c.normal1.y >= options.slope_degrees.to_radians().cos() - 0.0001
                 }) {
-                    let id = self.platform_id(Some(*collider));
+                    let id = self.platform_id(Some(*collider), actor, options);
                     if !id.is_empty() {
                         candidates.push((contact.dist, id));
                     }
@@ -157,7 +160,7 @@ impl PhysicsWorld {
             .map(|(_, id)| id)
             .unwrap_or_default())
     }
-    /// Apply the latest support translation, then solve input against this snapshot.
+    /// Apply bounded support transport, then solve input against this snapshot.
     pub(crate) fn platformer_movement(
         &self,
         source: &str,
@@ -200,30 +203,23 @@ impl PhysicsWorld {
             let motion = self
                 .platform_motions
                 .get(&platform_handle)
-                .and_then(|m| m.translation());
-            if let (Some(platform), Some(requested)) = (platform, motion) {
+                .filter(|m| !(m.rotating() && platform.is_some_and(|p| one_way(p, options))))
+                .and_then(|m| m.path(actor.position().translation, skin(actor)));
+            if let (Some(platform), Some(path)) = (platform, motion) {
                 if !platform.is_sensor()
                     && platform.collision_groups().test(actor.collision_groups())
                     && !(one_way(platform, options) && options.ignore_one_way)
-                    && requested.length_squared() > 1.0e-12
                 {
-                    let carry_options = CharacterOptions {
-                        step_height: 0.0,
-                        snap_distance: 0.0,
-                        ..options
-                    };
-                    let carried = self
-                        .solve_character(
-                            handle,
-                            actor,
-                            requested.to_array(),
-                            carry_options,
-                            [Some(platform_handle), ignored_handle],
-                        )
-                        .movement;
-                    carry = Vec2::from_array(carried.translation);
-                    carry_flags = Some(carried);
-                    if (carry.y - requested.y).abs() > skin(actor) * 0.02 + 0.0001 {
+                    let trace = self.carry_character(
+                        handle,
+                        actor,
+                        &path,
+                        options,
+                        [Some(platform_handle), ignored_handle],
+                    );
+                    carry = trace.translation;
+                    carry_flags = trace.flags;
+                    if trace.detach {
                         ignored_handle = Some(platform_handle);
                         ignored_id = support.into();
                     }
@@ -246,7 +242,7 @@ impl PhysicsWorld {
             return Err("Invalid platform carry result".into());
         }
         let support = if movement.grounded {
-            self.platform_id(solution.ground)
+            self.platform_id(solution.ground, &placed, options)
         } else {
             String::new()
         };

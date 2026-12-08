@@ -21,7 +21,7 @@ N next scene. The inspector/export/project format is shared with native authorin
 
 ## Runtime capability and compatibility
 
-Current **v23** tools include saved capsules and strict convex polygons in the shared
+Current **v24** tools include saved capsules and strict convex polygons in the shared
 solver. See [Collider Shapes](COLLIDER_SHAPES_2D.md); the new sample runs actual
 geometry queries and capsule contacts in native/browser exports. Older contracts
 are rejected before output publication, including for projects using new shapes.
@@ -39,6 +39,8 @@ v22 adds the saved [Full CCD control](CONTINUOUS_COLLISION_2D.md) and an explici
 runs on both backends; omitted CCD fields preserve the earlier enabled policy.
 v23 adds [swept sensor reports](SWEPT_SENSORS_2D.md) to the shared collision query
 and attached callbacks, including enter/exit delivery to both bodies in one tick.
+v24 adds [bounded rotating-support carrying](ROTATING_PLATFORMS_2D.md), sharing
+upright collision sweeps and jump/save behavior with native tools.
 
 `RuntimeInfo.physics` advertises compiled simulation support. Missing fields in
 legacy JSON deserialize as false. Existing three-line `kiln.runtime.v1` WASM

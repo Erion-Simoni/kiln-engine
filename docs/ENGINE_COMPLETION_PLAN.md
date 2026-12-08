@@ -814,6 +814,16 @@ by a saved trigger course. Teleports and character-position commits do not infer
 a trigger path. Full course/general dynamic save/hardware acceptance remains open.
 See [guide](SWEPT_SENSORS_2D.md) and [evidence](evidence/A08_SWEPT_SENSORS.md).
 
+**Rotating-support checkpoint 2026-12-08:** v24 carries upright characters on
+solid rotating Kinematic supports through bounded arc sweeps. Obstruction detaches
+the support until separation; slope limits, jump detachment, removal/masks/sensors
+and callback atomicity remain enforced. The saved course verifies positive/negative
+rotation, jumping, 30/60/144 Hz equality and saved continuation within explicit float
+tolerances, including version-1 support reacquisition. Rotating one-way carrying,
+arbitrary spinning/crushing and complete course/general dynamic save/hardware
+acceptance remain open. See [guide](ROTATING_PLATFORMS_2D.md) and
+[evidence](evidence/A08_ROTATING_PLATFORMS.md).
+
 ### A09 — Input, UI, localization and accessibility
 
 **Status:** PARTIAL. **Depends on:** A04, A05.

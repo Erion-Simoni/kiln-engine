@@ -1,6 +1,8 @@
 //! Collision-aware kinematic movement; gravity and jump policy remain scripted.
 use kiln_core::{Transform, Vec2};
 #[cfg(feature = "physics")]
+mod carry;
+#[cfg(feature = "physics")]
 pub(crate) mod platforms;
 #[cfg(feature = "physics")]
 mod solver;
