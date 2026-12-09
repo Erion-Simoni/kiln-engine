@@ -82,8 +82,40 @@ impl SliceHost {
                     .map(|e| e.screen.clone())
                     .unwrap_or_default(),
             )),
+            146 => {
+                let key = args[0].as_str().ok_or_else(|| {
+                    VmError::HostCallError("ui_get_value expects a widget ID".into())
+                })?;
+                Ok(control_value(self.ui.value(key)))
+            }
+            147 => {
+                let key = args[0].as_str().ok_or_else(|| {
+                    VmError::HostCallError("ui_set_value expects a widget ID".into())
+                })?;
+                let value = match &args[1] {
+                    Value::Bool(value) => kiln_ui::authored::UiValue::Boolean(*value),
+                    value => {
+                        let Some(number) = value.to_f64() else {
+                            return Ok(Value::Bool(false));
+                        };
+                        kiln_ui::authored::UiValue::Number(number)
+                    }
+                };
+                Ok(Value::Bool(self.ui.set_value(key, value)))
+            }
+            148 => Ok(control_value(
+                self.ui_event.as_ref().and_then(|event| event.value),
+            )),
             _ => Err(VmError::HostCallError("Unknown saved UI builtin".into())),
         }
+    }
+}
+
+fn control_value(value: Option<kiln_ui::authored::UiValue>) -> Value {
+    match value {
+        Some(kiln_ui::authored::UiValue::Number(value)) => Value::F64(value),
+        Some(kiln_ui::authored::UiValue::Boolean(value)) => Value::Bool(value),
+        None => Value::Bool(false),
     }
 }
 
@@ -136,6 +168,7 @@ impl SliceSession {
                     screen: host.ui.active_screen().into(),
                     widget: String::new(),
                     name,
+                    value: None,
                 }),
         );
         let frame = host.frame_count.saturating_add(1);

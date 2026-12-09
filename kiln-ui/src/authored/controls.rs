@@ -1,0 +1,143 @@
+//! Typed value access and bounded control input on the shared authored runtime.
+use super::*;
+
+/// Value carried by a Slider/Toggle change event.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub enum UiValue {
+    Number(f64),
+    Boolean(bool),
+}
+
+impl UiRuntime {
+    /// Read a control on the active screen; other widget kinds return None.
+    pub fn value(&self, id: &str) -> Option<UiValue> {
+        let w = self
+            .document
+            .screens
+            .get(&self.active)?
+            .widgets
+            .iter()
+            .find(|w| w.id == id)?;
+        match w.kind {
+            UiKind::Slider => Some(UiValue::Number(w.slider.value)),
+            UiKind::Toggle => Some(UiValue::Boolean(w.checked)),
+            _ => None,
+        }
+    }
+    /// Validate and atomically set a typed value without emitting input events.
+    pub fn set_value(&mut self, id: &str, value: UiValue) -> bool {
+        let Some(w) = self
+            .document
+            .screens
+            .get_mut(&self.active)
+            .and_then(|s| s.widgets.iter_mut().find(|w| w.id == id))
+        else {
+            return false;
+        };
+        match (w.kind, value) {
+            (UiKind::Slider, UiValue::Number(value))
+                if value.is_finite() && (w.slider.minimum..=w.slider.maximum).contains(&value) =>
+            {
+                w.slider.value = w.slider.snap(value)
+            }
+            (UiKind::Toggle, UiValue::Boolean(value)) => w.checked = value,
+            _ => return false,
+        }
+        true
+    }
+    fn change(&mut self, id: &str, value: UiValue, events: &mut Vec<UiEvent>) {
+        let before = self.value(id);
+        if !self.set_value(id, value) || self.value(id) == before {
+            return;
+        }
+        let Some(w) = self.document.screens[&self.active]
+            .widgets
+            .iter()
+            .find(|w| w.id == id)
+        else {
+            return;
+        };
+        let event = UiEvent {
+            screen: self.active.clone(),
+            widget: id.into(),
+            name: if w.event.is_empty() {
+                id.into()
+            } else {
+                w.event.clone()
+            },
+            value: self.value(id),
+        };
+        if let Some(previous) = events
+            .iter_mut()
+            .find(|e| e.screen == event.screen && e.widget == id)
+        {
+            *previous = event;
+        } else {
+            events.push(event);
+        }
+        if !self.clicked.iter().any(|key| key == id) {
+            self.clicked.push(id.into());
+        }
+    }
+    pub(super) fn adjust_slider(&mut self, direction: &str, events: &mut Vec<UiEvent>) -> bool {
+        let Some(id) = self.focus.clone() else {
+            return false;
+        };
+        let Some(w) = self.document.screens.get(&self.active).and_then(|s| {
+            s.widgets
+                .iter()
+                .find(|w| w.id == id && w.kind == UiKind::Slider)
+        }) else {
+            return false;
+        };
+        let value = match direction {
+            "left" => w.slider.stepped(false),
+            "right" => w.slider.stepped(true),
+            "home" => w.slider.minimum,
+            "end" => w.slider.maximum,
+            _ => return false,
+        };
+        self.change(&id, UiValue::Number(value), events);
+        true
+    }
+    pub(super) fn slider(&self, id: &str) -> bool {
+        matches!(self.value(id), Some(UiValue::Number(_)))
+    }
+    pub(super) fn drag_slider(
+        &mut self,
+        id: &str,
+        point: Option<[f32; 2]>,
+        events: &mut Vec<UiEvent>,
+    ) {
+        let Some(point) = point.filter(|p| p.iter().all(|v| v.is_finite())) else {
+            return;
+        };
+        let Some(row) = self
+            .resolved()
+            .into_iter()
+            .find(|r| self.document.screens[&self.active].widgets[r.index].id == id)
+        else {
+            return;
+        };
+        if !row.visible || !row.enabled || row.bounds.width <= 0.0 {
+            return;
+        }
+        let w = &self.document.screens[&self.active].widgets[row.index];
+        if w.kind != UiKind::Slider {
+            return;
+        }
+        let fraction = ((point[0] - row.bounds.x) / row.bounds.width).clamp(0.0, 1.0) as f64;
+        let value = w.slider.minimum + (w.slider.maximum - w.slider.minimum) * fraction;
+        self.change(id, UiValue::Number(value), events);
+    }
+    pub(super) fn activate_control(&mut self, id: &str, events: &mut Vec<UiEvent>) -> bool {
+        match self.value(id) {
+            Some(UiValue::Boolean(value)) => {
+                self.change(id, UiValue::Boolean(!value), events);
+                true
+            }
+            Some(UiValue::Number(_)) => true,
+            None => false,
+        }
+    }
+}

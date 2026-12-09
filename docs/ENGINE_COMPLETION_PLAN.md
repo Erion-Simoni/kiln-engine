@@ -893,6 +893,18 @@ older pose blocker. See [guide](PHYSICS_COURSE_2D.md) and
 - [ ] Complete multiple players/gamepads, dead zones, hot-plug, glyphs, rebinding persistence, vibration where supported, touch/virtual controls and focus handling. Expand saved Panel/Label/Button UI to images, sliders/toggles/dropdowns/text entry/progress/lists/tooltips, scrolling/containers/nine-slice, drag/drop and UI animation. Integrate font fallback, shaping/RTL/plurals, localization tables and scalable accessible controls.
 - [ ] **Acceptance:** Build inventory/settings/dialogue screens with mouse, keyboard, controller and browser touch; test resizing, non-Latin/RTL text, missing glyphs, remapping and restart with no stuck inputs or incorrect UI capture.
 
+**Settings-control checkpoint 2026-12-09:** saved Slider/Toggle kinds now share
+editor/runtime/native/browser layout, focus, clipping and value events. Slider
+Apply/Cancel stages the range/step/value as one Undo; invalid publication is
+atomic. Pointer/touch dragging, keyboard endpoints/steps, held edges, focus-loss
+capture cancellation, typed script access, preferences and legacy-compatible
+save fields are covered. The settings sample connects speed/tint to gameplay.
+Actual editor history/reopen/F5/F9, relocated native input and both full/fonts-only
+browser exports pass. Runtime v26 is required; gameplay save version remains 1.
+This completes the first RV08 settings-control software batch, not A09 acceptance.
+Other widgets, remapping/device breadth, localization and accessibility remain
+open. See [guide](UI_CONTROLS_2D.md) and [evidence](evidence/A09_UI_CONTROLS.md).
+
 ### A10 — Audio, preferences and game persistence
 
 **Status:** PARTIAL. **Depends on:** A04, A09.
@@ -1260,11 +1272,12 @@ The old instruction to restart A01 is superseded by this queue and `STATE.md`.
 Completed software substeps do not accept whole milestones; use STATE.md and
 the linked checkpoint evidence for current executed outcomes.
 
-1. **A09 settings-screen batch:** integrate saved Slider/Toggle values, authored
-   editing/validation, pointer/keyboard focus and value events, script/preferences
-   wiring, input-capture/focus-loss behavior, reopen and native/browser export.
-   Reuse the current action-map, glyph, preferences and Panel/Label/Button
-   foundations. Continue remaining A09–A12 work in substantial connected batches.
+1. **A09 next settings/input batch:** extend the completed Slider/Toggle workflow
+   with authored remapping/preferences and device/focus feedback, or connected
+   inventory/dialogue controls. Keep authoring, validation, script/value access,
+   save/restart and native/browser export together. Reuse current input/UI
+   foundations; localization/accessibility and remaining widget/device acceptance
+   stay open. Continue A09–A12 in substantial connected batches.
 2. **A01/A03/A07 current-source triage (RV02/RV03):** native atlas source-identity
    and renamed-bake pixel failures now reproduce and pass locally with readiness
    checks. Fresh hosted gates and Skybridge's reported clip failure remain open;

@@ -262,6 +262,10 @@ jobs:
         run: python3 tests/native/rotating_platforms_smoke.py
       - name: Author trigger masks and verify inside/outside F5/F9 contact continuity
         run: python3 tests/native/contact_save_smoke.py
+      - name: Author slider/toggle drafts and verify settings history, input and exports
+        run: |
+          python3 tests/native/ui_controls_smoke.py
+          python3 tests/native/ui_controls_export_smoke.py
       - name: Author joint drafts and save through combined-course trigger removal
         run: |
           python3 tests/native/physics_course_smoke.py
@@ -333,6 +337,17 @@ jobs:
             target/a01-editor-startup/failure.json
             target/a01-editor-startup/editor/*.png
             target/a01-editor-startup/editor/*.log
+            target/a09-controls-editor/result.json
+            target/a09-controls-editor/failure.json
+            target/a09-controls-editor/*.json
+            target/a09-controls-editor/editor/*.png
+            target/a09-controls-editor/editor/*.log
+            target/a09-controls-editor/reopened/*.png
+            target/a09-controls-editor/reopened/*.log
+            target/a09-controls-native/*.json
+            target/a09-controls-native/*.log
+            target/a09-controls-native/player/*.png
+            target/a09-controls-native/player/*.log
             target/task7-native-evidence/
             target/task7-editor-evidence/
             target/task8-export-evidence/
@@ -599,6 +614,10 @@ jobs:
         env:
           WEB_PHYSICS_MINIMAL_RUNTIME: target/web-no-physics-runtime
         run: node tests/web/physics.cjs target/debug/web-runtime
+      - name: Verify settings controls, touch, preferences and F5/F9 in both browser runtimes
+        run: |
+          node tests/web/ui_controls.cjs target/debug/web-runtime
+          WEB_CONTROLS_EVIDENCE=target/a09-controls-browser-no-physics node tests/web/ui_controls.cjs target/web-no-physics-runtime
       - name: Save and reload active trigger overlaps in the relocated browser game
         run: node tests/web/contact_save.cjs target/debug/web-runtime
       - name: Save through the combined platform course and checkpoint removal
@@ -632,6 +651,10 @@ jobs:
             target/a04-graph-authoring/editor/*.png
             target/a04-graph-authoring/editor/*.log
             target/a04-graph-authoring/reopened/*.png
+            target/a09-controls-browser*/*.json
+            target/a09-controls-browser*/*.log
+            target/a09-controls-browser*/*.png
+            target/a09-controls-browser*/failure.txt
             target/task7-web-evidence/
             target/task8-browser-export-evidence/
             target/a03-atlas-recipe/result.json

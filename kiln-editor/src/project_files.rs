@@ -46,6 +46,7 @@ pub fn load_recovering(path: &Path) -> Result<LoadedProject, String> {
 /// Serialize to a sibling temporary file, then replace the manifest atomically.
 /// A failure before replacement leaves the previous manifest untouched.
 pub fn save(project: &Project, path: &Path) -> Result<PathBuf, String> {
+    project.ui.validate()?;
     let source = project.to_toml().map_err(|e| e.to_string())?;
     let parent = path
         .parent()
@@ -76,6 +77,7 @@ pub fn save(project: &Project, path: &Path) -> Result<PathBuf, String> {
 /// A different destination copies the project directory, refusing to merge into
 /// a nonempty destination so unrelated files can never be overwritten.
 pub fn save_as(project: &Project, source: &Path, destination: &Path) -> Result<PathBuf, String> {
+    project.ui.validate()?;
     let root = source
         .parent()
         .ok_or("The project has no asset directory")?

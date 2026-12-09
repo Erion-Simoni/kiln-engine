@@ -13,6 +13,7 @@ use std::{collections::HashMap, path::Path};
 /// Transient selection/preview/history. Authored widgets live only in Project.ui.
 #[derive(Default)]
 pub struct UiLayoutEditorState {
+    slider_draft: Option<SliderDraft>,
     owner: String,
     pub selected_screen: String,
     pub selected_widget: String,
@@ -33,6 +34,13 @@ pub struct UiLayoutEditorState {
     canvas_size: [f32; 2],
     snap: f32,
     drag_base: Option<[f32; 2]>,
+}
+struct SliderDraft {
+    screen: String,
+    widget: String,
+    baseline: kiln_core::ui::UiSlider,
+    value: kiln_core::ui::UiSlider,
+    error: Option<String>,
 }
 impl UiLayoutEditorState {
     pub fn new() -> Self {
@@ -104,6 +112,7 @@ impl UiLayoutEditorState {
             self.undo.clear();
             self.redo.clear();
             self.edit_base = None;
+            self.slider_draft = None;
             self.preview_source = None;
             self.selected_widget.clear();
             self.font_stamp.clear();
@@ -170,7 +179,13 @@ impl UiLayoutEditorState {
             });
             ui.horizontal(|ui| {
                 ui.label("Add:");
-                for kind in [UiKind::Panel, UiKind::Label, UiKind::Button] {
+                for kind in [
+                    UiKind::Panel,
+                    UiKind::Label,
+                    UiKind::Button,
+                    UiKind::Slider,
+                    UiKind::Toggle,
+                ] {
                     if ui.button(format!("{kind:?}")).clicked() {
                         self.selected_widget = add_widget(screen, kind);
                     }
@@ -179,7 +194,7 @@ impl UiLayoutEditorState {
                     .selected_text(format!("Default focus: {}", screen.default_focus))
                     .show_ui(ui, |ui| {
                         ui.selectable_value(&mut screen.default_focus, String::new(), "Automatic");
-                        for w in screen.widgets.iter().filter(|w| w.kind == UiKind::Button) {
+                        for w in screen.widgets.iter().filter(|w| w.kind.interactive()) {
                             ui.selectable_value(&mut screen.default_focus, w.id.clone(), &w.id);
                         }
                     });

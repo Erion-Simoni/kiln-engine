@@ -428,13 +428,17 @@ source statement stops are described below, with saved-screen UI dispatch still 
 
 ## Saved native UI screens
 
-Author screens through UI Layout Editor/UI Designer, then handle buttons in
+Author screens through UI Layout Editor/UI Designer, then handle buttons/controls in
 `script_phase() == "ui_event"` separately from normal `"update"` gameplay.
 `ui_event_name()`, `ui_event_widget()` and `ui_event_screen()` identify the callback.
 `ui_show_screen(id)`, `ui_close_screen()`, `ui_screen()` and `ui_clicked(id)` manage
 or inspect state. `ui_set_text(id, value)` formats an active-screen label/button;
 `ui_set_visible(id, bool)` and `ui_set_enabled(id, bool)` change flags and repair
-focus. Missing widgets/invalid text changes return false; invalid argument types
+focus. `ui_get_value(id)` reads a slider number/toggle boolean.
+`ui_set_value(id, value)` validates type/range and snaps sliders without emitting
+input events. `ui_event_value()` reads the latest typed change payload (false
+for ordinary events/outside callbacks). See [settings controls](UI_CONTROLS_2D.md).
+Missing widgets/invalid text changes return false; invalid argument types
 or unknown screens produce script diagnostics.
 
 An initially paused title starts attached controllers once. UI callbacks continue

@@ -3091,3 +3091,31 @@ unrelated temporary files. Clean only this invocation's temporary file. Preserve
 This is atomic publication, not multi-file filesystem isolation or a universal power-loss
 durability guarantee. Add adversarial/round-trip/stream/mmap/failure tests and
 exercise actual native/browser exports before closing the software checkpoint.
+
+## ADR-0135 — Authored Slider/Toggle controls on the shared UI path (2026-12-09)
+
+A09: extend UiKind with Slider/Toggle and the existing UI document/runtime/editor,
+not the disconnected widget library. Add defaulted checked state and a defaulted
+slider range/value/step object (finite +/-1,000,000, minimum < maximum, step in
+0.000001..1,000,000, value inside range). Pointer/script/keyboard changes snap to
+steps anchored at minimum and retain both endpoints. Left/Right adjust sliders;
+Home/End select endpoints; Up/Down/Tab navigate. Enter/Space/gamepad accept toggles.
+Sliders capture drags through release, clamp to endpoints, ignore absent pointer
+coordinates and cancel capture on hide/disable/focus loss/load/screen change.
+
+Controls emit coalesced change events (latest typed value per widget per UI tick),
+never button screen actions. Add ui_get_value/ui_set_value/ui_event_value to the
+shared registry/VM host; values are numeric for sliders and boolean for toggles.
+Setters validate type/range and publish atomically without generating input
+events. Existing ui_clicked also reports controls changed in the current UI tick.
+Persist dynamic control values in optional snapshot fields; old snapshots retain
+authored defaults. Invalid saved values/kind mismatches refuse candidate restore.
+Reset suppresses held input until release while preserving explicit fresh edges.
+
+Render controls using existing clipped colored quads/text, accounting for extra
+geometry in the shared 16,384-quad budget. Use existing UI editor document undo,
+validation and Save/reopen. Keep ordinary buttons/navigation unchanged. Bump
+runtime contract to v26 for new authored kinds and builtins; no dependency or
+game-save schema version change. Verify real settings/preferences scripts and
+native/browser pointer, keyboard, save/load/export paths. Rich text, scrolling,
+localization/accessibility and multi-player/device breadth remain A09 work.

@@ -8,7 +8,13 @@ impl UiRuntime {
         let rows = self.resolved();
         let available: Vec<_> = rows
             .iter()
-            .filter(|r| r.visible && r.enabled && screen.widgets[r.index].kind == UiKind::Button)
+            .filter(|r| {
+                r.visible
+                    && r.enabled
+                    && r.clip.width > 0.0
+                    && r.clip.height > 0.0
+                    && screen.widgets[r.index].kind.interactive()
+            })
             .map(|r| screen.widgets[r.index].id.clone())
             .collect();
         if !self.focus.as_ref().is_some_and(|id| available.contains(id)) {
@@ -33,7 +39,13 @@ impl UiRuntime {
         let rows = self.resolved();
         let buttons: Vec<_> = rows
             .iter()
-            .filter(|r| r.visible && r.enabled && screen.widgets[r.index].kind == UiKind::Button)
+            .filter(|r| {
+                r.visible
+                    && r.enabled
+                    && r.clip.width > 0.0
+                    && r.clip.height > 0.0
+                    && screen.widgets[r.index].kind.interactive()
+            })
             .collect();
         let Some(current) = buttons
             .iter()

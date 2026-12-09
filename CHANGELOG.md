@@ -9,12 +9,20 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Added
 
+- Saved Slider/Toggle authoring, typed value callbacks, bounded drag/keyboard
+  input, preferences and legacy-compatible dynamic UI saves. Settings sample
+  connects values to gameplay in native and browser runtimes.
+
 - Combined platform example covering stairs/slopes, one-way/moving supports,
   trigger removal, queries and a limited motorized joint. Includes actual joint
   draft/history/restart and native/browser save/load/export checks.
 - Contribution guide and structured bug/feature reports.
 
 ### Fixed
+
+- Inspecting UI colors preserves exact authored values. Slider Apply/Cancel
+  stages a whole range/value edit and Undo restores it together; invalid UI
+  Save/Save As refuses publication before touching the destination.
 
 - V1/V2 archive framing, metadata, paths and ranges validate before allocation.
   Atomic packing preserves existing archives on failure; repeated CLI packing
@@ -35,9 +43,9 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Compatibility and limitations
 
-- The current checked feature checkpoint uses runtime contract **v25**; use
-  matching editor/exporter/player/browser tools. The documentation/workflow update
-  does not change that contract or introduce a migration.
+- The current checked feature checkpoint uses runtime contract **v26**; use
+  matching editor/exporter/player/browser tools. New authored kinds/builtins require
+  a matching runtime. Gameplay save version stays 1 with optional control fields.
 - G2D remains open. General exact dynamic-physics restoration, physical reference
   hardware and independent developer acceptance remain incomplete. Existing 3D
   types/preview are scaffolding; they are not an integrated 3D game runtime.

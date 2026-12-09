@@ -1562,7 +1562,7 @@ impl SliceHost {
                 self.set_player_setting(key, args[1].clone())?;
                 Ok(args[1].clone())
             }
-            80..=88 => self.call_ui(func_id, args),
+            80..=88 | 146..=148 => self.call_ui(func_id, args),
             _ => Err(VmError::HostCallError(format!(
                 "unknown slice builtin id {func_id}"
             ))),

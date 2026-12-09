@@ -1,0 +1,89 @@
+id="settings-controls-2d"
+name="Saved slider and toggle settings"
+version="0.1.0"
+features=[]
+[window]
+width=320
+height=240
+[scenes.main]
+id="main"
+name="Settings capture input while gameplay ticks"
+script="scripts/main.ks"
+nested_scenes=[]
+[[scenes.main.entities]]
+id="hero"
+name="Arrows move after Play"
+components=[{type="Transform",x=40.0,y=100.0,rotation=0.0,scale=1.0},{type="Sprite",color=[1.0,0.5,0.1,1.0],width=8.0,height=8.0,layer=1.0}]
+[[scenes.main.entities]]
+id="ready"
+name="Green for speed 90 and blue hero enabled"
+components=[{type="Transform",x=160.0,y=210.0,rotation=0.0,scale=1.0},{type="Sprite",color=[1.0,0.0,0.0,1.0],width=32.0,height=32.0,layer=1.0}]
+[[scenes.main.entities]]
+id="ui"
+name="Settings controller"
+components=[{type="Transform",x=0.0,y=0.0,rotation=0.0,scale=1.0},{type="Script",path="scripts/ui.ks",properties={}}]
+[ui]
+reference_size=[320.0,240.0]
+initial_screen="settings"
+pause_screen="settings"
+[ui.screens.settings]
+name="Settings"
+pause_game=false
+modal=true
+allow_cancel=true
+default_focus="speed"
+[[ui.screens.settings.widgets]]
+id="background"
+kind="Panel"
+text=""
+color=[0.04,0.05,0.09,1.0]
+layout={offset=[0.0,0.0],size=[320.0,240.0]}
+[[ui.screens.settings.widgets]]
+id="heading"
+kind="Label"
+text="SETTINGS"
+font_size=16.0
+layout={offset=[20.0,10.0],size=[280.0,26.0]}
+[[ui.screens.settings.widgets]]
+id="speed"
+kind="Slider"
+text="Move speed"
+font_size=12.0
+slider={minimum=0.0,maximum=120.0,step=10.0,value=40.0}
+layout={offset=[20.0,45.0],size=[200.0,40.0]}
+[[ui.screens.settings.widgets]]
+id="speed_value"
+kind="Label"
+text="40"
+font_size=14.0
+layout={offset=[235.0,45.0],size=[60.0,40.0]}
+[[ui.screens.settings.widgets]]
+id="tint"
+kind="Toggle"
+text="Blue hero"
+font_size=12.0
+layout={offset=[20.0,95.0],size=[200.0,36.0]}
+[[ui.screens.settings.widgets]]
+id="play"
+kind="Button"
+text="Play"
+event="play"
+font_size=14.0
+layout={offset=[200.0,165.0],size=[100.0,36.0]}
+[ui.screens.hud]
+name="Gameplay"
+pause_game=false
+modal=false
+allow_cancel=true
+default_focus="settings"
+[[ui.screens.hud.widgets]]
+id="settings"
+kind="Button"
+text="Settings"
+font_size=12.0
+action={ShowScreen="settings"}
+layout={offset=[10.0,10.0],size=[100.0,30.0]}
+[action_map.actions.fire]
+id="fire"
+name="Underlying Space action"
+bindings=[{binding_type={Key="Space"}}]
