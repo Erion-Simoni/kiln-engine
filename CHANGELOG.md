@@ -9,6 +9,14 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Added
 
+- Persistent keyboard/chord and gamepad-button remapping with capture feedback,
+  reset, preferences and old-save independence across native/browser hosts.
+  Input defaults now have editor capture cancellation and Undo/Redo history.
+
+- Saved Slider/Toggle authoring, typed value callbacks, bounded drag/keyboard
+  input, preferences and legacy-compatible dynamic UI saves. Settings sample
+  connects values to gameplay in native and browser runtimes.
+
 - Combined platform example covering stairs/slopes, one-way/moving supports,
   trigger removal, queries and a limited motorized joint. Includes actual joint
   draft/history/restart and native/browser save/load/export checks.
@@ -16,6 +24,22 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Fixed
 
+- Native player no longer replaces project bindings with hardcoded sample actions.
+- Action lookup honors modifier chords and finite gamepad thresholds consistently;
+  captured keys do not also activate gameplay or editor shortcuts/tools. Failed
+  preference writes preserve bindings, and invalid input refuses publication.
+
+- Inspecting UI colors preserves exact authored values. Slider Apply/Cancel
+  stages a whole range/value edit and Undo restores it together; invalid UI
+  Save/Save As refuses publication before touching the destination.
+
+- V1/V2 archive framing, metadata, paths and ranges validate before allocation.
+  Atomic packing preserves existing archives on failure; repeated CLI packing
+  excludes its previous output. Streaming handles large valid payloads. Native
+  player/export enforces 64 MiB per buffered entry/256 MiB resident payload and
+  refuses unsupported resources before publishing a game.
+- Atlas replay waits for persisted identities/bake state and the prior scene
+  frame before pixel comparisons, retaining rename/rebuild/restart assertions.
 - Current gameplay saves retain delivered logical collision pairs, preventing
   duplicate trigger enters after loading inside an overlap and retaining pending
   exits. Legacy saves without history keep their previous cold initialization.
@@ -28,9 +52,9 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Compatibility and limitations
 
-- The current checked feature checkpoint uses runtime contract **v25**; use
-  matching editor/exporter/player/browser tools. The documentation/workflow update
-  does not change that contract or introduce a migration.
+- The current checked feature checkpoint uses runtime contract **v27**; use
+  matching editor/exporter/player/browser tools. New input-remapping builtins require
+  a matching runtime. Gameplay save version stays 1 with optional control fields.
 - G2D remains open. General exact dynamic-physics restoration, physical reference
   hardware and independent developer acceptance remain incomplete. Existing 3D
   types/preview are scaffolding; they are not an integrated 3D game runtime.

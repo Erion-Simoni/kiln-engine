@@ -6,6 +6,18 @@ measurements, with no release ceiling or size-based completion gate. Frame-time,
 startup, memory/resource budgets and bounded-input limits remain active.
 `just size` only reports sizes; it does not enforce these other budgets.
 
+## A03 archive input/read contracts — 2026-12-08
+
+ADR-0134 bounds V1/V2 metadata at 1 MiB, index at 16 MiB, keys at 4,096 UTF-8
+bytes and count at 65,536. Checked ranges precede reads/allocations. Buffered
+extraction allows 64 MiB per entry with fallible allocation; streaming copy/pack
+uses bounded I/O buffers without a payload/archive-size ceiling. The current
+eager player preflights 256 MiB total resident payload bytes and fails explicitly
+when streaming is required; this is not a whole-process RAM budget. Mmap checks
+address space/framing and requires immutable mapped files. No per-frame gameplay
+pass is added. Startup, decoder overhead and physical-device budgets remain
+unmeasured by these functional checks. See [archive contract](ARCHIVES.md).
+
 ## Task 9 reference-game validation — 2026-11-12
 
 The three reference games exercise actual editor authoring, source/KAR gameplay

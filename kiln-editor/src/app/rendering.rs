@@ -339,6 +339,7 @@ impl EditorApp {
         let mut load_requested = false;
 
         if !project_blocked
+            && !self.input_rebind.is_capturing()
             && ctx.input_mut(|input| {
                 input.consume_shortcut(&egui::KeyboardShortcut::new(
                     egui::Modifiers::COMMAND,
@@ -352,7 +353,11 @@ impl EditorApp {
             self.shell.quick_actions.open = false;
         }
 
-        if !project_blocked && self.play.is_none() && !ctx.wants_keyboard_input() {
+        if !project_blocked
+            && self.play.is_none()
+            && !self.input_rebind.is_capturing()
+            && !ctx.wants_keyboard_input()
+        {
             let events = ctx.input(|i| i.events.clone());
             for event in events {
                 match event {

@@ -1,5 +1,7 @@
 //! Saved screens: layout, input, focus and quads shared by all native hosts.
+mod controls;
 mod draw;
+pub use controls::UiValue;
 pub use draw::{clip_quad, MAX_UI_QUADS};
 pub mod fonts;
 pub mod layout;
@@ -28,6 +30,8 @@ pub struct UiInput {
     pub previous: bool,
     pub accept: bool,
     pub cancel: bool,
+    pub home: bool,
+    pub end: bool,
 }
 
 impl UiInput {
@@ -44,6 +48,8 @@ impl UiInput {
                 "BackTab" => input.previous = true,
                 "Enter" | "Space" | "GamepadAccept" => input.accept = true,
                 "Escape" | "GamepadCancel" | "GamepadPause" => input.cancel = true,
+                "Home" => input.home = true,
+                "End" => input.end = true,
                 _ => {}
             }
         }
@@ -51,11 +57,12 @@ impl UiInput {
     }
 }
 
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct UiEvent {
     pub screen: String,
     pub widget: String,
     pub name: String,
+    pub value: Option<UiValue>,
 }
 
 /// Runtime copy of authored data plus ephemeral focus, screen stack and input edges.
@@ -90,7 +97,20 @@ impl UiRuntime {
     }
     /// Discard pointer capture and held edges when a host loses focus.
     pub fn reset_input(&mut self) {
-        self.previous = UiInput::default();
+        self.previous = UiInput {
+            pointer_down: true,
+            up: true,
+            down: true,
+            left: true,
+            right: true,
+            next: true,
+            previous: true,
+            accept: true,
+            cancel: true,
+            home: true,
+            end: true,
+            ..Default::default()
+        };
         self.pressed = None;
         self.hovered = None;
     }
@@ -252,9 +272,17 @@ impl UiRuntime {
                 _ => edges.previous,
             };
             if (pressed && !before) || edge {
-                self.navigate(direction);
+                if !self.adjust_slider(direction, &mut events) {
+                    self.navigate(direction);
+                }
                 break;
             }
+        }
+        if (input.home && !self.previous.home) || edges.home {
+            self.adjust_slider("home", &mut events);
+        }
+        if (input.end && !self.previous.end) || edges.end {
+            self.adjust_slider("end", &mut events);
         }
         let hit = input.pointer.and_then(|point| self.hit(point));
         // A stationary pointer must not steal focus back from keyboard/controller.
@@ -265,33 +293,34 @@ impl UiRuntime {
         }
         self.hovered = hit.clone();
         let mut activation = None;
-        if input.pointer_events.is_empty() {
-            if input.pointer_down && !self.previous.pointer_down {
-                self.pressed = hit.clone();
-                if hit.is_some() {
-                    self.focus = hit.clone();
-                }
-            }
-            if !input.pointer_down && self.previous.pointer_down {
-                let pressed = self.pressed.take();
-                if pressed == hit {
-                    activation = pressed;
-                }
+        let transitions = if input.pointer_events.is_empty() {
+            if input.pointer_down != self.previous.pointer_down {
+                vec![(input.pointer, input.pointer_down)]
+            } else {
+                Vec::new()
             }
         } else {
-            for (point, down) in &input.pointer_events {
-                let target = point.and_then(|point| self.hit(point));
-                if *down {
-                    self.pressed = target.clone();
-                    if target.is_some() {
-                        self.focus = target;
-                    }
-                } else {
-                    let pressed = self.pressed.take();
-                    if pressed == target && activation.is_none() {
-                        activation = pressed;
-                    }
+            input.pointer_events.clone()
+        };
+        for (point, down) in transitions {
+            let target = point.and_then(|p| self.hit(p));
+            if down {
+                self.pressed = target.clone();
+                if let Some(id) = target {
+                    self.focus = Some(id.clone());
+                    self.drag_slider(&id, point, &mut events);
                 }
+            } else if let Some(id) = self.pressed.take() {
+                if self.slider(&id) {
+                    self.drag_slider(&id, point, &mut events);
+                } else if Some(&id) == target.as_ref() && activation.is_none() {
+                    activation = Some(id);
+                }
+            }
+        }
+        if input.pointer_down {
+            if let Some(id) = self.pressed.clone() {
+                self.drag_slider(&id, input.pointer, &mut events);
             }
         }
         if activation.is_none() && ((input.accept && !self.previous.accept) || edges.accept) {
@@ -299,6 +328,9 @@ impl UiRuntime {
         }
         self.previous = input;
         if let Some(id) = activation {
+            if self.activate_control(&id, &mut events) {
+                return Ok(events);
+            }
             if let Some(screen) = self.document.screens.get(&self.active) {
                 if let Some(w) = screen.widgets.iter().find(|w| w.id == id) {
                     let event = UiEvent {
@@ -309,6 +341,7 @@ impl UiRuntime {
                         } else {
                             w.event.clone()
                         },
+                        value: None,
                     };
                     let action = w.action.clone();
                     self.clicked.push(id);
@@ -328,8 +361,12 @@ impl UiRuntime {
         let screen = self.document.screens.get(&self.active)?;
         for row in self.resolved().iter().rev() {
             let w = &screen.widgets[row.index];
-            if row.visible && row.clip.contains_point(point[0], point[1]) {
-                if w.kind == UiKind::Button {
+            if row.visible
+                && row.clip.width > 0.0
+                && row.clip.height > 0.0
+                && row.clip.contains_point(point[0], point[1])
+            {
+                if w.kind.interactive() {
                     return row.enabled.then(|| w.id.clone());
                 }
                 if w.kind == UiKind::Panel && w.blocks_pointer {

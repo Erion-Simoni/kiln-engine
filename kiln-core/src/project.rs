@@ -463,7 +463,9 @@ impl Project {
         ids.first().map(|id| (*id).clone())
     }
     pub fn from_toml(toml_str: &str) -> Result<Self, String> {
-        toml::from_str(toml_str).map_err(|e| e.to_string())
+        let project: Self = toml::from_str(toml_str).map_err(|e| e.to_string())?;
+        project.action_map.validate()?;
+        Ok(project)
     }
 
     pub fn to_toml(&self) -> Result<String, String> {

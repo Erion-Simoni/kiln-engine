@@ -367,7 +367,18 @@ fn main() -> Result<()> {
         } => {
             // The whole project is packed, so the art and the scripts end
             // up in the archive and the player can run it.
-            let files = collect_files(&source)?;
+            let mut files = collect_files(&source)?;
+            // Repacking in the source directory must not feed the previous
+            // destination back into itself. Other input failures still surface.
+            if let Ok(destination) = fs::canonicalize(&output) {
+                let mut inputs = Vec::new();
+                for file in files {
+                    if fs::canonicalize(&file)? != destination {
+                        inputs.push(file);
+                    }
+                }
+                files = inputs;
+            }
 
             println!("Packing {} files into: {}", files.len(), output.display());
             let mut archive = Archive::new(output);

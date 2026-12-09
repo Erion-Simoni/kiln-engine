@@ -1,40 +1,126 @@
-//! Input rebinding panel — allows users to rebind keyboard/gamepad actions.
-
+//! Project input defaults with fresh-key capture and owner-scoped document history.
 use egui::{Color32, RichText, ScrollArea, Ui};
 use kiln_core::Project;
 use kiln_input::{Action, ActionMap, Binding, BindingType};
 
-/// State for the input rebinding panel.
+/// Transient capture and bounded history for authored project input defaults.
 #[derive(Debug, Default)]
 pub struct InputRebindPanel {
-    /// The action currently being rebound.
-    rebinding_action: Option<String>,
-    /// The index of the binding being replaced.
-    rebinding_binding_idx: Option<usize>,
-    /// Whether we're waiting for a new key press.
-    waiting_for_key: bool,
+    owner: String,
+    last: Option<ActionMap>,
+    undo: Vec<ActionMap>,
+    redo: Vec<ActionMap>,
+    capture: Option<(String, usize)>,
+    error: Option<String>,
 }
-
 impl InputRebindPanel {
+    /// Start with no selected project or pending capture.
     pub fn new() -> Self {
         Self::default()
     }
-
-    /// Render the input rebinding panel.
-    pub fn render(&mut self, ui: &mut Ui, project: &mut Project) {
-        ui.heading("Input Rebinding");
-        ui.add_space(8.0);
-
-        let action_map = &mut project.action_map;
-
-        if self.waiting_for_key {
-            self.render_waiting_for_key(ui, action_map);
-            return;
+    /// Capture owns keyboard shortcuts until a fresh key or cancellation.
+    pub fn is_capturing(&self) -> bool {
+        self.capture.is_some()
+    }
+    fn remember(&mut self, before: ActionMap) {
+        self.undo.push(before);
+        if self.undo.len() > 100 {
+            self.undo.remove(0);
         }
-
-        let mut actions: Vec<Action> = action_map.actions().cloned().collect();
-        actions.sort_by(|left, right| left.id.cmp(&right.id));
-
+        self.redo.clear();
+    }
+    /// Atomic project-default edit, shared with validation/history acceptance tests.
+    pub fn edit(
+        &mut self,
+        project: &mut Project,
+        apply: impl FnOnce(&mut ActionMap),
+    ) -> Result<(), String> {
+        let before = project.action_map.clone();
+        let mut candidate = before.clone();
+        apply(&mut candidate);
+        candidate.validate()?;
+        if candidate != before {
+            self.remember(before);
+            project.action_map = candidate;
+        }
+        self.last = Some(project.action_map.clone());
+        Ok(())
+    }
+    /// Restore one complete input-map edit and cancel pending capture.
+    pub fn undo(&mut self, project: &mut Project) -> bool {
+        self.capture = None;
+        if let Some(map) = self.undo.pop() {
+            self.redo
+                .push(std::mem::replace(&mut project.action_map, map));
+            self.last = Some(project.action_map.clone());
+            true
+        } else {
+            false
+        }
+    }
+    /// Reapply one undone input-map edit.
+    pub fn redo(&mut self, project: &mut Project) -> bool {
+        self.capture = None;
+        if let Some(map) = self.redo.pop() {
+            self.undo
+                .push(std::mem::replace(&mut project.action_map, map));
+            self.last = Some(project.action_map.clone());
+            true
+        } else {
+            false
+        }
+    }
+    /// Both input panels edit the project; these defaults are not player overrides.
+    pub fn render(&mut self, ui: &mut Ui, project: &mut Project) {
+        if self.owner != project.id
+            || self
+                .last
+                .as_ref()
+                .is_some_and(|map| *map != project.action_map)
+        {
+            self.capture = None;
+            self.undo.clear();
+            self.redo.clear();
+            self.error = None;
+        }
+        self.owner.clone_from(&project.id);
+        ui.heading("Input Rebinding");
+        ui.label("Project defaults. Save Project preserves bindings.");
+        ui.horizontal(|ui| {
+            if ui
+                .add_enabled(!self.undo.is_empty(), egui::Button::new("Undo Bindings"))
+                .clicked()
+            {
+                self.undo(project);
+            }
+            if ui
+                .add_enabled(!self.redo.is_empty(), egui::Button::new("Redo Bindings"))
+                .clicked()
+            {
+                self.redo(project);
+            }
+        });
+        let before = project.action_map.clone();
+        if self.capture.is_some() {
+            self.wait_for_key(ui, &mut project.action_map);
+        } else {
+            self.actions(ui, &mut project.action_map);
+        }
+        if let Err(error) = project.action_map.validate() {
+            project.action_map = before.clone();
+            self.error = Some(error);
+        }
+        if before != project.action_map {
+            self.remember(before);
+        }
+        if let Some(error) = &self.error {
+            ui.colored_label(Color32::YELLOW, error);
+        }
+        self.last = Some(project.action_map.clone());
+    }
+    fn actions(&mut self, ui: &mut Ui, map: &mut ActionMap) {
+        let mut actions: Vec<Action> = map.actions().cloned().collect();
+        actions.sort_by(|a, b| a.id.cmp(&b.id));
         ScrollArea::vertical().show(ui, |ui| {
             for action in actions {
                 ui.separator();
@@ -42,144 +128,179 @@ impl InputRebindPanel {
                     ui.strong(&action.name);
                     ui.label(format!("({})", action.id));
                 });
-
-                if action.bindings.is_empty() {
+                for (index, binding) in action.bindings.iter().enumerate() {
                     ui.horizontal(|ui| {
-                        ui.label("No bindings");
-                        if ui.small_button("+ Add Binding").clicked() {
-                            self.start_rebind(&action.id, action.bindings.len(), action_map);
+                        if ui.button(binding.label()).clicked() {
+                            self.capture = Some((action.id.clone(), index));
+                        }
+                        if ui.small_button("Remove").clicked() {
+                            if let Some(action) = map.get_action_mut(&action.id) {
+                                action.bindings.remove(index);
+                            }
                         }
                     });
-                } else {
-                    for (idx, binding) in action.bindings.iter().enumerate() {
-                        ui.horizontal(|ui| {
-                            let label = format_binding(binding);
-                            let button_text = if self.rebinding_action.as_deref()
-                                == Some(&action.id)
-                                && self.rebinding_binding_idx == Some(idx)
-                            {
-                                "Press a key..."
-                            } else {
-                                &label
-                            };
-
-                            let btn = ui.button(button_text);
-                            if btn.clicked() && !self.waiting_for_key {
-                                self.start_rebind(&action.id, idx, action_map);
-                            }
-
-                            if ui
-                                .small_button("✕")
-                                .on_hover_text("Remove binding")
-                                .clicked()
-                            {
-                                if let Some(action_mut) = action_map.get_action_mut(&action.id) {
-                                    action_mut.bindings.remove(idx);
-                                }
-                            }
-                        });
-                    }
-
-                    ui.horizontal(|ui| {
-                        if ui.small_button("+ Add Binding").clicked() {
-                            self.start_rebind(&action.id, action.bindings.len(), action_map);
-                        }
-                    });
+                }
+                if ui
+                    .add_enabled(
+                        action.bindings.len() < kiln_core::input::MAX_ACTION_BINDINGS,
+                        egui::Button::new("+ Add Binding"),
+                    )
+                    .clicked()
+                {
+                    self.capture = Some((action.id.clone(), action.bindings.len()));
                 }
             }
-
-            ui.add_space(8.0);
             ui.separator();
-            ui.horizontal(|ui| {
-                if ui.button("Add New Action").clicked() {
-                    let new_id = format!("action_{}", action_map.actions.len());
-                    let action = Action::new(&new_id, &new_id);
-                    action_map.add_action(action);
+            if ui
+                .add_enabled(
+                    map.actions.len() < kiln_core::input::MAX_INPUT_ACTIONS,
+                    egui::Button::new("Add New Action"),
+                )
+                .clicked()
+            {
+                if let Some(id) = (0..=kiln_core::input::MAX_INPUT_ACTIONS)
+                    .map(|n| format!("action_{n}"))
+                    .find(|id| !map.actions.contains_key(id))
+                {
+                    map.add_action(Action::new(&id, &id));
                 }
-            });
+            }
         });
     }
-    fn start_rebind(&mut self, action_id: &str, binding_idx: usize, _action_map: &mut ActionMap) {
-        self.rebinding_action = Some(action_id.to_string());
-        self.rebinding_binding_idx = Some(binding_idx);
-        self.waiting_for_key = true;
-    }
-
-    fn render_waiting_for_key(&mut self, ui: &mut Ui, action_map: &mut ActionMap) {
-        ui.add_space(16.0);
-        ui.label(
-            RichText::new("Press a key or gamepad button...")
-                .color(Color32::YELLOW)
-                .size(18.0),
-        );
-        ui.add_space(8.0);
-        ui.label("Press ESC to cancel");
-
-        let ctx = ui.ctx();
-        let input = ctx.input(|i| i.clone());
-
-        if let Some(key) = input.keys_down.iter().next() {
-            let key_name = format!("{:?}", key);
-            self.apply_rebinding(action_map, BindingType::Key(key_name));
+    fn wait_for_key(&mut self, ui: &mut Ui, map: &mut ActionMap) {
+        ui.label(RichText::new("Press a key combination...").color(Color32::YELLOW));
+        ui.label("Escape cancels. Release held keys before pressing a new key.");
+        let (focused, events) = ui.input(|i| (i.focused, i.events.clone()));
+        if !focused
+            || ui.button("Cancel Binding").clicked()
+            || events.iter().any(|e| {
+                matches!(
+                    e,
+                    egui::Event::Key {
+                        key: egui::Key::Escape,
+                        pressed: true,
+                        ..
+                    }
+                )
+            })
+        {
+            self.capture = None;
             return;
         }
-
-        if input.key_pressed(egui::Key::Escape) {
-            self.cancel_rebinding();
-        }
-    }
-
-    fn apply_rebinding(&mut self, action_map: &mut ActionMap, binding_type: BindingType) {
-        if let (Some(action_id), Some(binding_idx)) = (
-            self.rebinding_action.take(),
-            self.rebinding_binding_idx.take(),
-        ) {
-            if let Some(action) = action_map.get_action_mut(&action_id) {
-                let binding = Binding::new(binding_type);
-                if binding_idx >= action.bindings.len() {
-                    action.bindings.push(binding);
-                } else {
-                    action.bindings[binding_idx] = binding;
+        for event in events {
+            if let egui::Event::Key {
+                key,
+                pressed: true,
+                repeat: false,
+                modifiers,
+                ..
+            } = event
+            {
+                if matches!(key, egui::Key::F5 | egui::Key::F9) {
+                    continue;
                 }
+                ui.input_mut(|input| {
+                    input.consume_key(modifiers, key);
+                });
+                let binding = Binding {
+                    binding_type: BindingType::Key(kiln_core::input::normalized_key(&format!(
+                        "{key:?}"
+                    ))),
+                    ctrl: modifiers.ctrl,
+                    shift: modifiers.shift,
+                    alt: modifiers.alt,
+                };
+                if let Err(error) = binding.validate() {
+                    self.error = Some(error);
+                    return;
+                }
+                if let Some((id, index)) = self.capture.take() {
+                    if let Some(action) = map.get_action_mut(&id) {
+                        if index == action.bindings.len() {
+                            action.bindings.push(binding);
+                        } else if let Some(old) = action.bindings.get_mut(index) {
+                            *old = binding;
+                        }
+                    }
+                }
+                break;
             }
         }
-        self.waiting_for_key = false;
     }
-
-    fn cancel_rebinding(&mut self) {
-        self.rebinding_action = None;
-        self.rebinding_binding_idx = None;
-        self.waiting_for_key = false;
-    }
-}
-
-/// Format a binding for display.
-fn format_binding(binding: &Binding) -> String {
-    let mut parts = Vec::new();
-    if binding.ctrl {
-        parts.push("Ctrl".to_string());
-    }
-    if binding.shift {
-        parts.push("Shift".to_string());
-    }
-    if binding.alt {
-        parts.push("Alt".to_string());
-    }
-    parts.push(binding.binding_type.to_string());
-    parts.join(" + ")
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use kiln_input::{Binding, BindingType};
-
+    fn project() -> Project {
+        let mut p = Project::default();
+        p.action_map.add_action(
+            Action::new("fire", "Fire")
+                .with_binding(Binding::new(BindingType::Key("Space".into()))),
+        );
+        p
+    }
+    fn frame(
+        ctx: &egui::Context,
+        panel: &mut InputRebindPanel,
+        p: &mut Project,
+        events: Vec<egui::Event>,
+    ) {
+        let _ = ctx.run(
+            egui::RawInput {
+                events,
+                ..Default::default()
+            },
+            |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| panel.render(ui, p));
+            },
+        );
+    }
+    fn key(key: egui::Key, repeat: bool) -> egui::Event {
+        egui::Event::Key {
+            key,
+            physical_key: None,
+            pressed: true,
+            repeat,
+            modifiers: egui::Modifiers::CTRL,
+        }
+    }
     #[test]
-    fn test_format_binding() {
-        let binding = Binding::new(BindingType::Key("Space".to_string()));
-        assert_eq!(format_binding(&binding), "Space");
-
-        let binding = Binding::new(BindingType::Key("Space".to_string())).with_ctrl();
-        assert_eq!(format_binding(&binding), "Ctrl + Space");
+    fn fresh_chord_is_one_undo_and_escape_never_rebinds() {
+        let mut p = project();
+        let before = p.action_map.clone();
+        let mut panel = InputRebindPanel::new();
+        let ctx = egui::Context::default();
+        frame(&ctx, &mut panel, &mut p, vec![]);
+        panel.capture = Some(("fire".into(), 0));
+        frame(
+            &ctx,
+            &mut panel,
+            &mut p,
+            vec![key(egui::Key::Escape, false)],
+        );
+        assert_eq!(p.action_map, before);
+        assert!(panel.capture.is_none());
+        assert!(!panel.undo(&mut p));
+        frame(&ctx, &mut panel, &mut p, vec![key(egui::Key::J, false)]);
+        panel.capture = Some(("fire".into(), 0));
+        frame(&ctx, &mut panel, &mut p, vec![key(egui::Key::J, true)]);
+        assert_eq!(p.action_map, before);
+        assert!(panel.capture.is_some());
+        let mut released = key(egui::Key::J, false);
+        if let egui::Event::Key { pressed, .. } = &mut released {
+            *pressed = false;
+        }
+        frame(&ctx, &mut panel, &mut p, vec![released]);
+        frame(&ctx, &mut panel, &mut p, vec![key(egui::Key::J, false)]);
+        assert_eq!(p.action_map.actions["fire"].bindings[0].label(), "Ctrl + J");
+        let after = p.action_map.clone();
+        assert!(panel.undo(&mut p));
+        assert_eq!(p.action_map, before);
+        assert!(panel.redo(&mut p));
+        assert_eq!(p.action_map, after);
+        p.id = "another".into();
+        frame(&ctx, &mut panel, &mut p, vec![]);
+        assert!(!panel.undo(&mut p));
     }
 }

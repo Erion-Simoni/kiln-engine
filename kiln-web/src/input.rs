@@ -85,6 +85,8 @@ pub(super) fn install(app: &SharedApp, window: &web_sys::Window) {
             "ArrowLeft",
             "ArrowRight",
             "Tab",
+            "Home",
+            "End",
             "Space",
             "F5",
             "F9",

@@ -52,7 +52,8 @@ impl SliceSession {
             self.source_debug.mute(false);
             result?;
             let paused = self.vm.host().ui.pauses_game();
-            let captures = self.vm.host().ui.captures_input();
+            let captures =
+                self.vm.host().ui.captures_input() || self.vm.host().input_remap.blocks_gameplay();
             PendingTick {
                 input: if captures { (0.0, 0.0) } else { input },
                 dt,

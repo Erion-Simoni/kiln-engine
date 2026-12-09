@@ -648,3 +648,24 @@ fn invalid_parallax_in_scene_or_prefab_never_publishes() {
         assert!(!export::staging_path(&output, "invalid-parallax").exists());
     }
 }
+
+#[test]
+fn eager_player_limits_refuse_export_before_publishing_or_replacing_existing_output() {
+    let fixture = Fixture::new();
+    let asset = fixture.project.parent().unwrap().join("art/large.bin");
+    fs::File::create(&asset)
+        .unwrap()
+        .set_len(kiln_assets::archive::MAX_EXTRACT_BYTES + 1)
+        .unwrap();
+    let output = fixture.root.join("limited-export");
+    let result = fixture.run(&output, "too-large");
+    assert!(!result.status.success());
+    assert!(String::from_utf8_lossy(&result.stderr).contains("streaming is required"));
+    assert!(!output.exists());
+    fs::create_dir(&output).unwrap();
+    fs::write(output.join("existing"), b"preserve").unwrap();
+    let again = fixture.run(&output, "too-large-again");
+    assert!(!again.status.success());
+    assert_eq!(fs::read(output.join("existing")).unwrap(), b"preserve");
+    assert!(!output.join("assets.kar").exists());
+}

@@ -14,6 +14,7 @@
 
 * [Engine Overview](ENGINE_OVERVIEW.md)
 * [Project Format](PROJECT_FORMAT.md)
+* [Validated packed archives](ARCHIVES.md)
 * [Tilemaps](TILEMAPS.md)
 
 ## Scripting
@@ -33,6 +34,8 @@
 * [Audio Integration](AUDIO_INTEGRATION.md)
 * [2D Audio Authoring and Player Settings](AUDIO_AUTHORING_2D.md)
 * [Saved 2D UI Screens](UI_AUTHORING_2D.md)
+* [Slider and Toggle Settings](UI_CONTROLS_2D.md)
+* [Persistent Input Remapping](INPUT_REMAPPING_2D.md)
 
 ## Animation
 

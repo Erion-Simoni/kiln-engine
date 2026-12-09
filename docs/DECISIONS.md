@@ -3056,3 +3056,103 @@ endpoint lifetime, then actual Inspector history/restart and exported artifacts.
 These are explicit combined-course checks, not a retry or acceptance of the older
 general dynamic-pose gate. Hardware/performance and broader original acceptance
 remain open. Bound focused blocker attempts to three and keep earlier deferrals.
+
+## ADR-0134 — Validated archive indices and atomic packing (2026-12-08)
+
+RV01/A03: keep the existing V1/V2 byte layout and runtime contract v25. Parse one
+validated index shared by load/metadata/read/mmap paths. Bound metadata at 1 MiB,
+index at 16 MiB, entries at 65,536 and normalized UTF-8 keys at 4,096 bytes.
+Reject traversal/absolute/backslash/colon/control keys, duplicates, invalid UTF-8,
+header/footer/table inconsistencies, checked-range overflow and overlapping
+nonempty payloads. Empty entries may share offsets; gaps are allowed.
+
+Retain the opened file behind a mutex and its length/mtime so atomic pathname
+replacement cannot redirect a validated index to another file. Refuse observed
+in-place changes before/after reads. Mmap views must match the validated framing
+digest; payload authentication is not claimed. As with memmap2, callers must keep
+mapped files immutable while views live; external truncation cannot be prevented
+by a pre-read check. Whole-file mappings must fit the target address space.
+
+Buffered extract is fallible and capped at 64 MiB per entry; add streaming
+copy_entry_to with bounded buffers and no payload/package-size ceiling. The
+current eager player preflights a 256 MiB resident archive-resource budget and
+propagates extraction errors instead of silently skipping assets. Larger live
+resource streaming belongs to A10; parser/read bounds are not release-size goals.
+Native export verifies entries with streaming byte comparison, not two full-file
+allocations. It enforces the current eager player's shared resource budgets
+before publishing output; generic packing/streaming supports larger archives.
+Reuse existing SHA-256 dependency; no new dependency.
+
+Preflight pack input paths/regular files/counts/metadata, reject self-inclusion,
+stream through a uniquely created sibling temporary file, detect observed source
+growth/shrink/metadata changes, flush/sync and validate the completed index before
+atomic rename. Errors preserve the destination, current Archive instance and
+unrelated temporary files. Clean only this invocation's temporary file. Preserve existing Unix permission bits during replacement.
+This is atomic publication, not multi-file filesystem isolation or a universal power-loss
+durability guarantee. Add adversarial/round-trip/stream/mmap/failure tests and
+exercise actual native/browser exports before closing the software checkpoint.
+
+## ADR-0135 — Authored Slider/Toggle controls on the shared UI path (2026-12-09)
+
+A09: extend UiKind with Slider/Toggle and the existing UI document/runtime/editor,
+not the disconnected widget library. Add defaulted checked state and a defaulted
+slider range/value/step object (finite +/-1,000,000, minimum < maximum, step in
+0.000001..1,000,000, value inside range). Pointer/script/keyboard changes snap to
+steps anchored at minimum and retain both endpoints. Left/Right adjust sliders;
+Home/End select endpoints; Up/Down/Tab navigate. Enter/Space/gamepad accept toggles.
+Sliders capture drags through release, clamp to endpoints, ignore absent pointer
+coordinates and cancel capture on hide/disable/focus loss/load/screen change.
+
+Controls emit coalesced change events (latest typed value per widget per UI tick),
+never button screen actions. Add ui_get_value/ui_set_value/ui_event_value to the
+shared registry/VM host; values are numeric for sliders and boolean for toggles.
+Setters validate type/range and publish atomically without generating input
+events. Existing ui_clicked also reports controls changed in the current UI tick.
+Persist dynamic control values in optional snapshot fields; old snapshots retain
+authored defaults. Invalid saved values/kind mismatches refuse candidate restore.
+Reset suppresses held input until release while preserving explicit fresh edges.
+
+Render controls using existing clipped colored quads/text, accounting for extra
+geometry in the shared 16,384-quad budget. Use existing UI editor document undo,
+validation and Save/reopen. Keep ordinary buttons/navigation unchanged. Bump
+runtime contract to v26 for new authored kinds and builtins; no dependency or
+game-save schema version change. Verify real settings/preferences scripts and
+native/browser pointer, keyboard, save/load/export paths. Rich text, scrolling,
+localization/accessibility and multi-player/device breadth remain A09 work.
+
+## ADR-0136 — Persistent action remapping and capture on the shared host (2026-12-09)
+
+A09: keep authored ActionMap defaults on the project and optional complete binding
+lists per action in the independent version-1 player-preferences document. Do not
+put preferences or pending capture in gameplay slots. Validate finite axis
+thresholds (0.1..1), bounded actions/bindings/keys and modifiers before publication.
+Overrides for removed actions remain stored but inactive. Legacy preferences
+without input overrides keep project defaults. Failed/corrupt/quota writes retain
+previous live bindings and bytes; expose status/error to the authored settings UI.
+
+Normalize keyboard names in one core helper, enforce modifier chords consistently,
+and use the same effective bindings for button/axis queries and displayed labels.
+Retain signed digital axis behavior; gamepad-axis thresholds apply to finite
+samples. Current input remains a merged single-player stream; no hardware or
+per-device/multiple-player acceptance is inferred.
+
+Add shared script calls for reading a binding label, starting/cancelling a
+keyboard/gamepad-button capture, reading status/error, and resetting an action.
+Capture ignores opening/held inputs, excludes modifier-only/axis noise/reserved
+save keys, cancels on Escape/focus loss/load/scene transition and consumes its
+keyboard/gamepad navigation input. Block gameplay through capture and until held
+captured inputs release. Do not serialize capture or permit old saves to roll
+back current preferences. Attached callbacks share capture/preferences even on
+VM errors. Reset restores authored defaults atomically and preserves other
+preferences/actions.
+
+Remove the native player's hardcoded per-tick action-map replacement; the shared
+compiled project map is authoritative in every host. Repair editor capture
+using fresh key events/modifiers, Cancel before assignment,
+owner-scoped UI history and collision-free action IDs. Keep project authoring
+separate from player overrides. Validate Save/Save As and runtime setup. Exercise
+actual editor authoring/history/reopen, settings scripts, native/browser capture,
+restart/save independence and corruption/failure preservation. Bump runtime to
+v27 for new script builtins; no dependencies or game-save schema change. Analog
+capture, physical controller/device breadth, localization/accessibility remain
+open A09 work.

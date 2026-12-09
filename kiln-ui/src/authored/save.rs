@@ -17,6 +17,10 @@ pub struct WidgetSnapshot {
     pub text: String,
     pub visible: bool,
     pub enabled: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub slider_value: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub checked: Option<bool>,
 }
 
 impl UiRuntime {
@@ -41,6 +45,9 @@ impl UiRuntime {
                                 text: w.text.clone(),
                                 visible: w.visible,
                                 enabled: w.enabled,
+                                slider_value: (w.kind == super::UiKind::Slider)
+                                    .then_some(w.slider.value),
+                                checked: (w.kind == super::UiKind::Toggle).then_some(w.checked),
                             })
                             .collect(),
                     )
@@ -90,6 +97,18 @@ impl UiRuntime {
                 widget.text.clone_from(&saved.text);
                 widget.visible = saved.visible;
                 widget.enabled = saved.enabled;
+                if let Some(value) = saved.slider_value {
+                    if widget.kind != super::UiKind::Slider {
+                        return Err("Saved slider kind changed".into());
+                    }
+                    widget.slider.value = value;
+                }
+                if let Some(value) = saved.checked {
+                    if widget.kind != super::UiKind::Toggle {
+                        return Err("Saved toggle kind changed".into());
+                    }
+                    widget.checked = value;
+                }
             }
         }
         candidate.document.validate()?;
@@ -100,18 +119,6 @@ impl UiRuntime {
         candidate.pressed = None;
         candidate.clicked.clear();
         candidate.reset_input();
-        candidate.previous = super::UiInput {
-            pointer_down: true,
-            up: true,
-            down: true,
-            left: true,
-            right: true,
-            next: true,
-            previous: true,
-            accept: true,
-            cancel: true,
-            ..Default::default()
-        };
         candidate.repair_focus();
         *self = candidate;
         Ok(())

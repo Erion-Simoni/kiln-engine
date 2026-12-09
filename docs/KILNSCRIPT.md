@@ -428,13 +428,17 @@ source statement stops are described below, with saved-screen UI dispatch still 
 
 ## Saved native UI screens
 
-Author screens through UI Layout Editor/UI Designer, then handle buttons in
+Author screens through UI Layout Editor/UI Designer, then handle buttons/controls in
 `script_phase() == "ui_event"` separately from normal `"update"` gameplay.
 `ui_event_name()`, `ui_event_widget()` and `ui_event_screen()` identify the callback.
 `ui_show_screen(id)`, `ui_close_screen()`, `ui_screen()` and `ui_clicked(id)` manage
 or inspect state. `ui_set_text(id, value)` formats an active-screen label/button;
 `ui_set_visible(id, bool)` and `ui_set_enabled(id, bool)` change flags and repair
-focus. Missing widgets/invalid text changes return false; invalid argument types
+focus. `ui_get_value(id)` reads a slider number/toggle boolean.
+`ui_set_value(id, value)` validates type/range and snaps sliders without emitting
+input events. `ui_event_value()` reads the latest typed change payload (false
+for ordinary events/outside callbacks). See [settings controls](UI_CONTROLS_2D.md).
+Missing widgets/invalid text changes return false; invalid argument types
 or unknown screens produce script diagnostics.
 
 An initially paused title starts attached controllers once. UI callbacks continue
@@ -830,3 +834,14 @@ FK/IK are described in [A07 workflows](A07_ANIMATION_WORKFLOWS.md).
 Soft multi-influence mesh deformation, timed texture crossfades and automatic 1D
 parameter blend trees are now available. See [advanced animation](ADVANCED_ANIMATION_2D.md)
 for authoring, save/restore and the supported bounds.
+
+## Player action remapping
+
+`input_binding(action, index)` reads an effective binding label.
+`input_rebind(action, index)` captures a fresh key/chord or gamepad button;
+`input_rebind_cancel()` cancels. `input_rebind_status()`/`input_rebind_error()`
+report persistence/capture outcomes. `input_reset_bindings(action)` restores
+project defaults for that player. Overrides are independent preferences, so an
+older gameplay save does not replace them. Exact Ctrl/Shift/Alt chords are
+honored by action queries. See [input remapping](INPUT_REMAPPING_2D.md) for limits,
+events, reserved keys, focus/release rules and failure preservation.

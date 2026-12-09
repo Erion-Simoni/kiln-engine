@@ -24,6 +24,7 @@ impl SliceHost {
         }
     }
     pub fn reset_ui_input(&mut self) {
+        self.cancel_input_rebind();
         self.ui.reset_input();
         self.ui_key_edges.clear();
         self.ui_pointer_edges.clear();
@@ -82,8 +83,40 @@ impl SliceHost {
                     .map(|e| e.screen.clone())
                     .unwrap_or_default(),
             )),
+            146 => {
+                let key = args[0].as_str().ok_or_else(|| {
+                    VmError::HostCallError("ui_get_value expects a widget ID".into())
+                })?;
+                Ok(control_value(self.ui.value(key)))
+            }
+            147 => {
+                let key = args[0].as_str().ok_or_else(|| {
+                    VmError::HostCallError("ui_set_value expects a widget ID".into())
+                })?;
+                let value = match &args[1] {
+                    Value::Bool(value) => kiln_ui::authored::UiValue::Boolean(*value),
+                    value => {
+                        let Some(number) = value.to_f64() else {
+                            return Ok(Value::Bool(false));
+                        };
+                        kiln_ui::authored::UiValue::Number(number)
+                    }
+                };
+                Ok(Value::Bool(self.ui.set_value(key, value)))
+            }
+            148 => Ok(control_value(
+                self.ui_event.as_ref().and_then(|event| event.value),
+            )),
             _ => Err(VmError::HostCallError("Unknown saved UI builtin".into())),
         }
+    }
+}
+
+fn control_value(value: Option<kiln_ui::authored::UiValue>) -> Value {
+    match value {
+        Some(kiln_ui::authored::UiValue::Number(value)) => Value::F64(value),
+        Some(kiln_ui::authored::UiValue::Boolean(value)) => Value::Bool(value),
+        None => Value::Bool(false),
     }
 }
 
@@ -96,6 +129,7 @@ impl SliceSession {
     /// Update screen input/start/UI callbacks before deciding whether to advance gameplay.
     pub(super) fn dispatch_saved_ui(&mut self, world: &mut GameWorld) -> Result<(), VmError> {
         let host = self.vm.host_mut();
+        let capture_keys = host.prepare_input_rebind();
         // Process one queued key edge per UI tick. Combining Cancel/Up/Accept
         // loses their order across screen transitions. Suppress held state for
         // keys still waiting in the queue so it cannot overtake those edges.
@@ -104,7 +138,11 @@ impl SliceSession {
         } else {
             Some(host.ui_key_edges.remove(0))
         };
-        let mut held = host.pressed_keys.clone();
+        let mut held = if capture_keys {
+            Default::default()
+        } else {
+            host.pressed_keys.clone()
+        };
         for pending in &host.ui_key_edges {
             held.remove(if pending == "BackTab" { "Tab" } else { pending });
         }
@@ -113,7 +151,11 @@ impl SliceSession {
             input.next = false;
             input.previous = true;
         }
-        input.pressed_keys = next_key.into_iter().collect();
+        input.pressed_keys = if capture_keys {
+            Vec::new()
+        } else {
+            next_key.into_iter().collect()
+        };
         input.pointer_events = std::mem::take(&mut host.ui_pointer_edges);
         input.pointer = host.ui_pointer;
         input.pointer_down = host.ui_pointer_down;
@@ -136,6 +178,7 @@ impl SliceSession {
                     screen: host.ui.active_screen().into(),
                     widget: String::new(),
                     name,
+                    value: None,
                 }),
         );
         let frame = host.frame_count.saturating_add(1);

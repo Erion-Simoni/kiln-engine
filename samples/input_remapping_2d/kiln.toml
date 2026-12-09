@@ -1,0 +1,91 @@
+id="input-remapping-2d"
+name="Persistent input remapping"
+version="0.1.0"
+features=[]
+[window]
+width=320
+height=240
+[scenes.main]
+id="main"
+name="Remap actions independently of game saves"
+script="scripts/main.ks"
+nested_scenes=[]
+[[scenes.main.entities]]
+id="hero"
+name="Fire action moves this marker"
+components=[{type="Transform",x=40.0,y=100.0,rotation=0.0,scale=1.0},{type="Sprite",color=[0.0,0.0,1.0,1.0],width=8.0,height=8.0,layer=1.0}]
+[[scenes.main.entities]]
+id="ready"
+name="Green when the remapped action works"
+components=[{type="Transform",x=160.0,y=210.0,rotation=0.0,scale=1.0},{type="Sprite",color=[1.0,0.0,0.0,1.0],width=32.0,height=32.0,layer=1.0}]
+[[scenes.main.entities]]
+id="ui"
+name="Remapping settings controller"
+components=[{type="Transform",x=0.0,y=0.0,rotation=0.0,scale=1.0},{type="Script",path="scripts/ui.ks",properties={}}]
+[action_map.actions.fire]
+id="fire"
+name="Fire"
+bindings=[{binding_type={Key="Space"}},{binding_type={GamepadButton=0}}]
+[ui]
+reference_size=[320.0,240.0]
+initial_screen="settings"
+pause_screen="settings"
+[ui.screens.settings]
+name="Input settings"
+pause_game=false
+modal=true
+allow_cancel=true
+default_focus="rebind"
+[[ui.screens.settings.widgets]]
+id="background"
+kind="Panel"
+color=[0.04,0.05,0.09,1.0]
+layout={offset=[0.0,0.0],size=[320.0,240.0]}
+[[ui.screens.settings.widgets]]
+id="binding"
+kind="Label"
+text="Space"
+font_size=16.0
+layout={offset=[10.0,5.0],size=[300.0,24.0]}
+[[ui.screens.settings.widgets]]
+id="status"
+kind="Label"
+text="idle"
+font_size=12.0
+layout={offset=[10.0,30.0],size=[300.0,20.0]}
+[[ui.screens.settings.widgets]]
+id="rebind"
+kind="Button"
+text="REMAP FIRE"
+layout={offset=[20.0,55.0],size=[280.0,30.0]}
+[[ui.screens.settings.widgets]]
+id="reset"
+kind="Button"
+text="RESTORE DEFAULTS"
+layout={offset=[20.0,95.0],size=[280.0,30.0]}
+[[ui.screens.settings.widgets]]
+id="cancel"
+kind="Button"
+text="CANCEL CAPTURE"
+layout={offset=[20.0,135.0],size=[280.0,30.0]}
+[[ui.screens.settings.widgets]]
+id="play"
+kind="Button"
+text="PLAY"
+layout={offset=[20.0,175.0],size=[280.0,30.0]}
+[[ui.screens.settings.widgets]]
+id="error"
+kind="Label"
+text=""
+font_size=8.0
+layout={offset=[10.0,210.0],size=[300.0,24.0]}
+[ui.screens.hud]
+name="Gameplay"
+pause_game=false
+modal=false
+[[ui.screens.hud.widgets]]
+id="settings"
+kind="Label"
+text="ESC: SETTINGS"
+font_size=12.0
+layout={offset=[10.0,10.0],size=[140.0,30.0]}

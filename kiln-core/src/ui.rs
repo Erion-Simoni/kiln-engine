@@ -66,6 +66,81 @@ pub enum UiKind {
     Label,
     #[default]
     Button,
+    Slider,
+    Toggle,
+}
+
+impl UiKind {
+    /// Widgets participating in focus, navigation and pointer interaction.
+    pub fn interactive(self) -> bool {
+        matches!(self, Self::Button | Self::Slider | Self::Toggle)
+    }
+}
+
+/// Authored numeric control; input snaps to steps anchored at minimum.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UiSlider {
+    pub minimum: f64,
+    pub maximum: f64,
+    pub step: f64,
+    pub value: f64,
+}
+impl Default for UiSlider {
+    fn default() -> Self {
+        Self {
+            minimum: 0.0,
+            maximum: 1.0,
+            step: 0.1,
+            value: 0.0,
+        }
+    }
+}
+impl UiSlider {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+    /// Validate bounded finite parameters before authoring/runtime publication.
+    pub fn validate(&self) -> Result<(), String> {
+        if [self.minimum, self.maximum, self.value]
+            .iter()
+            .any(|v| !v.is_finite() || v.abs() > 1_000_000.0)
+            || !self.step.is_finite()
+            || !(0.000001..=1_000_000.0).contains(&self.step)
+            || self.minimum >= self.maximum
+            || !(self.minimum..=self.maximum).contains(&self.value)
+        {
+            return Err("Slider requires finite ordered bounds, an in-range value and positive bounded step".into());
+        }
+        Ok(())
+    }
+    /// Quantize an input while preserving both range endpoints.
+    pub fn snap(&self, value: f64) -> f64 {
+        if value <= self.minimum {
+            return self.minimum;
+        }
+        if value >= self.maximum {
+            return self.maximum;
+        }
+        (self.minimum + ((value - self.minimum) / self.step).round() * self.step)
+            .clamp(self.minimum, self.maximum)
+    }
+    /// Adjacent step of a validated range, including a partial final endpoint.
+    pub fn stepped(&self, forward: bool) -> f64 {
+        let ratio = (self.value - self.minimum) / self.step;
+        let nearest = ratio.round();
+        let aligned = if (ratio - nearest).abs() <= (ratio.abs() * f64::EPSILON * 4.0).max(1e-9) {
+            nearest
+        } else {
+            ratio
+        };
+        let step = if forward {
+            aligned.floor() + 1.0
+        } else {
+            aligned.ceil() - 1.0
+        };
+        (self.minimum + step * self.step).clamp(self.minimum, self.maximum)
+    }
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -106,6 +181,9 @@ pub struct UiWidget {
     /// Empty means screen root. Children are clipped by all ancestors.
     pub parent: String,
     pub kind: UiKind,
+    #[serde(skip_serializing_if = "UiSlider::is_default")]
+    pub slider: UiSlider,
+    pub checked: bool,
     pub layout: UiLayout,
     pub visible: bool,
     pub enabled: bool,
@@ -131,6 +209,8 @@ impl Default for UiWidget {
             id: String::new(),
             parent: String::new(),
             kind: UiKind::Button,
+            slider: UiSlider::default(),
+            checked: false,
             layout: UiLayout::default(),
             visible: true,
             enabled: true,
@@ -182,7 +262,7 @@ impl UiDocument {
                 && !screen
                     .widgets
                     .iter()
-                    .any(|w| w.id == screen.default_focus && w.kind == UiKind::Button)
+                    .any(|w| w.id == screen.default_focus && w.kind.interactive())
             {
                 return Err(format!("Invalid default focus in '{id}'"));
             }
@@ -192,12 +272,16 @@ impl UiDocument {
                 .widgets
                 .iter()
                 .map(|w| {
-                    usize::from(w.kind != UiKind::Label)
-                        + if w.kind == UiKind::Panel {
-                            0
-                        } else {
-                            w.text.chars().count() * if w.font.is_empty() { 21 } else { 1 }
-                        }
+                    (match w.kind {
+                        UiKind::Slider => 3,
+                        UiKind::Toggle => 2,
+                        UiKind::Label => 0,
+                        _ => 1,
+                    }) + if w.kind == UiKind::Panel {
+                        0
+                    } else {
+                        w.text.chars().count() * if w.font.is_empty() { 21 } else { 1 }
+                    }
                 })
                 .sum();
             if cost > MAX_UI_QUADS {
@@ -219,6 +303,14 @@ impl UiDocument {
         w: &UiWidget,
     ) -> Result<(), String> {
         let bad = || format!("Invalid UI widget '{}' in '{screen_id}'", w.id);
+        w.slider
+            .validate()
+            .map_err(|error| format!("{}: {error}", bad()))?;
+        if matches!(w.kind, UiKind::Slider | UiKind::Toggle) && w.action != UiAction::Event {
+            return Err(
+                "Slider/Toggle controls emit value events; screen actions require buttons".into(),
+            );
+        }
         if w.text.chars().count() > 4096
             || !w.font_size.is_finite()
             || !(1.0..=256.0).contains(&w.font_size)
@@ -267,7 +359,7 @@ impl UiDocument {
                 || !screen
                     .widgets
                     .iter()
-                    .any(|w| w.id == *target && w.kind == UiKind::Button)
+                    .any(|w| w.id == *target && w.kind.interactive())
             {
                 return Err(format!("Invalid navigation on '{}'", w.id));
             }

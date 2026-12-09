@@ -215,6 +215,7 @@ impl SliceHost {
                 if preferences.version != crate::preferences::PREFERENCES_VERSION {
                     return Err("Unsupported player preferences version".into());
                 }
+                preferences.validate()?;
                 Ok(preferences)
             }
         });
@@ -259,6 +260,8 @@ impl SliceHost {
         Ok(())
     }
     pub(super) fn swap_game_services(&mut self, other: &mut Self) {
+        std::mem::swap(&mut self.action_map, &mut other.action_map);
+        std::mem::swap(&mut self.input_remap, &mut other.input_remap);
         std::mem::swap(&mut self.storage, &mut other.storage);
         std::mem::swap(&mut self.platform_audio, &mut other.platform_audio);
         std::mem::swap(&mut self.storage_events, &mut other.storage_events);
@@ -529,6 +532,7 @@ impl SliceSession {
             candidate.vm.host_mut().storage = Some(storage);
             candidate.vm.host_mut().preferences = self.vm.host().preferences.clone();
             candidate.vm.host_mut().preference_fault = self.vm.host().preference_fault.clone();
+            candidate.vm.host_mut().input_remap.suppressed = self.vm.host().pressed_keys.clone();
             #[cfg(feature = "audio")]
             std::mem::swap(
                 &mut self.vm.host_mut().audio,
@@ -617,5 +621,6 @@ impl SliceSession {
         next.vm.host_mut().storage = self.vm.host().storage.clone();
         next.vm.host_mut().preferences = self.vm.host().preferences.clone();
         next.vm.host_mut().preference_fault = self.vm.host().preference_fault.clone();
+        next.vm.host_mut().input_remap.suppressed = self.vm.host().pressed_keys.clone();
     }
 }

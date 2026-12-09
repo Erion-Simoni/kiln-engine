@@ -5,14 +5,22 @@ impl UiLayoutEditorState {
         let font_ids: Vec<_> = doc.fonts.keys().cloned().collect();
         let screens: Vec<_> = doc.screens.keys().cloned().collect();
         let Some(screen) = doc.screens.get_mut(&self.selected_screen) else {
+            self.slider_draft = None;
             return;
         };
         let ids: Vec<_> = screen.widgets.iter().map(|w| w.id.clone()).collect();
+        let focus_ids: Vec<_> = screen
+            .widgets
+            .iter()
+            .filter(|w| w.kind.interactive())
+            .map(|w| w.id.clone())
+            .collect();
         let Some(index) = screen
             .widgets
             .iter()
             .position(|w| w.id == self.selected_widget)
         else {
+            self.slider_draft = None;
             return;
         };
         let w = &mut screen.widgets[index];
@@ -102,12 +110,85 @@ impl UiLayoutEditorState {
             }
             ui.horizontal(|ui| {
                 ui.label("Background");
-                ui.color_edit_button_rgba_unmultiplied(&mut w.color);
+                edit_color(ui, &mut w.color);
                 ui.label("Text");
-                ui.color_edit_button_rgba_unmultiplied(&mut w.text_color);
+                edit_color(ui, &mut w.text_color);
                 ui.label("Focus");
-                ui.color_edit_button_rgba_unmultiplied(&mut w.focus_color);
+                edit_color(ui, &mut w.focus_color);
             });
+            if w.kind == UiKind::Slider {
+                let reset = self.slider_draft.as_ref().is_none_or(|draft| {
+                    draft.screen != self.selected_screen
+                        || draft.widget != w.id
+                        || draft.baseline != w.slider
+                });
+                if reset {
+                    self.slider_draft = Some(SliderDraft {
+                        screen: self.selected_screen.clone(),
+                        widget: w.id.clone(),
+                        baseline: w.slider.clone(),
+                        value: w.slider.clone(),
+                        error: None,
+                    });
+                }
+                let draft = self.slider_draft.as_mut().unwrap();
+                ui.label("Slider draft: Apply commits range, step and value together");
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(
+                        egui::DragValue::new(&mut draft.value.minimum)
+                            .prefix("Min ")
+                            .range(-1_000_000.0..=1_000_000.0),
+                    );
+                    ui.add(
+                        egui::DragValue::new(&mut draft.value.maximum)
+                            .prefix("Max ")
+                            .range(-1_000_000.0..=1_000_000.0),
+                    );
+                    ui.add(
+                        egui::DragValue::new(&mut draft.value.step)
+                            .prefix("Step ")
+                            .speed(0.01)
+                            .range(0.000001..=1_000_000.0),
+                    );
+                    ui.add(
+                        egui::DragValue::new(&mut draft.value.value)
+                            .prefix("Value ")
+                            .speed(0.01)
+                            .range(-1_000_000.0..=1_000_000.0),
+                    );
+                });
+                let mut cancel = false;
+                ui.horizontal(|ui| {
+                    if ui.button("Apply Slider").clicked() {
+                        match draft.value.validate() {
+                            Ok(()) => {
+                                w.slider = draft.value.clone();
+                                draft.baseline = w.slider.clone();
+                                draft.error = None;
+                            }
+                            Err(error) => draft.error = Some(error),
+                        }
+                    }
+                    cancel = ui.button("Cancel Slider Edit").clicked();
+                });
+                if let Some(error) = &draft.error {
+                    ui.colored_label(egui::Color32::YELLOW, error);
+                }
+                if cancel {
+                    self.slider_draft = None;
+                }
+            } else {
+                self.slider_draft = None;
+            }
+            if w.kind == UiKind::Toggle {
+                ui.checkbox(&mut w.checked, "Initially checked");
+            }
+            if matches!(w.kind, UiKind::Slider | UiKind::Toggle) {
+                ui.horizontal(|ui| {
+                    ui.label("Value-change event (blank uses widget ID)");
+                    ui.text_edit_singleline(&mut w.event);
+                });
+            }
             if w.kind == UiKind::Button {
                 ui.horizontal(|ui| {
                     ui.label("Script event (blank uses widget ID)");
@@ -149,6 +230,8 @@ impl UiLayoutEditorState {
                         }
                     }
                 });
+            }
+            if w.kind.interactive() {
                 ui.collapsing("Explicit focus links (automatic when empty)", |ui| {
                     for direction in ["up", "down", "left", "right", "next", "previous"] {
                         let mut target = w.navigation.get(direction).cloned().unwrap_or_default();
@@ -156,7 +239,7 @@ impl UiLayoutEditorState {
                             .selected_text(format!("{direction}: {target}"))
                             .show_ui(ui, |ui| {
                                 ui.selectable_value(&mut target, String::new(), "Automatic");
-                                for id in &ids {
+                                for id in &focus_ids {
                                     ui.selectable_value(&mut target, id.clone(), id);
                                 }
                             });
@@ -185,6 +268,35 @@ impl UiLayoutEditorState {
                 doc.screens.get_mut(&self.selected_screen).unwrap().widgets[index].parent =
                     old_parent;
             }
+        }
+    }
+}
+
+// egui converts the value while painting its sRGB picker, even when untouched.
+// Publish only user edits so merely inspecting a widget preserves exact colors.
+fn edit_color(ui: &mut egui::Ui, color: &mut [f32; 4]) {
+    let mut draft = *color;
+    if ui.color_edit_button_rgba_unmultiplied(&mut draft).changed() {
+        *color = draft;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn painting_color_controls_does_not_rewrite_authored_values() {
+        let ctx = egui::Context::default();
+        let mut colors = [[0.12, 0.18, 0.28, 1.0], [0.25, 0.5, 0.85, 0.7]];
+        let before = colors;
+        for _ in 0..10 {
+            let _ = ctx.run(egui::RawInput::default(), |ctx| {
+                egui::CentralPanel::default().show(ctx, |ui| {
+                    for color in &mut colors {
+                        super::edit_color(ui, color);
+                    }
+                });
+            });
+            assert_eq!(colors, before);
         }
     }
 }

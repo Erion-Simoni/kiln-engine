@@ -1,6 +1,6 @@
 # Saved 2D UI screens
 
-Task 7 has project-backed UI: panels, labels and buttons, responsive anchors,
+Task 7 has project-backed UI: panels, labels, buttons, sliders and toggles, responsive anchors,
 custom fonts, focus/navigation, script events and pausing. Native editor Play,
 the player and browser share layout, state machine, draw quads and general saved
 game/UI restoration. See GAME_SAVING_2D.md for the save contract.
@@ -13,7 +13,7 @@ game/UI restoration. See GAME_SAVING_2D.md for the save contract.
 2. Enter a screen name and click **Add screen**. Choose the global Initial screen
    and Pause screen; optional per-scene initial overrides support levels/HUDs.
    Empty initial screen means no active UI. IDs remain stable across saves.
-3. Add a Panel, Label or Button. Select it in the widget list or on the canvas.
+3. Add a Panel, Label, Button, Slider or Toggle. Select it in the widget list or on the canvas.
    Drag to move, with configurable snapping; edit size, colors, font/alignment,
    visibility and enabled state in Properties. Earlier/Later changes paint order.
 4. Set a Parent and an anchor/pivot preset. Anchors/pivots range from 0 to 1;
@@ -22,7 +22,7 @@ game/UI restoration. See GAME_SAVING_2D.md for the save contract.
    Parent cycles and broken references are rejected.
 5. Buttons can emit an event, Show screen, Back, or Close UI. An optional event
    name replaces the widget ID. Navigation links override automatic directional
-   selection; default focus falls back to the first visible enabled button.
+   selection; default focus falls back to the first visible enabled interactive control.
 6. Use **Undo UI / Redo UI** for UI document edits. These are separate from scene
    histories and the editor's scene Undo shortcut. Removing a widget also removes
    its descendants and repairs focus links; removing a screen repairs references.
@@ -36,6 +36,10 @@ UI input and `ui_event` callbacks continue. Controllers start once, including on
 an initially paused title screen. Capture input also suppresses gameplay axes and
 actions when simulation continues behind a modal screen. Back restores prior
 screen/focus. Escape cannot dismiss a screen with Back allowed disabled.
+
+Slider range/step/value uses an Apply/Cancel draft and one Undo UI. Toggle stores
+Initially checked. See [settings controls](UI_CONTROLS_2D.md) for snapping, input,
+script payloads, independent preferences and legacy save defaults.
 
 ## Fonts
 
@@ -58,12 +62,12 @@ validation conservatively budgets up to 21 quads per bitmap character and one
 per atlas glyph, including hidden widgets. Oversized runtime text changes fail
 without replacing the previous text. Native atlas reloads release old textures.
 Large physical font sizes may soften the fixed-resolution atlas; streaming/SDF
-text, shaping, lists, scrolling, nine-slice styling and richer controls are outside
+text, shaping, lists, scrolling, nine-slice styling and other controls are outside
 this saved-widget checkpoint.
 
 ## Input and scripts
 
-Arrows move focus spatially. Tab/Shift+Tab cycles it; Enter/Space activates.
+Arrows move focus spatially; Left/Right adjusts a focused slider. Tab/Shift+Tab cycles it; Enter/Space activates.
 Mouse/touch activates on release over the captured button, with topmost/clipped
 hit testing. Focus loss cancels capture. Native hosts retain bounded input edges,
 so quick clicks/key taps between fixed ticks survive. Holding an activation key
@@ -98,7 +102,9 @@ if script_phase() == "ui_event" {
 | `ui_close_screen()` | Close UI and clear its back stack |
 | `ui_screen()` | Current active screen ID, or empty |
 | `ui_event_name()` / `ui_event_widget()` / `ui_event_screen()` | Current callback fields; empty outside that callback |
-| `ui_clicked(id)` | Whether that saved widget activated this tick |
+| `ui_clicked(id)` | Whether that widget activated/changed by input this tick |
+| `ui_get_value(id)` / `ui_set_value(id, value)` | Typed Slider/Toggle value access; setters emit no events |
+| `ui_event_value()` | Latest control value for a change event; false otherwise |
 | `ui_set_text(id, value)` | Format a script value for an active-screen widget; false if missing/over budget |
 | `ui_set_visible(id, bool)` / `ui_set_enabled(id, bool)` | Update an active-screen widget; repair focus; false if missing |
 
