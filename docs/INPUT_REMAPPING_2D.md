@@ -1,6 +1,6 @@
 # Persistent input remapping
 
-Use matching **v27** tools and open `samples/input_remapping_2d/kiln.toml`.
+Use matching **v28** tools and open `samples/input_remapping_2d/kiln.toml`.
 The project supplies action defaults; each player can override bindings without
 changing the project or rolling them back by loading a gameplay save.
 

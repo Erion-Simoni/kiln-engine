@@ -146,6 +146,9 @@ impl Project {
         for (id, tileset) in &mut self.tilesets {
             visit(&mut tileset.texture, &format!("tileset:{id}"));
         }
+        for (id, image) in &mut self.ui.images {
+            visit(&mut image.path, &format!("ui-image:{id}"));
+        }
         for (id, font) in &mut self.ui.fonts {
             visit(&mut font.path, &format!("ui-font:{id}"));
         }

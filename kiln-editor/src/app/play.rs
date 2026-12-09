@@ -1,6 +1,49 @@
 //! Play lifecycle, stepping and logical game slots.
 use super::*;
 impl EditorApp {
+    fn install_ui_resources(
+        &mut self,
+        doc: &kiln_core::ui::UiDocument,
+        root: &Path,
+        images: kiln_ui::authored::images::PreparedUiImages,
+    ) {
+        if let Some(gpu) = self.gpu.as_mut() {
+            gpu.scene_view_overlay_renderer.clear_asset_textures();
+            let (fonts, errors) = kiln_ui::authored::UiFonts::load(
+                doc,
+                |path| std::fs::read(root.join(path)).map_err(|e| e.to_string()),
+                |id, size, rgba| {
+                    gpu.scene_view_overlay_renderer
+                        .create_texture_rgba_with_options(
+                            gpu.renderer.device(),
+                            gpu.renderer.queue(),
+                            id,
+                            size,
+                            rgba,
+                            [false, false],
+                        )
+                },
+            );
+            gpu.ui_fonts = fonts;
+            gpu.ui_images = images.upload(|id, size, rgba| {
+                gpu.scene_view_overlay_renderer
+                    .create_texture_srgba_with_options(
+                        gpu.renderer.device(),
+                        gpu.renderer.queue(),
+                        id,
+                        size,
+                        rgba,
+                        self.current_project
+                            .as_ref()
+                            .map(|p| p.texture_options(id))
+                            .unwrap_or([true, false]),
+                    )
+            });
+            for error in errors {
+                self.console_log.push(format!("[ERROR] {error}"));
+            }
+        }
+    }
     /// Start playing the current project's scene.
     ///
     /// The game runs the scene's script against a fresh world, exactly like
@@ -34,28 +77,10 @@ impl EditorApp {
             .map(|gpu| gpu.scene_textures.clone())
             .unwrap_or_default();
         self.audio_editor.stop_preview();
-        if let Some(gpu) = self.gpu.as_mut() {
-            gpu.scene_view_overlay_renderer.clear_asset_textures();
-            let (fonts, errors) = kiln_ui::authored::UiFonts::load(
-                &project.ui,
-                |path| std::fs::read(root.join(path)).map_err(|e| e.to_string()),
-                |id, size, rgba| {
-                    gpu.scene_view_overlay_renderer
-                        .create_texture_rgba_with_options(
-                            gpu.renderer.device(),
-                            gpu.renderer.queue(),
-                            id,
-                            size,
-                            rgba,
-                            [false, false],
-                        )
-                },
-            );
-            gpu.ui_fonts = fonts;
-            for error in errors {
-                self.console_log.push(format!("[ERROR] {error}"));
-            }
-        }
+        let images = kiln_ui::authored::UiImages::prepare(&project.ui, |path| {
+            kiln_ui::authored::images::read_project_file(&root, path)
+        })?;
+        self.install_ui_resources(&project.ui, &root, images);
         let (slice, scene_id, world) = start_play_session(&project, scene_id, &root, &textures)?;
         #[cfg(feature = "audio")]
         let slice = {
@@ -113,6 +138,11 @@ impl EditorApp {
             .as_ref()
             .map(|gpu| gpu.scene_textures.clone())
             .unwrap_or_default();
+        let images = kiln_ui::authored::UiImages::prepare(&project.ui, |path| {
+            kiln_ui::authored::images::read_project_file(root, path)
+        })?;
+        let ui_document = project.ui.clone();
+        let ui_root = root.to_owned();
         let (mut replacement, world) = prepare_play_restart(project, &scene_id, root, &textures)?;
         if let Some(old) = self.play.as_ref() {
             for point in old.slice.source_breakpoints() {
@@ -128,6 +158,7 @@ impl EditorApp {
             }
         }
         self.stop_play();
+        self.install_ui_resources(&ui_document, &ui_root, images);
         #[cfg(feature = "audio")]
         if self
             .current_project

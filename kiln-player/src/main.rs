@@ -208,6 +208,7 @@ struct GpuState {
     /// A second renderer for the screen-space HUD, which uses its own camera.
     hud_sprite_renderer: SpriteRenderer,
     ui_fonts: kiln_ui::authored::UiFonts,
+    ui_images: kiln_ui::authored::UiImages,
 }
 
 /// The player application: owns the world, the camera and the GPU state.
@@ -339,6 +340,7 @@ impl PlayerApp {
             sprite_renderer,
             hud_sprite_renderer,
             ui_fonts: Default::default(),
+            ui_images: Default::default(),
         });
         self.gpu_initialized = true;
     }
@@ -431,6 +433,20 @@ impl PlayerApp {
 
     /// Compile the scene's gameplay script, if it has one.
     fn load_slice(&mut self, game_progress: Option<kiln_runtime::GameProgress>) {
+        let images = match kiln_ui::authored::UiImages::prepare(&self.project.ui, |path| {
+            self.assets
+                .get(path)
+                .cloned()
+                .ok_or_else(|| format!("Missing UI image resource: {path}"))
+        }) {
+            Ok(images) => images,
+            Err(error) => {
+                log::error!("{error}");
+                self.material_error = Some(error);
+                self.slice = None;
+                return;
+            }
+        };
         if let Some(gpu) = &mut self.gpu {
             gpu.hud_sprite_renderer.clear_asset_textures();
             let (fonts, errors) = kiln_ui::authored::UiFonts::load(
@@ -453,6 +469,16 @@ impl PlayerApp {
                 },
             );
             gpu.ui_fonts = fonts;
+            gpu.ui_images = images.upload(|id, size, rgba| {
+                gpu.hud_sprite_renderer.create_texture_srgba_with_options(
+                    gpu.renderer.device(),
+                    gpu.renderer.queue(),
+                    id,
+                    size,
+                    rgba,
+                    self.project.texture_options(id),
+                )
+            });
             for error in errors {
                 log::error!("{error}");
             }
@@ -945,7 +971,7 @@ impl PlayerApp {
         if let Some(error) = &self.material_error {
             if let Some(gpu) = &self.gpu {
                 gpu.window
-                    .set_title(&format!("Kiln material error: {error}"));
+                    .set_title(&format!("Kiln resource error: {error}"));
             }
             self.menu_state = MenuState::Main;
         }
@@ -1153,7 +1179,7 @@ impl PlayerApp {
                     .map(|v| v as f32);
                 let viewport =
                     kiln_ui::authored::UiViewport::new(area, ui.document().reference_size);
-                for q in ui.draw(&gpu.ui_fonts, viewport) {
+                for q in ui.draw_with_images(&gpu.ui_fonts, &gpu.ui_images, viewport) {
                     gpu.hud_sprite_renderer.push_textured(q.texture, q.instance);
                 }
             }

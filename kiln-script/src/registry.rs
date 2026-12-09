@@ -126,6 +126,7 @@ pub const BUILTINS: &[(&str, u32, u32)] = &[
     ("input_rebind_status", 152, 0),
     ("input_reset_bindings", 153, 1),
     ("input_rebind_error", 154, 0),
+    ("ui_set_options", 155, 2),
     ("game_get", 89, 2),
     ("game_set", 90, 2),
     ("save_status", 91, 0),

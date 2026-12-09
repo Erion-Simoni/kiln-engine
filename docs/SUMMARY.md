@@ -36,6 +36,8 @@
 * [Saved 2D UI Screens](UI_AUTHORING_2D.md)
 * [Slider and Toggle Settings](UI_CONTROLS_2D.md)
 * [Persistent Input Remapping](INPUT_REMAPPING_2D.md)
+* [Dropdown Choices and Progress](UI_CHOICES_AND_PROGRESS_2D.md)
+* [Saved UI Images](UI_IMAGES_2D.md)
 
 ## Animation
 

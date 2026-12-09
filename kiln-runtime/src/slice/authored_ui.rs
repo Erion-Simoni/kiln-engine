@@ -83,6 +83,34 @@ impl SliceHost {
                     .map(|e| e.screen.clone())
                     .unwrap_or_default(),
             )),
+            155 => {
+                let id = args[0].as_str().ok_or_else(|| {
+                    VmError::HostCallError("ui_set_options expects a widget ID".into())
+                })?;
+                let Value::Array(entries) = &args[1] else {
+                    return Ok(Value::Bool(false));
+                };
+                if entries.len() > 8 {
+                    return Ok(Value::Bool(false));
+                }
+                let mut options = Vec::new();
+                for entry in entries {
+                    let Value::Array(fields) = entry else {
+                        return Ok(Value::Bool(false));
+                    };
+                    let [Value::Str(id), Value::Str(text), Value::Bool(enabled)] =
+                        fields.as_slice()
+                    else {
+                        return Ok(Value::Bool(false));
+                    };
+                    options.push(kiln_core::ui::UiOption {
+                        id: id.clone(),
+                        text: text.clone(),
+                        enabled: *enabled,
+                    });
+                }
+                Ok(Value::Bool(self.ui.set_options(id, options)))
+            }
             146 => {
                 let key = args[0].as_str().ok_or_else(|| {
                     VmError::HostCallError("ui_get_value expects a widget ID".into())
@@ -95,6 +123,7 @@ impl SliceHost {
                 })?;
                 let value = match &args[1] {
                     Value::Bool(value) => kiln_ui::authored::UiValue::Boolean(*value),
+                    Value::Str(value) => kiln_ui::authored::UiValue::Text(value.clone()),
                     value => {
                         let Some(number) = value.to_f64() else {
                             return Ok(Value::Bool(false));
@@ -105,7 +134,7 @@ impl SliceHost {
                 Ok(Value::Bool(self.ui.set_value(key, value)))
             }
             148 => Ok(control_value(
-                self.ui_event.as_ref().and_then(|event| event.value),
+                self.ui_event.as_ref().and_then(|event| event.value.clone()),
             )),
             _ => Err(VmError::HostCallError("Unknown saved UI builtin".into())),
         }
@@ -116,6 +145,7 @@ fn control_value(value: Option<kiln_ui::authored::UiValue>) -> Value {
     match value {
         Some(kiln_ui::authored::UiValue::Number(value)) => Value::F64(value),
         Some(kiln_ui::authored::UiValue::Boolean(value)) => Value::Bool(value),
+        Some(kiln_ui::authored::UiValue::Text(value)) => Value::Str(value),
         None => Value::Bool(false),
     }
 }

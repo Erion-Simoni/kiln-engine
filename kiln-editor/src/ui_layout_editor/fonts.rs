@@ -71,7 +71,7 @@ impl UiLayoutEditorState {
         doc: &mut UiDocument,
         root: Option<&Path>,
     ) {
-        ui.collapsing("Fonts", |ui| {
+        ui.collapsing("Fonts / Images", |ui| {
             ui.horizontal(|ui| {
                 ui.label("Font ID");
                 ui.text_edit_singleline(&mut self.font_id);
@@ -108,6 +108,7 @@ impl UiLayoutEditorState {
                     }
                 }
             }
+            self.image_resources(ui, doc, root);
         });
     }
     pub(super) fn prepare_fonts(
@@ -120,9 +121,12 @@ impl UiLayoutEditorState {
             .screens
             .values()
             .flat_map(|s| {
-                s.widgets
-                    .iter()
-                    .flat_map(|w| w.text.chars().filter(|c| !c.is_ascii()))
+                s.widgets.iter().flat_map(|w| {
+                    w.text
+                        .chars()
+                        .chain(w.dropdown.options.iter().flat_map(|o| o.text.chars()))
+                        .filter(|c| !c.is_ascii())
+                })
             })
             .collect();
         let stamp = format!("{root:?}{:?}{extras}", doc.fonts);

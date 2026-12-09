@@ -1,8 +1,11 @@
 //! Saved screen authoring. Both UI tabs use this single project-backed model.
+mod choice_controls;
 mod fonts;
+mod images;
 mod inspector;
 use egui::{Color32, Pos2, Rect, Sense, Vec2};
 pub use fonts::import_font;
+pub use images::{import_image, remove_image};
 use kiln_core::{
     ui::{UiDocument, UiKind, UiScreen, UiWidget},
     Project,
@@ -14,6 +17,15 @@ use std::{collections::HashMap, path::Path};
 #[derive(Default)]
 pub struct UiLayoutEditorState {
     slider_draft: Option<SliderDraft>,
+    control_draft: Option<choice_controls::ControlDraft>,
+    image_resource_draft: Option<images::ImageResourceDraft>,
+    image_id: String,
+    image_source: String,
+    image_selected: String,
+    image_stamp: String,
+    image_error: Option<String>,
+    images: kiln_ui::authored::UiImages,
+    image_textures: HashMap<kiln_render::TextureId, egui::TextureHandle>,
     owner: String,
     pub selected_screen: String,
     pub selected_widget: String,
@@ -103,6 +115,11 @@ impl UiLayoutEditorState {
         }
     }
     fn sync(&mut self, project: &Project) {
+        if self.owner != project.id {
+            self.images = Default::default();
+            self.image_textures.clear();
+            self.image_error = None;
+        }
         if self.owner != project.id
             || self
                 .last_document
@@ -113,9 +130,12 @@ impl UiLayoutEditorState {
             self.redo.clear();
             self.edit_base = None;
             self.slider_draft = None;
+            self.control_draft = None;
             self.preview_source = None;
             self.selected_widget.clear();
             self.font_stamp.clear();
+            self.image_stamp.clear();
+            self.image_resource_draft = None;
         }
         self.owner.clone_from(&project.id);
         if !project.ui.screens.contains_key(&self.selected_screen) {
@@ -177,7 +197,7 @@ impl UiLayoutEditorState {
                 ui.checkbox(&mut screen.modal, "Capture input");
                 ui.checkbox(&mut screen.allow_cancel, "Back allowed");
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Add:");
                 for kind in [
                     UiKind::Panel,
@@ -185,6 +205,9 @@ impl UiLayoutEditorState {
                     UiKind::Button,
                     UiKind::Slider,
                     UiKind::Toggle,
+                    UiKind::Dropdown,
+                    UiKind::Progress,
+                    UiKind::Image,
                 ] {
                     if ui.button(format!("{kind:?}")).clicked() {
                         self.selected_widget = add_widget(screen, kind);
@@ -224,8 +247,12 @@ impl UiLayoutEditorState {
         }
         self.inspect(ui, &mut project.ui);
         self.prepare_fonts(ui.ctx(), &project.ui, root);
+        self.prepare_images(ui.ctx(), project, root);
         self.canvas(ui, &mut project.ui);
         if let Err(error) = project.ui.validate() {
+            ui.colored_label(Color32::LIGHT_RED, error);
+        }
+        if let Some(error) = &self.image_error {
             ui.colored_label(Color32::LIGHT_RED, error);
         }
         if let Some(error) = &self.error {
@@ -378,14 +405,21 @@ impl UiLayoutEditorState {
         }
         let painter = ui.painter().with_clip_rect(rect);
         painter.rect_filled(rect, 0.0, color([0.08, 0.08, 0.10, 1.0]));
-        for q in self.preview.draw(&self.fonts, viewport) {
+        for q in self
+            .preview
+            .draw_with_images(&self.fonts, &self.images, viewport)
+        {
             let i = q.instance;
             let r = Rect::from_center_size(
                 Pos2::new(i.position[0], i.position[1]),
                 Vec2::new(i.size[0], i.size[1]),
             );
             let color = color(i.color);
-            if let Some(image) = self.font_images.get(&q.texture) {
+            if let Some(image) = self
+                .image_textures
+                .get(&q.texture)
+                .or_else(|| self.font_images.get(&q.texture))
+            {
                 painter.image(
                     image.id(),
                     r,
@@ -530,8 +564,28 @@ pub fn add_widget(screen: &mut UiScreen, kind: UiKind) -> String {
         w.layout.size = [280.0, 160.0];
         w.color = [0.05, 0.07, 0.12, 0.95];
     }
-    if kind == UiKind::Label {
+    if kind == UiKind::Image {
+        w.text.clear();
+        w.color = [1.0; 4];
+    }
+    if matches!(kind, UiKind::Label | UiKind::Progress | UiKind::Image) {
         w.blocks_pointer = false;
+    }
+    if kind == UiKind::Dropdown {
+        w.text = "Choose...".into();
+        w.dropdown.options = vec![
+            kiln_core::ui::UiOption {
+                id: "option_0".into(),
+                text: "First option".into(),
+                enabled: true,
+            },
+            kiln_core::ui::UiOption {
+                id: "option_1".into(),
+                text: "Second option".into(),
+                enabled: true,
+            },
+        ];
+        w.dropdown.selected = "option_0".into();
     }
     screen.widgets.push(w);
     id

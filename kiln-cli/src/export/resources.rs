@@ -135,6 +135,11 @@ fn resource(root: &Path, path: &str) -> Result<PathBuf> {
     Ok(file)
 }
 pub fn validate(project: &Project, root: &Path) -> Result<()> {
+    kiln_ui::authored::UiImages::prepare(&project.ui, |path| {
+        resource(root, path).map_err(|e| e.to_string())?;
+        kiln_ui::authored::images::read_project_file(root, path)
+    })
+    .map_err(anyhow::Error::msg)?;
     for path in kiln_runtime::materials::texture_paths(project) {
         kiln_assets::decode_png(&fs::read(resource(root, &path)?)?)?;
     }
@@ -196,7 +201,12 @@ pub fn validate(project: &Project, root: &Path) -> Result<()> {
                     .widgets
                     .iter()
                     .filter(|widget| &widget.font == id)
-                    .flat_map(|widget| widget.text.chars())
+                    .flat_map(|widget| {
+                        widget
+                            .text
+                            .chars()
+                            .chain(widget.dropdown.options.iter().flat_map(|o| o.text.chars()))
+                    })
             }));
         kiln_ui::authored::fonts::build_atlas(&fs::read(resource(root, &font.path)?)?, chars)
             .map_err(anyhow::Error::msg)?;

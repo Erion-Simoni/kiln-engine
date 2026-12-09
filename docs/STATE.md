@@ -1,125 +1,135 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current checkpoint: A09 persistent action remapping,
-2026-12-09, following 7b47813 (saved sliders/toggles). The user authorized the next
-substantial connected batch. ADR-0136 records project-default capture/history,
-shared effective bindings, player overrides, feedback and native/browser parity.
-A09 and G2D remain PARTIAL; integrated 3D is gated.
+Branch fix/a01-ci-baseline. Current checkpoint: A09 saved named UI images,
+2026-12-09, following 4b3f0b3 (dropdown/progress inventory/dialogue). The user
+continues to authorize larger connected batches and skipping exhausted/external
+gates. ADR-0138 owns this image/resource/authoring/script/export batch.
+A09/A12/G2D remain PARTIAL; integrated 3D stays gated.
 
 ## Done
 
-- Canonical key aliases, exact Ctrl/Shift/Alt chords, bounded input maps and
-  deterministic finite gamepad-threshold action/axis lookup. Maps allow 256
-  actions, 16 bindings/action, 64-byte keys, matching/nonempty 128-byte IDs.
-  Project parse, Save/Save As and runtime/export refuse invalid candidates.
-- Shared player capture for fresh keys/chords/gamepad buttons. It ignores held
-  openers, modifier-only presses, axes and reserved F5/F9; consumes UI navigation;
-  blocks gameplay through capture and held-key release; supports Escape/pointer
-  Cancel, status/error and completion callbacks even in paused menus. Focus loss,
-  load/scene transition discard transient capture. Attached VM failure returns
-  capture/preferences to the parent. No capture is serialized.
-- Optional input_bindings in version-1 preferences stores complete per-action
-  overrides separately from project defaults and gameplay slots. Legacy fields
-  use defaults; removed actions retain inactive data. Reset preserves other
-  settings. Corrupt/future/invalid/quota/write failures preserve prior live
-  bindings and bytes. Older game saves retain newer preferences; fresh sessions
-  read them. Six registry/host builtins expose capture/label/reset/status/error.
-- Project Input Rebinding now captures fresh modifier-aware events, handles
-  Escape before assignment, supports Undo Bindings/Redo Bindings, collision-free
-  new IDs and owner-scoped history. Capture consumes editor shortcuts and does
-  not change gizmo tools/Quick Actions. Play forwards Ctrl/Alt as well as Shift.
-- Fixed real native-player parity bug exposed by the export replay: it replaced
-  project bindings with hardcoded sample actions every tick (Fire became Z).
-  Removed the private hardcoded map and per-tick replacement; shared compiled
-  project defaults now apply in all hosts. Empty maps define no actions.
-- input_remapping_2d connects authored defaults, capture, error/status, reset and
-  actual action-driven gameplay. Added guide/evidence/README, portable example
-  packaging and CI replay/artifact wiring. Existing UI controls remain intact.
-- Runtime contract v27 requires matching tools/SDKs. Preferences/game saves stay
-  version 1; no dependencies or release published. Full/fonts-only v27 SDKs and
-  native tools built. Prior v26 SDK preserved at a09-remap-prior-web-runtime-v26/;
-  actual old-SDK export refuses before publication.
+- Shared Image widgets and up to 64 named PNG resources/atlas crops on the existing
+  UI document. Contain/Cover/Stretch, tint, optional captions, anchors and parent
+  geometry/UV clipping use shared drawing. Images are decorative; empty slots are
+  blank and low-level missing banks show a visible checker. Old draw API remains.
+- Unique-source preflight/decode before uploads or export publication. Limits:
+  16 MiB encoded/file, 4096/dimension, 64 MiB aggregate unique RGBA8 per bank.
+  Shared crops upload once. Native reads are bounded and refuse observed path
+  escapes/symlinks. Editor/native/browser overlay banks are separate from scene
+  textures/fonts. Bank ownership is replaced on reload; failed preview refresh
+  retains the same project's last valid bank and reports an error.
+- Editor Fonts / Images import, crop Apply/Cancel and widget image/fit Apply/Cancel
+  use whole-document UI history. Invalid drafts preserve authored data and Save
+  excludes drafts. External import validates before copying, refuses conflicting
+  bytes/observed links, retains files on Undo/unregister and guards referenced
+  removal. Shared asset dependency/path rewriting covers image paths/identities.
+- ui_get_value/ui_set_value share strict text resource IDs on the active screen;
+  empty clears, unknown names/wrong types/off-screen IDs refuse. No synthetic
+  input events or arbitrary script paths. Optional snapshot image fields retain
+  swaps across saves and moves; legacy missing fields use authored defaults;
+  invalid/kind-changed restore refuses atomically. Save/preferences stay version 1.
+- Inventory/dialogue example extended in place with potion/map/key icons, changing
+  keeper portrait and HUD badge, using two original tiny PNG fixtures. Scripts
+  connect selected/earned items and dialogue to named swaps. Existing controls,
+  dynamic inventory/progress, gameplay and save behavior remain covered.
+- Native pixel replay exposed double-encoded PNG midtones. Explicit sRGBA artwork
+  uploads now match egui preview/source colors; existing linear RGBA/font upload
+  contracts remain. Optional sRGB mip colors average in linear light with linear
+  alpha. Export/preview font character collection now includes dropdown labels.
+- Runtime v29; no dependency or release. Matching editor/player/CLI and full/
+  fonts-only browser SDKs rebuilt. Prior v28 SDK preserved in
+  target/a09-images-prior-web-runtime-v28/. New guide/evidence, sample provenance,
+  budgets/changelog/plan and CI authoring/pixel/refusal artifact wiring added.
 
 ## Executed validation
 
-- Final locked full workspace: 1,141 Rust tests pass (10 net new). just check,
-  55 Python checks, strict full/fonts-only WASM Clippy/build/preparation and native
-  tools pass. Extra final tests cover paused completion feedback and capture
-  without any modal screen; player/editor rebuilt after affected fixes.
-- Coverage includes aliases/modifiers/bounds, invalid Save/Save As preservation,
-  history, opener/held/quick primary edges, Escape/focus, controller semantics,
-  axis noise, quota/corrupt/legacy data, repeated defaults, old-slot independence,
-  scene transfer and attached VM failure. Initial egui repeat test used a fresh
-  context each frame; persistent context plus a release fixed that harness.
-- Real editor replay passes exact Escape/no edit, Ctrl+J capture, one Undo/exact
-  Redo, new action/history, reopen and actual authored chord gameplay. Runtime
-  capture cancellation and F5/F9 keep newer K preferences with Start count 1.
-  Stop/Save preserves the authored Ctrl+J document and exact source bytes.
-- Native export first failed initial-label assertion: saved/packed defaults were
-  Ctrl+J but runtime snapshot was Z. Hardcoded player replacement identified and
-  fixed. Attempt 2 passes on exact editor-saved source: relocated artifact, hidden
-  authoring copy, unrelated cwd/empty developer-tool PATH, resized pointer input,
-  cancellation, old-slot/new-preference independence, process restart, fresh
-  preferences and reset to authored chord. 4056 green / 256 blue pixels at
-  640x480; HUD text partly covers the marker. New player data directory per run.
-- Both relocated nested browser variants pass touch/pointer/keyboard capture,
-  held opener, Escape, Ctrl+K, semantic gamepad-token capture, software API
-  disconnect, actual F5/F9, old-slot/new-preference independence, fresh settings,
-  reset and quota/corrupt write preservation; no page errors. First browser
-  replay clicked before returning to settings; persisted screen-state waits
-  resolved the harness race. DOM/software API checks do not certify hardware.
-- Existing native/browser menu/audio/controller/preferences/quota/corrupt-save
-  checks pass. Existing slider/toggle native/browser exports pass. Four shared
-  exports (projectile_range and advanced_animation on both backends) pass with
-  original bounds/fade/tree assertions. All GUI tests serial after builds.
-- Suite/build logs target/a09-remap-*.log; receipts/screenshots/snapshots in
-  a09-remap-{editor,native,browser,browser-no-physics}/; old-SDK refusal in
-  a09-remap-sdk-mismatch/; regressions under a09-remap-existing-* and four shared
-  cases under a09-remap-exports/ (all under target/). Contract
-  INPUT_REMAPPING_2D.md, evidence evidence/A09_INPUT_REMAPPING.md. Final docs,
-  syntax/YAML/whitespace pass, all 638 local Markdown targets exist and pinned
-  mdBook 0.4.52 builds. Thirteen live/export/SDK receipts are checked in
-  target/a09-remap-validation.json.
+- Final locked full workspace: 1,170 Rust tests pass (14 new). just check passes
+  after the shared renderer fix; fonts-enabled UI and final editor image suites
+  pass. Strict full/fonts-only WASM Clippy/build/preparation and 55 Python checks
+  pass. Affected tools finish rebuilding before serial isolated GUI replays.
+- Tests cover resource IDs/paths/UVs/count/bounds, bad PNG/dimensions/encoded and
+  aggregate limits with zero uploads, unique-path deduplication, fit/clipping,
+  extreme finite geometry, tint/alpha, passive input, empty/missing bank behavior,
+  strict builtins, real scripts, legacy/invalid JSON and unchanged live state.
+  Editor data tests cover collision-safe import/history, guarded removal, exact
+  save/reopen, asset identity/path moves and observed symlink refusal without
+  outside directory creation. Mip test preserves existing linear behavior.
+- Actual editor PNG import/crop/assignment/fit replay passes Save-before-Apply,
+  Cancel, invalid crop, one Apply/Undo/exact Redo, removal guards/file retention,
+  Add/Undo, painted crop preview and normal save/reopen. The second replay fixes
+  a harness assumption: Redo restores document data, not resource-picker selection.
+  It explicitly reselects the resource and compares exact f32 roundtrips.
+- Exact editor-saved project passes relocated native export with authoring source
+  hidden, unrelated cwd and empty developer-tool PATH. At 640x480, all eight
+  checked icon/portrait/restored pixels match original PNG RGB bytes. Actual F5/F9
+  across fresh processes retains swaps, choices/progress and Start count 1; old
+  disabled/outside/popup/equipment/movement assertions remain. Proof has 4096
+  green / 256 blue pixels. Initial color failure is resolved, not waived.
+- Both relocated nested browser variants pass nine exact image checks, pointer/
+  touch/keyboard/software Gamepad API, dynamic inventory/dialogue, actual F5/F9,
+  Start once and gameplay movement. Proof has 1024 green / 64 blue pixels and no
+  page errors. Missing/corrupt image responses retain error gate/hidden gameplay/
+  unchanged storage; repaired responses recover via Reload -> Ready -> Play.
+  A harness initially expected a disabled button; the established error contract
+  provides Reload game, which is now asserted and exercised instead.
+- Eleven CLI refusals validate specific missing/corrupt/oversized PNG, bad UV,
+  unknown name and actual old v28 SDK errors before publication. Native CI runs
+  five native cases; browser CI runs all and synthesizes an old contract only if
+  no historical SDK exists. Matching resources are checked, not generic failures.
+- Previous dropdown/progress editor and slider/toggle browser regressions pass.
+  The editor replay finishes invalid drafts/history/reopen, actual Play/F5/F9,
+  inventory/dialogue/equipment/movement and authored/source preservation. It
+  exposed a fixed-corner resize assumption and a normal-Quit timeout; the helper
+  now observes the painted border before resizing, verifies width and captures
+  close-timeout screenshots. The final fresh replay passes on attempt 3; no
+  assertions were removed and no new exhausted gate remains.
+- Logs: target/a09-images-*.log. Screenshots/snapshots/results:
+  a09-images-{editor,native,browser,browser-no-physics,refusals}/ under target/.
+  Existing-control regressions use a09-images-choices-editor-final/ and
+  a09-images-controls-browser/. Contract UI_IMAGES_2D.md; checkpoint
+  evidence/A09_UI_IMAGES.md. Seven result receipts are checked in
+  target/a09-images-validation.json. Python/JS syntax, CI YAML, local Markdown
+  links/whitespace and pinned mdBook 0.4.52 build pass. Generated artifacts stay
+  outside Git. Local tests and CI wiring do not establish fresh hosted CI or release acceptance.
 
 ## Remaining acceptance and prior limitations
 
-- A09: all very brief modifier chords between fixed ticks; logical-layout/Meta
-  breadth, analog capture, per-device/multiple-player routing, device glyphs/
-  vibration/dead-zone controls and full hot-plug/touch/hardware acceptance. The
-  input stream is still merged. Project picker captures keyboard chords; player
-  capture also supports gamepad buttons. Physical controllers remain unverified.
-- Images/progress/dropdowns/text entry/lists/tooltips/scrolling/containers/nine-slice/
-  drag-drop/UI animation, font fallback/shaping/RTL/plurals/localization/accessibility
-  and complete inventory/dialogue workflows remain open. Existing slider/toggle
-  snapshot/input/preferences capabilities are retained; A09 is not accepted.
+- Dropdown remains bounded to eight choices. Longer/scrolled lists/containers,
+  tooltips/nine-slice/drag-drop/UI animation, text entry/IME, localization/font
+  fallback/shaping/RTL/plurals/accessibility and full inventory/dialogue content
+  acceptance remain open. Image software support does not accept A09/A12/G2D.
+- Input remains merged: all very brief modifier chords between ticks, Meta/layout
+  breadth, analog capture, per-device/multiplayer routing, glyphs/vibration/
+  dead-zone controls and full touch/hot-plug/physical hardware acceptance remain
+  open. Project picker captures keyboard chords; player also captures buttons.
 - A03 RV01 software contract remains implemented: 64 MiB buffered entry/256 MiB
-  current player payload; streaming has no package ceiling. Immutable mmap backing,
-  power-loss/hostile-filesystem/Windows/performance and HTTP WebArchiveLoader
-  remain open. Local atlas replay resolved on attempt 3; fresh hosted CI and
-  reported Skybridge clip failure remain open. Prior CI-log HTTP403 is one
-  unavailable attempt; do not loop without changed access.
-- A08 complete obstacle-course/general dynamic save-load/hardware/performance
-  acceptance remains open. Logical pairs do not serialize solver caches.
-  Arbitrary spinning/rotating one-way carrying/crushing remain open; one-way
-  policy targets horizontal surfaces and carry queries completed snapshots.
-- A07 full OS authoring/reimport/external rigs/hardware acceptance and A05/A06
-  gaps remain. A04 source widget exhausted three attempts; older general saved
-  physics divergence remains deferred. A03 identity/override/crash-transaction
-  and A02 combined Inspector gates remain deferred. Browser sprite_offscreen/
-  sprite_overflow screenshot timeouts remain blocked, not passed. Do not reset
-  attempt counts merely because a new prompt starts.
+  current player payload, streaming without a package ceiling. Immutable mmap,
+  hostile-filesystem/power-loss/Windows/performance and HTTP WebArchiveLoader
+  remain open. Local atlas resolved on attempt 3; fresh hosted CI and reported
+  Skybridge clip failure remain open. Prior CI-log HTTP403 is one unavailable
+  attempt; do not loop without changed access.
+- A08 obstacle-course/general dynamic save-load/hardware/performance acceptance
+  remains open. Logical pairs do not serialize solver caches; arbitrary spinning,
+  rotating one-way carrying/crushing remain open. One-way policy targets horizontal
+  surfaces and carrying uses completed snapshots.
+- A07 full OS authoring/reimport/external rigs/hardware and A05/A06 gaps remain.
+  A04 source widget exhausted three attempts; older general saved-physics pose
+  divergence remains deferred. A03 identity/override/crash-transaction and A02
+  combined Inspector remain deferred. Browser sprite_offscreen/sprite_overflow
+  timeouts stay blocked, not passed. New prompts do not reset attempt counts.
 - Preserve APIs/history/samples, SDKs/caches/saves/recovery. Controllers assume
   stationary ancestors and one movement owner per body. No G2D sign-off.
 
 ## Next
 
-Continue a connected A09 inventory/dialogue UI batch: images/progress/lists or
-text entry with authored data, script access, validation, save/restart and matching
-native/browser paths. Reuse the saved UI/runtime/preferences foundations; avoid
-parallel widget systems or a disconnected demo. Input device/very-brief-chord and
-localization/accessibility breadth stays visible. Advance independent Phase A
-work when only unavailable/exhausted gates remain, without repeating completed
-batches. A10–A12 and external acceptance remain in ENGINE_COMPLETION_PLAN.md.
+Continue with a connected A09 saved scrolling list/container workflow, reusing
+existing controls, resource banks and typed values. Include authored drafts,
+validation/budgets, clipping/focus/input, scripts, saves and native/browser exports
+in one substantial batch. Text entry/IME and localization/accessibility remain
+separate open breadth. Advance independent Phase A work when only unavailable/
+exhausted gates remain; preserve G2D and old attempt counts. A10-A12 and external
+acceptance remain in ENGINE_COMPLETION_PLAN.md; do not repeat completed image or
+choice batches merely because A09 remains partial.
 
-Master remains edb3aaf after fetch. No master merge/rebase/force push needed.
-Local validation is not fresh hosted-CI or release acceptance.
+Origin/master remained c3bf0c1 at fetch; this branch continues from 4b3f0b3.
+No rebase, force push or master merge was needed for this batch.

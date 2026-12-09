@@ -452,6 +452,7 @@ struct GpuState {
     /// Textures of the open project, uploaded to the scene view renderer.
     scene_textures: SceneTextures,
     ui_fonts: kiln_ui::authored::UiFonts,
+    ui_images: kiln_ui::authored::UiImages,
     /// Post-processing framebuffer for the scene view (separate from main renderer).
     scene_view_post_framebuffer: Option<PostFramebuffer>,
     /// Post-processing pipeline for the scene view.
@@ -761,6 +762,7 @@ impl EditorApp {
             scene_view_overlay_renderer,
             scene_textures: SceneTextures::default(),
             ui_fonts: Default::default(),
+            ui_images: Default::default(),
             scene_view_post_framebuffer,
             scene_view_post_pipeline,
         });
