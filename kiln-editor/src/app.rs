@@ -854,6 +854,10 @@ impl winit::application::ApplicationHandler for EditorApp {
             _ => {}
         }
 
+        // Input capture owns keys already delivered to egui; do not change tools.
+        if self.input_rebind.is_capturing() && matches!(event, WindowEvent::KeyboardInput { .. }) {
+            return;
+        }
         // Gizmo mode keyboard shortcuts (W/E/R like Unity)
         if let WindowEvent::KeyboardInput {
             event:

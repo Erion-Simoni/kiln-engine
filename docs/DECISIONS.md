@@ -3119,3 +3119,40 @@ runtime contract to v26 for new authored kinds and builtins; no dependency or
 game-save schema version change. Verify real settings/preferences scripts and
 native/browser pointer, keyboard, save/load/export paths. Rich text, scrolling,
 localization/accessibility and multi-player/device breadth remain A09 work.
+
+## ADR-0136 — Persistent action remapping and capture on the shared host (2026-12-09)
+
+A09: keep authored ActionMap defaults on the project and optional complete binding
+lists per action in the independent version-1 player-preferences document. Do not
+put preferences or pending capture in gameplay slots. Validate finite axis
+thresholds (0.1..1), bounded actions/bindings/keys and modifiers before publication.
+Overrides for removed actions remain stored but inactive. Legacy preferences
+without input overrides keep project defaults. Failed/corrupt/quota writes retain
+previous live bindings and bytes; expose status/error to the authored settings UI.
+
+Normalize keyboard names in one core helper, enforce modifier chords consistently,
+and use the same effective bindings for button/axis queries and displayed labels.
+Retain signed digital axis behavior; gamepad-axis thresholds apply to finite
+samples. Current input remains a merged single-player stream; no hardware or
+per-device/multiple-player acceptance is inferred.
+
+Add shared script calls for reading a binding label, starting/cancelling a
+keyboard/gamepad-button capture, reading status/error, and resetting an action.
+Capture ignores opening/held inputs, excludes modifier-only/axis noise/reserved
+save keys, cancels on Escape/focus loss/load/scene transition and consumes its
+keyboard/gamepad navigation input. Block gameplay through capture and until held
+captured inputs release. Do not serialize capture or permit old saves to roll
+back current preferences. Attached callbacks share capture/preferences even on
+VM errors. Reset restores authored defaults atomically and preserves other
+preferences/actions.
+
+Remove the native player's hardcoded per-tick action-map replacement; the shared
+compiled project map is authoritative in every host. Repair editor capture
+using fresh key events/modifiers, Cancel before assignment,
+owner-scoped UI history and collision-free action IDs. Keep project authoring
+separate from player overrides. Validate Save/Save As and runtime setup. Exercise
+actual editor authoring/history/reopen, settings scripts, native/browser capture,
+restart/save independence and corruption/failure preservation. Bump runtime to
+v27 for new script builtins; no dependencies or game-save schema change. Analog
+capture, physical controller/device breadth, localization/accessibility remain
+open A09 work.

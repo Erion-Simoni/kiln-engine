@@ -251,6 +251,12 @@ impl EditorApp {
                 if input.modifiers.shift {
                     keys.push("Shift".into());
                 }
+                if input.modifiers.ctrl {
+                    keys.push("Control".into());
+                }
+                if input.modifiers.alt {
+                    keys.push("Alt".into());
+                }
                 keys
             }
         });

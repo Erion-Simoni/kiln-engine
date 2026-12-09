@@ -905,6 +905,18 @@ This completes the first RV08 settings-control software batch, not A09 acceptanc
 Other widgets, remapping/device breadth, localization and accessibility remain
 open. See [guide](UI_CONTROLS_2D.md) and [evidence](evidence/A09_UI_CONTROLS.md).
 
+**Persistent-remapping checkpoint 2026-12-09:** shared effective bindings now
+honor canonical keys, exact modifier chords and finite gamepad thresholds. Player
+capture supports fresh keys/chords and gamepad buttons, consumes navigation,
+blocks held-input leakage and exposes status/error/reset. Version-1 preferences
+store optional overrides independently of game slots; invalid/corrupt/failed writes
+preserve prior valid state. Input default authoring has Escape cancellation,
+Undo/Redo, collision-free IDs and validation before publication. Runtime v27 is
+required; no save schema or dependency change. Full software/replay evidence is
+in [input remapping](INPUT_REMAPPING_2D.md) and its [checkpoint](evidence/A09_INPUT_REMAPPING.md).
+Per-device/multiplayer/analog capture, physical hardware, localization and
+accessibility remain open; this is not A09 acceptance.
+
 ### A10 — Audio, preferences and game persistence
 
 **Status:** PARTIAL. **Depends on:** A04, A09.
@@ -1272,12 +1284,13 @@ The old instruction to restart A01 is superseded by this queue and `STATE.md`.
 Completed software substeps do not accept whole milestones; use STATE.md and
 the linked checkpoint evidence for current executed outcomes.
 
-1. **A09 next settings/input batch:** extend the completed Slider/Toggle workflow
-   with authored remapping/preferences and device/focus feedback, or connected
-   inventory/dialogue controls. Keep authoring, validation, script/value access,
-   save/restart and native/browser export together. Reuse current input/UI
-   foundations; localization/accessibility and remaining widget/device acceptance
-   stay open. Continue A09–A12 in substantial connected batches.
+1. **A09 next connected UI batch:** extend the completed controls and persistent
+   remapping with inventory/dialogue widgets (images/progress/lists or text entry)
+   and their data/script/save workflows. Keep authoring, validation, runtime and
+   native/browser paths together. Reuse existing UI/input foundations;
+   localization/accessibility, analog capture, per-device/multiplayer/device
+   breadth and physical acceptance remain open. Continue A09–A12 in substantial
+   connected batches.
 2. **A01/A03/A07 current-source triage (RV02/RV03):** native atlas source-identity
    and renamed-bake pixel failures now reproduce and pass locally with readiness
    checks. Fresh hosted gates and Skybridge's reported clip failure remain open;

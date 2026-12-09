@@ -13,6 +13,9 @@ pub struct PlayerPreferences {
     pub version: u32,
     #[serde(default)]
     pub audio: Option<AudioMixerSettings>,
+    /// Complete player binding lists; absent actions use project defaults.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub input_bindings: BTreeMap<String, Vec<kiln_core::input::Binding>>,
     #[serde(default)]
     pub values: BTreeMap<String, serde_json::Value>,
 }
@@ -22,12 +25,35 @@ impl Default for PlayerPreferences {
         Self {
             version: PREFERENCES_VERSION,
             audio: None,
+            input_bindings: BTreeMap::new(),
             values: BTreeMap::new(),
         }
     }
 }
 
 impl PlayerPreferences {
+    /// Validate optional input overrides without discarding unknown action IDs.
+    pub fn validate(&self) -> Result<(), String> {
+        if self.version != PREFERENCES_VERSION {
+            return Err("Unsupported preferences version".into());
+        }
+        if self.input_bindings.len() > kiln_core::input::MAX_INPUT_ACTIONS {
+            return Err("Too many input overrides".into());
+        }
+        for (id, bindings) in &self.input_bindings {
+            if id.is_empty()
+                || id.len() > 128
+                || bindings.len() > kiln_core::input::MAX_ACTION_BINDINGS
+            {
+                return Err("Invalid input override".into());
+            }
+            for binding in bindings {
+                binding.validate()?;
+            }
+        }
+        Ok(())
+    }
+
     /// Missing file means first launch; corrupt or newer files are errors.
     pub fn load(dir: &Path) -> Result<Self, String> {
         let bytes = match fs::read(dir.join("preferences.json")) {
@@ -41,14 +67,13 @@ impl PlayerPreferences {
         if data.version != PREFERENCES_VERSION {
             return Err(format!("Unsupported preferences version {}", data.version));
         }
+        data.validate()?;
         Ok(data)
     }
 
     /// Write a full temporary document, flush it, then replace the old file.
     pub fn save(&self, dir: &Path) -> Result<(), String> {
-        if self.version != PREFERENCES_VERSION {
-            return Err("Unsupported preferences version".into());
-        }
+        self.validate()?;
         let bytes = serde_json::to_vec_pretty(self).map_err(|error| error.to_string())?;
         fs::create_dir_all(dir).map_err(|error| error.to_string())?;
         let temp = dir.join(format!(

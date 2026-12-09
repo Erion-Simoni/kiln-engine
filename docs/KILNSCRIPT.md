@@ -834,3 +834,14 @@ FK/IK are described in [A07 workflows](A07_ANIMATION_WORKFLOWS.md).
 Soft multi-influence mesh deformation, timed texture crossfades and automatic 1D
 parameter blend trees are now available. See [advanced animation](ADVANCED_ANIMATION_2D.md)
 for authoring, save/restore and the supported bounds.
+
+## Player action remapping
+
+`input_binding(action, index)` reads an effective binding label.
+`input_rebind(action, index)` captures a fresh key/chord or gamepad button;
+`input_rebind_cancel()` cancels. `input_rebind_status()`/`input_rebind_error()`
+report persistence/capture outcomes. `input_reset_bindings(action)` restores
+project defaults for that player. Overrides are independent preferences, so an
+older gameplay save does not replace them. Exact Ctrl/Shift/Alt chords are
+honored by action queries. See [input remapping](INPUT_REMAPPING_2D.md) for limits,
+events, reserved keys, focus/release rules and failure preservation.

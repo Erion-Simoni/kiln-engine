@@ -266,6 +266,10 @@ jobs:
         run: |
           python3 tests/native/ui_controls_smoke.py
           python3 tests/native/ui_controls_export_smoke.py
+      - name: Author input chords and verify persistent remapping in editor/native export
+        run: |
+          python3 tests/native/input_remap_smoke.py
+          python3 tests/native/input_remap_export_smoke.py
       - name: Author joint drafts and save through combined-course trigger removal
         run: |
           python3 tests/native/physics_course_smoke.py
@@ -348,6 +352,15 @@ jobs:
             target/a09-controls-native/*.log
             target/a09-controls-native/player/*.png
             target/a09-controls-native/player/*.log
+            target/a09-remap-editor/*.json
+            target/a09-remap-editor/editor/*.png
+            target/a09-remap-editor/editor/*.log
+            target/a09-remap-editor/reopened/*.png
+            target/a09-remap-editor/reopened/*.log
+            target/a09-remap-native/*.json
+            target/a09-remap-native/*.log
+            target/a09-remap-native/player/*.png
+            target/a09-remap-native/player/*.log
             target/task7-native-evidence/
             target/task7-editor-evidence/
             target/task8-export-evidence/
@@ -618,6 +631,10 @@ jobs:
         run: |
           node tests/web/ui_controls.cjs target/debug/web-runtime
           WEB_CONTROLS_EVIDENCE=target/a09-controls-browser-no-physics node tests/web/ui_controls.cjs target/web-no-physics-runtime
+      - name: Verify persistent keyboard/controller remapping and failed preference writes
+        run: |
+          node tests/web/input_remap.cjs target/debug/web-runtime
+          WEB_REMAP_EVIDENCE=target/a09-remap-browser-no-physics node tests/web/input_remap.cjs target/web-no-physics-runtime
       - name: Save and reload active trigger overlaps in the relocated browser game
         run: node tests/web/contact_save.cjs target/debug/web-runtime
       - name: Save through the combined platform course and checkpoint removal
@@ -655,6 +672,10 @@ jobs:
             target/a09-controls-browser*/*.log
             target/a09-controls-browser*/*.png
             target/a09-controls-browser*/failure.txt
+            target/a09-remap-browser*/*.json
+            target/a09-remap-browser*/*.log
+            target/a09-remap-browser*/*.png
+            target/a09-remap-browser*/failure.txt
             target/task7-web-evidence/
             target/task8-browser-export-evidence/
             target/a03-atlas-recipe/result.json

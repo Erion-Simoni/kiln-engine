@@ -35,6 +35,7 @@
 * [2D Audio Authoring and Player Settings](AUDIO_AUTHORING_2D.md)
 * [Saved 2D UI Screens](UI_AUTHORING_2D.md)
 * [Slider and Toggle Settings](UI_CONTROLS_2D.md)
+* [Persistent Input Remapping](INPUT_REMAPPING_2D.md)
 
 ## Animation
 

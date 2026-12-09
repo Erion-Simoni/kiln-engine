@@ -1,6 +1,6 @@
 # Saved settings controls
 
-Open `kiln.toml` in matching **v26** tools. Set Move speed to **90**, toggle
+Open `kiln.toml` in matching **v27** tools. Set Move speed to **90**, toggle
 **Blue hero**, then choose **Play**. The marker turns green and arrows move the
 blue hero at the selected speed. Escape reopens settings.
 

@@ -9,6 +9,10 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Added
 
+- Persistent keyboard/chord and gamepad-button remapping with capture feedback,
+  reset, preferences and old-save independence across native/browser hosts.
+  Input defaults now have editor capture cancellation and Undo/Redo history.
+
 - Saved Slider/Toggle authoring, typed value callbacks, bounded drag/keyboard
   input, preferences and legacy-compatible dynamic UI saves. Settings sample
   connects values to gameplay in native and browser runtimes.
@@ -19,6 +23,11 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 - Contribution guide and structured bug/feature reports.
 
 ### Fixed
+
+- Native player no longer replaces project bindings with hardcoded sample actions.
+- Action lookup honors modifier chords and finite gamepad thresholds consistently;
+  captured keys do not also activate gameplay or editor shortcuts/tools. Failed
+  preference writes preserve bindings, and invalid input refuses publication.
 
 - Inspecting UI colors preserves exact authored values. Slider Apply/Cancel
   stages a whole range/value edit and Undo restores it together; invalid UI
@@ -43,8 +52,8 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Compatibility and limitations
 
-- The current checked feature checkpoint uses runtime contract **v26**; use
-  matching editor/exporter/player/browser tools. New authored kinds/builtins require
+- The current checked feature checkpoint uses runtime contract **v27**; use
+  matching editor/exporter/player/browser tools. New input-remapping builtins require
   a matching runtime. Gameplay save version stays 1 with optional control fields.
 - G2D remains open. General exact dynamic-physics restoration, physical reference
   hardware and independent developer acceptance remain incomplete. Existing 3D

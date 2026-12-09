@@ -24,6 +24,7 @@ impl SliceHost {
         }
     }
     pub fn reset_ui_input(&mut self) {
+        self.cancel_input_rebind();
         self.ui.reset_input();
         self.ui_key_edges.clear();
         self.ui_pointer_edges.clear();
@@ -128,6 +129,7 @@ impl SliceSession {
     /// Update screen input/start/UI callbacks before deciding whether to advance gameplay.
     pub(super) fn dispatch_saved_ui(&mut self, world: &mut GameWorld) -> Result<(), VmError> {
         let host = self.vm.host_mut();
+        let capture_keys = host.prepare_input_rebind();
         // Process one queued key edge per UI tick. Combining Cancel/Up/Accept
         // loses their order across screen transitions. Suppress held state for
         // keys still waiting in the queue so it cannot overtake those edges.
@@ -136,7 +138,11 @@ impl SliceSession {
         } else {
             Some(host.ui_key_edges.remove(0))
         };
-        let mut held = host.pressed_keys.clone();
+        let mut held = if capture_keys {
+            Default::default()
+        } else {
+            host.pressed_keys.clone()
+        };
         for pending in &host.ui_key_edges {
             held.remove(if pending == "BackTab" { "Tab" } else { pending });
         }
@@ -145,7 +151,11 @@ impl SliceSession {
             input.next = false;
             input.previous = true;
         }
-        input.pressed_keys = next_key.into_iter().collect();
+        input.pressed_keys = if capture_keys {
+            Vec::new()
+        } else {
+            next_key.into_iter().collect()
+        };
         input.pointer_events = std::mem::take(&mut host.ui_pointer_edges);
         input.pointer = host.ui_pointer;
         input.pointer_down = host.ui_pointer_down;

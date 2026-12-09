@@ -1,6 +1,6 @@
 # Saved sliders and toggles
 
-Open `samples/settings_controls_2d/kiln.toml` with matching **v26** editor,
+Open `samples/settings_controls_2d/kiln.toml` with matching **v27** editor,
 exporter, player and prepared browser runtime. This checkpoint extends the
 [shared saved UI](UI_AUTHORING_2D.md), using its layout, fonts, clipping, navigation,
 script callbacks and game saves. No additional widget library is required.
@@ -65,7 +65,8 @@ restores leave the current runtime untouched. Pointer captures and held input
 are never serialized. Runtime contract advances to v26 because authored kinds
 and script builtins changed; v25 SDKs must be rebuilt before export.
 
-See [executed evidence](evidence/A09_UI_CONTROLS.md). Dropdowns, text entry,
+See [executed evidence](evidence/A09_UI_CONTROLS.md). [Persistent remapping](INPUT_REMAPPING_2D.md) extends these settings foundations.
+Dropdowns, text entry,
 progress/images/lists/tooltips, scrolling/containers, localization/shaping/RTL,
 accessibility and complete multiplayer/device input acceptance remain open.
 Software-input replay does not certify physical controllers, touch hardware or

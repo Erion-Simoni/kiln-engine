@@ -14,6 +14,7 @@ mod authored_ui;
 mod camera_effects;
 mod character;
 mod game_save;
+mod input_actions;
 mod live_debug;
 mod pending_tick;
 mod platformer;
@@ -383,6 +384,7 @@ pub struct SliceHost {
     ui_buttons: Vec<(String, f64, f64, f64, f64)>,
     /// Input action map for get_action/get_action_axis builtins.
     action_map: kiln_input::ActionMap,
+    input_remap: input_actions::RebindState,
     /// Localization data for translating string keys.
     localization: Option<kiln_ui::Localization>,
     /// Directory where save slots are written.
@@ -430,12 +432,7 @@ impl std::fmt::Debug for SliceHost {
 
 impl SliceHost {
     fn normalized_key(key: &str) -> String {
-        let candidate = key.strip_prefix("Key").unwrap_or(key);
-        if candidate.len() == 1 && candidate.as_bytes()[0].is_ascii_alphabetic() {
-            candidate.to_ascii_lowercase()
-        } else {
-            key.to_owned()
-        }
+        kiln_core::input::normalized_key(key)
     }
     /// A host with the given facts.
     pub fn new(facts: SliceFacts) -> Self {
@@ -470,6 +467,7 @@ impl SliceHost {
             ui_widgets: HashMap::new(),
             ui_buttons: Vec::new(),
             action_map: kiln_input::ActionMap::new(),
+            input_remap: Default::default(),
             localization: None,
             save_dir: None,
             storage: None,
@@ -534,8 +532,12 @@ impl SliceHost {
     }
 
     /// Set the input action map (called by the host before each step).
-    pub fn set_action_map(&mut self, action_map: kiln_input::ActionMap) {
+    pub fn set_action_map(&mut self, action_map: kiln_input::ActionMap) -> bool {
+        if action_map.validate().is_err() {
+            return false;
+        }
         self.action_map = action_map;
+        true
     }
 
     /// Set the localization data (called by the host before each step).
@@ -619,6 +621,7 @@ impl SliceHost {
         &mut self,
         candidate: crate::preferences::PlayerPreferences,
     ) -> Result<(), VmError> {
+        candidate.validate().map_err(VmError::HostCallError)?;
         if let Some(error) = &self.preference_fault {
             return Err(VmError::HostCallError(format!(
                 "Preferences unchanged: {error}"
@@ -740,70 +743,6 @@ impl SliceHost {
         self.pressed_keys = keys.iter().map(|key| Self::normalized_key(key)).collect();
     }
 
-    /// Check if an action is currently pressed by checking its key bindings.
-    fn is_action_pressed(&self, name: &str) -> bool {
-        let Some(action) = self.action_map.get_action(name) else {
-            return false;
-        };
-        action
-            .bindings
-            .iter()
-            .any(|binding| match &binding.binding_type {
-                kiln_input::BindingType::Key(key) => {
-                    self.pressed_keys.contains(&Self::normalized_key(key))
-                }
-                kiln_input::BindingType::GamepadButton(btn) => {
-                    self.pressed_keys.contains(&format!("GamepadBtn{}", btn))
-                }
-                kiln_input::BindingType::GamepadAxis { .. } => false,
-            })
-    }
-
-    /// Get the axis value for an action (-1 to 1).
-    fn get_action_axis(&self, name: &str) -> f64 {
-        let Some(action) = self.action_map.get_action(name) else {
-            return 0.0;
-        };
-        // Simple axis: check if any binding maps to a negative/positive direction.
-        let mut value = 0.0;
-        for binding in &action.bindings {
-            match &binding.binding_type {
-                kiln_input::BindingType::Key(key) => {
-                    if self.pressed_keys.contains(&Self::normalized_key(key)) {
-                        // Map common keys to axis directions
-                        match key.as_str() {
-                            "KeyA" | "ArrowLeft" | "a" | "A" => value -= 1.0,
-                            "KeyD" | "ArrowRight" | "d" | "D" => value += 1.0,
-                            "KeyS" | "ArrowDown" | "s" | "S" => value -= 1.0,
-                            "KeyW" | "ArrowUp" | "w" | "W" => value += 1.0,
-                            _ => {}
-                        }
-                    }
-                }
-                kiln_input::BindingType::GamepadAxis { axis, threshold } => {
-                    // Gamepad axis values are tracked in pressed_keys as
-                    // "GamepadAxis{axis}:{value}" when the absolute value
-                    // exceeds the threshold.
-                    let key = format!("GamepadAxis{}", axis);
-                    if let Some(val_str) = self.pressed_keys.iter().find(|k| k.starts_with(&key)) {
-                        if let Some(val) = val_str
-                            .strip_prefix(&format!("GamepadAxis{}:", axis))
-                            .and_then(|v| v.parse::<f64>().ok())
-                        {
-                            if val.abs() >= *threshold as f64 {
-                                value += val.signum();
-                            }
-                        }
-                    }
-                }
-                kiln_input::BindingType::GamepadButton(_) => {
-                    // Gamepad buttons don't contribute to axis values
-                }
-            }
-        }
-        value.clamp(-1.0, 1.0)
-    }
-
     fn call_host_impl(&mut self, func_id: u32, args: &[Value]) -> Result<Value, VmError> {
         if func_id >= 56 {
             if let Some((name, _, argc)) = BUILTINS.iter().find(|(_, id, _)| *id == func_id) {
@@ -818,6 +757,7 @@ impl SliceHost {
             return self.call_platform_audio(func_id, args);
         }
         match func_id {
+            149..=154 => self.call_input_actions(func_id, args),
             // Core builtins (0-16)
             0 => {
                 log::info!(
@@ -1786,6 +1726,7 @@ impl SliceSession {
         scene_id: &str,
         read: impl Fn(&str) -> Result<String, String>,
     ) -> Result<Self, String> {
+        project.action_map.validate()?;
         fn compile_resource(
             path: &str,
             project: &kiln_core::Project,

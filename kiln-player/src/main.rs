@@ -29,7 +29,6 @@ use winit::window::Window;
 
 #[cfg(feature = "gamepad")]
 use kiln_input::GamepadManager;
-use kiln_input::{Action, ActionMap, Binding, BindingType};
 
 /// The current state of the player application.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -157,40 +156,6 @@ fn main() -> Result<()> {
     Ok(())
 }
 
-/// Build a default action map with common keyboard/gamepad bindings.
-fn default_action_map() -> ActionMap {
-    let mut map = ActionMap::new();
-    map.add_action(
-        Action::new("jump", "Jump")
-            .with_binding(Binding::new(BindingType::Key("Space".to_string()))),
-    );
-    map.add_action(
-        Action::new("fire", "Fire")
-            .with_binding(Binding::new(BindingType::Key("KeyZ".to_string()))),
-    );
-    map.add_action(
-        Action::new("interact", "Interact")
-            .with_binding(Binding::new(BindingType::Key("KeyE".to_string()))),
-    );
-    map.add_action(
-        Action::new("left", "Move Left")
-            .with_binding(Binding::new(BindingType::Key("KeyA".to_string()))),
-    );
-    map.add_action(
-        Action::new("right", "Move Right")
-            .with_binding(Binding::new(BindingType::Key("KeyD".to_string()))),
-    );
-    map.add_action(
-        Action::new("up", "Move Up")
-            .with_binding(Binding::new(BindingType::Key("KeyW".to_string()))),
-    );
-    map.add_action(
-        Action::new("down", "Move Down")
-            .with_binding(Binding::new(BindingType::Key("KeyS".to_string()))),
-    );
-    map
-}
-
 /// UI widget types that can be rendered by UiRenderer.
 #[derive(Debug, Clone)]
 enum UiWidget {
@@ -275,8 +240,6 @@ struct PlayerApp {
     mouse_y: f64,
     /// Whether the left mouse button is currently pressed.
     mouse_pressed: bool,
-    /// Input action mapping for get_action/get_action_axis builtins.
-    action_map: ActionMap,
     /// Gamepad manager for hot-plug and state polling (gamepad feature only).
     #[cfg(feature = "gamepad")]
     gamepad_manager: Option<GamepadManager>,
@@ -333,7 +296,6 @@ impl PlayerApp {
             mouse_x: 0.0,
             mouse_y: 0.0,
             mouse_pressed: false,
-            action_map: default_action_map(),
             #[cfg(feature = "gamepad")]
             gamepad_manager: GamepadManager::new().ok(),
             held: Vec::new(),
@@ -809,7 +771,6 @@ impl PlayerApp {
         let world = &mut self.world;
         let slice = &mut self.slice;
         let ui_commands = &mut self.ui_commands;
-        let action_map = &mut self.action_map;
         let pressed_keys = &mut self.pressed_keys;
         let ui_widgets = &mut self.ui_widgets;
         let camera = &mut self.camera;
@@ -848,8 +809,6 @@ impl PlayerApp {
                 slice
                     .host_mut()
                     .set_mouse_state(mouse_x, mouse_y, mouse_pressed);
-                // Pass action map for get_action/get_action_axis builtins.
-                slice.host_mut().set_action_map(action_map.clone());
                 // Pass pressed keys for get_action/get_action_axis builtins.
                 slice.host_mut().set_pressed_keys(pressed_keys);
                 // Pass save directory for save_game/load_game builtins.
