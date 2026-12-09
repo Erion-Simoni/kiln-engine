@@ -113,7 +113,11 @@ impl UiLayoutEditorState {
                 });
             }
             ui.horizontal(|ui| {
-                ui.label("Background");
+                ui.label(if w.kind == UiKind::Image {
+                    "Tint"
+                } else {
+                    "Background"
+                });
                 edit_color(ui, &mut w.color);
                 ui.label("Text");
                 edit_color(ui, &mut w.text_color);

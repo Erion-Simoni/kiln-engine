@@ -256,10 +256,31 @@ class Editor:
     def enlarge(self):
         if self.large:
             return
-        self.command('mousemove', '--window', self.window, 365, 512, 'mousedown', '1')
+        width, height, pixels = self.frame()
+        header = floating_title_bar(width, height, pixels)
+        if header is None:
+            raise RuntimeError('Cannot identify floating panel before resizing')
+        # New content can widen a dock before its resize event is processed.
+        # Observe its painted frame instead of clicking the old default corner.
+        right = header[1]+7
+        bottom, misses = None, 0
+        for y in range(140, min(height-12, 870)):
+            matches = sum(color_matches(pixels[(y*width+x)*3:(y*width+x)*3+3], (35,38,44))
+                          for x in range(right-5, right+1))
+            if matches >= 4:
+                bottom, misses = y, 0
+            elif bottom is not None:
+                misses += 1
+                if misses >= 8:
+                    break
+        if bottom is None:
+            raise RuntimeError('Cannot identify floating panel bottom before resizing')
+        self.command('mousemove', '--window', self.window, right, bottom-1, 'mousedown', '1')
         for x, y in ((500,580),(700,680),(900,770),(1100,850)):
             self.command('mousemove', '--window', self.window, x, y)
         self.command('mouseup', '1')
+        self.wait(lambda: (observed := floating_title_bar(*self.frame())) is not None and observed[1] >= 1080,
+                  description='Observe enlarged floating panel before widget input')
         self.large = True
 
     def paste(self, source):
@@ -288,7 +309,11 @@ class Editor:
         try:
             if not failed and self.process and self.process.poll() is None and self.window is not None:
                 self.panel(18,262)
-                self.process.wait(timeout=10)
+                try:
+                    self.process.wait(timeout=10)
+                except subprocess.TimeoutExpired:
+                    self.shot('normal-close-timeout')
+                    raise
                 if self.process.returncode != 0:
                     raise RuntimeError('Editor normal close failed')
         finally:

@@ -593,3 +593,16 @@ resource identity checks reject stale/foreign views. Current single-view host
 loops retain their existing reusable buffers; no additional frame allocation is
 introduced there. This establishes isolation/correctness, not physical-hardware
 frame-time or memory acceptance. No dependency or resource-budget bypass.
+
+## A09 saved image bounds — 2026-12-09
+
+Named UI PNGs are limited to 64 registrations, 16 MiB encoded per file, 4096 pixels
+per dimension and 64 MiB unique decoded RGBA8 per prepared bank. Multiple atlas
+regions sharing a source count once and upload once. Hosts preflight the entire
+bank before uploading. Each native/browser overlay and editor preview owns its
+bank independently from scene textures and font atlases. Decoder working memory,
+encoded buffers and optional renderer mipmaps are additional; 64 MiB is not a
+process-memory or total-GPU-memory claim. Image fallback counts four quads plus
+optional caption text against the existing 16,384-quad budget. No new frame-time,
+reference hardware or release performance claim follows from the small fixtures.
+See [saved images](UI_IMAGES_2D.md).

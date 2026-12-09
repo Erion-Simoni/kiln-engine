@@ -1,6 +1,6 @@
 # Saved dropdowns and progress bars
 
-Open `samples/inventory_dialogue_2d/kiln.toml` in matching **v28** tools. This
+Open `samples/inventory_dialogue_2d/kiln.toml` in matching **v29** tools. This
 extends the [saved UI](UI_AUTHORING_2D.md) and [value controls](UI_CONTROLS_2D.md)
 with stable inventory/dialogue choices and decorative numeric progress.
 
@@ -93,7 +93,7 @@ modal UI. Escape reopens inventory. Save/reload preserves progress and selection
 
 [Executed evidence](evidence/A09_UI_CHOICES_AND_PROGRESS.md) covers authoring,
 history/reopen, typed scripts, snapshots and exported native/browser flows. This
-is a reusable bounded UI foundation and teaching flow. Images, longer/scrolling
-lists, dropdown search, IME/text entry, localization/accessibility, physical
+is a reusable bounded UI foundation and teaching flow. [Named images](UI_IMAGES_2D.md)
+now extend this example. Longer/scrolling lists, dropdown search, IME/text entry, localization/accessibility, physical
 hardware and complete inventory/dialogue content acceptance remain open. A09 and
 G2D remain partial.

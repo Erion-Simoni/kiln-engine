@@ -145,6 +145,7 @@ struct App {
     scripts: HashMap<String, String>,
     textures: resources::Textures,
     ui_fonts: kiln_ui::authored::UiFonts,
+    ui_images: kiln_ui::authored::UiImages,
     camera_controller: kiln_runtime::camera::CameraController,
     audio: Option<std::rc::Rc<std::cell::RefCell<audio::WebAudio>>>,
     focused: bool,
@@ -304,6 +305,43 @@ impl App {
         for error in font_errors {
             warn!("{error}");
         }
+        let mut image_resources = HashMap::new();
+        for image in project.ui.images.values() {
+            if image_resources.contains_key(&image.path) {
+                continue;
+            }
+            let bytes = fetch_audio_buffer(&format!(
+                "{}/{}",
+                project_path_dir(project_path),
+                image.path
+            ))
+            .await
+            .map_err(|e| format!("UI image fetch ({}): {e:?}", image.path))?;
+            let bytes = js_sys::Uint8Array::new(&bytes);
+            if bytes.length() as usize > kiln_ui::authored::images::MAX_UI_IMAGE_BYTES {
+                return Err(format!("UI image '{}' exceeds 16 MiB", image.path).into());
+            }
+            image_resources.insert(image.path.clone(), bytes.to_vec());
+        }
+        let ui_images = kiln_ui::authored::UiImages::load(
+            &project.ui,
+            |path| {
+                image_resources
+                    .get(path)
+                    .cloned()
+                    .ok_or_else(|| format!("Missing UI image {path}"))
+            },
+            |id, size, rgba| {
+                overlay_renderer.create_texture_srgba_with_options(
+                    renderer.device(),
+                    renderer.queue(),
+                    id,
+                    size,
+                    rgba,
+                    project.texture_options(id),
+                )
+            },
+        )?;
         let mut camera_controller = kiln_runtime::camera::CameraController::default();
         let settings = project.cameras.get(&scene_id).cloned().unwrap_or_default();
         let camera = camera_controller.update(
@@ -328,6 +366,7 @@ impl App {
             scripts,
             textures,
             ui_fonts,
+            ui_images,
             camera_controller,
             audio,
             focused: true,
@@ -603,8 +642,9 @@ impl App {
                 .as_ref()
                 .filter(|s| !s.host_ui().document().screens.is_empty())
             {
-                for quad in slice.host_ui().draw(
+                for quad in slice.host_ui().draw_with_images(
                     &self.ui_fonts,
+                    &self.ui_images,
                     kiln_ui::authored::UiViewport::new(
                         self.viewport(),
                         slice.host_ui().document().reference_size,

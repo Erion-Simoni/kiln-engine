@@ -1327,7 +1327,9 @@ impl EditorApp {
                         [0.0, 0.0, viewport.width as f32, viewport.height as f32],
                         ui_runtime.document().reference_size,
                     );
-                    for quad in ui_runtime.draw(&gpu.ui_fonts, ui_viewport) {
+                    for quad in
+                        ui_runtime.draw_with_images(&gpu.ui_fonts, &gpu.ui_images, ui_viewport)
+                    {
                         gpu.scene_view_overlay_renderer
                             .push_textured(quad.texture, quad.instance);
                     }

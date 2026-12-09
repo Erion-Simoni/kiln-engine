@@ -24,11 +24,23 @@ impl UiRuntime {
             UiKind::Toggle => Some(UiValue::Boolean(w.checked)),
             UiKind::Progress => Some(UiValue::Number(w.progress.value)),
             UiKind::Dropdown => Some(UiValue::Text(w.dropdown.selected.clone())),
+            UiKind::Image => Some(UiValue::Text(w.image.clone())),
             _ => None,
         }
     }
     /// Validate and atomically set a typed value without emitting input events.
     pub fn set_value(&mut self, id: &str, value: UiValue) -> bool {
+        if let UiValue::Text(value) = &value {
+            if self.document.screens.get(&self.active).is_some_and(|s| {
+                s.widgets
+                    .iter()
+                    .any(|w| w.id == id && w.kind == UiKind::Image)
+            }) && !value.is_empty()
+                && !self.document.images.contains_key(value)
+            {
+                return false;
+            }
+        }
         let Some(w) = self
             .document
             .screens
@@ -44,6 +56,7 @@ impl UiRuntime {
                 w.slider.value = w.slider.snap(value)
             }
             (UiKind::Toggle, UiValue::Boolean(value)) => w.checked = value,
+            (UiKind::Image, UiValue::Text(value)) => w.image = value,
             (UiKind::Progress, UiValue::Number(value))
                 if value.is_finite()
                     && (w.progress.minimum..=w.progress.maximum).contains(&value) =>

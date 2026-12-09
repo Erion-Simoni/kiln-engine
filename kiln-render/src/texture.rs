@@ -121,7 +121,93 @@ pub fn create_rgba8_texture_with_options(
     rgba: &[u8],
     mipmaps: bool,
 ) -> (wgpu::Texture, wgpu::TextureView) {
-    let levels = rgba_mip_chain(size, rgba, mipmaps);
+    create_color_texture(device, queue, label, size, rgba, mipmaps, false)
+}
+
+/// Upload sRGB color bytes with linear alpha, keeping data/font uploads unchanged.
+pub fn create_srgba8_texture_with_options(
+    device: &Device,
+    queue: &Queue,
+    label: &str,
+    size: [u32; 2],
+    rgba: &[u8],
+    mipmaps: bool,
+) -> (wgpu::Texture, wgpu::TextureView) {
+    create_color_texture(device, queue, label, size, rgba, mipmaps, true)
+}
+fn srgb_decode(byte: u8) -> f32 {
+    let v = byte as f32 / 255.0;
+    if v <= 0.04045 {
+        v / 12.92
+    } else {
+        ((v + 0.055) / 1.055).powf(2.4)
+    }
+}
+fn srgb_encode(value: f32) -> u8 {
+    let v = if value <= 0.0031308 {
+        value * 12.92
+    } else {
+        1.055 * value.powf(1.0 / 2.4) - 0.055
+    };
+    (v * 255.0).round().clamp(0.0, 255.0) as u8
+}
+fn srgba_mip_chain(size: [u32; 2], rgba: &[u8], enabled: bool) -> Vec<([u32; 2], Vec<u8>)> {
+    let [mut width, mut height] = size;
+    assert!(width > 0 && height > 0);
+    assert_eq!(rgba.len(), width as usize * height as usize * 4);
+    let mut levels = vec![(size, rgba.to_vec())];
+    while enabled && (width > 1 || height > 1) {
+        let w = (width / 2).max(1);
+        let h = (height / 2).max(1);
+        let source = &levels.last().unwrap().1;
+        let mut pixels = vec![0; (w * h * 4) as usize];
+        for y in 0..h {
+            for x in 0..w {
+                let mut sums = [0.0; 4];
+                let mut count = 0;
+                for sy in y * height / h..(y + 1) * height / h {
+                    for sx in x * width / w..(x + 1) * width / w {
+                        for channel in 0..4 {
+                            let byte = source[((sy * width + sx) * 4) as usize + channel];
+                            sums[channel] += if channel == 3 {
+                                byte as f32 / 255.0
+                            } else {
+                                srgb_decode(byte)
+                            };
+                        }
+                        count += 1;
+                    }
+                }
+                for channel in 0..4 {
+                    let mean = sums[channel] / count as f32;
+                    pixels[((y * w + x) * 4) as usize + channel] = if channel == 3 {
+                        (mean * 255.0).round() as u8
+                    } else {
+                        srgb_encode(mean)
+                    };
+                }
+            }
+        }
+        levels.push(([w, h], pixels));
+        width = w;
+        height = h;
+    }
+    levels
+}
+fn create_color_texture(
+    device: &Device,
+    queue: &Queue,
+    label: &str,
+    size: [u32; 2],
+    rgba: &[u8],
+    mipmaps: bool,
+    srgb: bool,
+) -> (wgpu::Texture, wgpu::TextureView) {
+    let levels = if srgb {
+        srgba_mip_chain(size, rgba, mipmaps)
+    } else {
+        rgba_mip_chain(size, rgba, mipmaps)
+    };
     let texture = device.create_texture(&wgpu::TextureDescriptor {
         label: Some(label),
         size: wgpu::Extent3d {
@@ -132,7 +218,11 @@ pub fn create_rgba8_texture_with_options(
         mip_level_count: levels.len() as u32,
         sample_count: 1,
         dimension: wgpu::TextureDimension::D2,
-        format: wgpu::TextureFormat::Rgba8Unorm,
+        format: if srgb {
+            wgpu::TextureFormat::Rgba8UnormSrgb
+        } else {
+            wgpu::TextureFormat::Rgba8Unorm
+        },
         usage: wgpu::TextureUsages::TEXTURE_BINDING | wgpu::TextureUsages::COPY_DST,
         view_formats: &[],
     });
@@ -165,6 +255,15 @@ pub fn create_rgba8_texture_with_options(
 mod tests {
     use super::*;
 
+    #[test]
+    fn srgb_mips_average_linear_light_and_keep_alpha_linear() {
+        let source = [0, 0, 0, 0, 255, 255, 255, 255, 255, 255, 255, 255];
+        let levels = srgba_mip_chain([3, 1], &source, true);
+        assert_eq!(levels[0].1, source);
+        assert_eq!(levels[1], ([1, 1], vec![213, 213, 213, 170]));
+        assert_eq!(rgba_mip_chain([3, 1], &source, true)[1].1, [170; 4]);
+        assert_eq!(srgba_mip_chain([3, 1], &source, false).len(), 1);
+    }
     #[test]
     fn generated_mips_include_odd_edge_texels_and_preserve_constant_alpha() {
         let pixels: Vec<_> = (0..9u8).flat_map(|value| [value, 20, 80, 255]).collect();

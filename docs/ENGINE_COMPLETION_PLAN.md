@@ -930,6 +930,17 @@ See [guide](UI_CHOICES_AND_PROGRESS_2D.md) and [evidence](evidence/A09_UI_CHOICE
 Images, longer/scrolled lists, text entry/IME, localization/accessibility and full
 inventory/dialogue/hardware acceptance remain open; this does not accept A09/A12.
 
+**Named-image checkpoint 2026-12-09:** saved Image widgets now use named PNG
+resources/atlas crops, tint and Contain/Cover/Stretch through shared UI drawing.
+Import/crop/assignment drafts use normal history and persistence; path moves use
+the common dependency walker. Strict text-valued script swaps and optional saved
+IDs retain legacy defaults and refuse invalid restore. Bounded unique-source
+preflight precedes upload/export/startup in editor/native/browser hosts. Existing
+inventory/dialogue gains item icons, portrait swaps and a HUD badge. Runtime v29;
+save/preferences remain version 1. See [guide](UI_IMAGES_2D.md) and
+[evidence](evidence/A09_UI_IMAGES.md). Longer/scrolled lists, text entry/IME,
+localization/accessibility and full A09/A12/G2D acceptance remain open.
+
 ### A10 — Audio, preferences and game persistence
 
 **Status:** PARTIAL. **Depends on:** A04, A09.
@@ -1297,10 +1308,10 @@ The old instruction to restart A01 is superseded by this queue and `STATE.md`.
 Completed software substeps do not accept whole milestones; use STATE.md and
 the linked checkpoint evidence for current executed outcomes.
 
-1. **A09 next connected UI batch:** extend saved controls/choices/progress and
-   persistent remapping with images, longer/scrolled inventory lists or text
-   entry/IME. Keep authored data, validation, scripts, save/restart and exported
-   native/browser workflows together. Reuse existing UI/input foundations;
+1. **A09 next connected UI batch:** add saved scrolling inventory lists/containers
+   on the controls/choices/progress, named-image and persistent-remapping foundation.
+   Keep text entry/IME visible as separate remaining breadth. Include authored
+   data, validation, scripts, save/restart and native/browser exports together. Reuse existing UI/input foundations;
    localization/accessibility, very-brief-chord/analog/per-device/multiplayer/
    device breadth and physical acceptance remain open. Continue A09–A12 in
    substantial connected batches.

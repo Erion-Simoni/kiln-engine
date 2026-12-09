@@ -22,6 +22,8 @@ pub struct WidgetSnapshot {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checked: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub image: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub progress_value: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dropdown_options: Option<Vec<kiln_core::ui::UiOption>>,
@@ -54,6 +56,7 @@ impl UiRuntime {
                                 slider_value: (w.kind == super::UiKind::Slider)
                                     .then_some(w.slider.value),
                                 checked: (w.kind == super::UiKind::Toggle).then_some(w.checked),
+                                image: (w.kind == super::UiKind::Image).then(|| w.image.clone()),
                                 progress_value: (w.kind == super::UiKind::Progress)
                                     .then_some(w.progress.value),
                                 dropdown_options: (w.kind == super::UiKind::Dropdown)
@@ -114,6 +117,12 @@ impl UiRuntime {
                         return Err("Saved slider kind changed".into());
                     }
                     widget.slider.value = value;
+                }
+                if let Some(image) = &saved.image {
+                    if widget.kind != super::UiKind::Image {
+                        return Err("Saved UI image kind changed".into());
+                    }
+                    widget.image = image.clone();
                 }
                 if let Some(value) = saved.progress_value {
                     if widget.kind != super::UiKind::Progress {

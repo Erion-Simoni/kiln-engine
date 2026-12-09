@@ -6,12 +6,20 @@ use kiln_core::ui::{UiDropdown, UiOption, UiProgress};
 enum ControlData {
     Dropdown(UiDropdown),
     Progress(UiProgress),
+    Image {
+        resource: String,
+        fit: kiln_core::ui::UiImageFit,
+    },
 }
 impl ControlData {
     fn read(w: &UiWidget) -> Option<Self> {
         match w.kind {
             UiKind::Dropdown => Some(Self::Dropdown(w.dropdown.clone())),
             UiKind::Progress => Some(Self::Progress(w.progress.clone())),
+            UiKind::Image => Some(Self::Image {
+                resource: w.image.clone(),
+                fit: w.image_fit,
+            }),
             _ => None,
         }
     }
@@ -19,6 +27,10 @@ impl ControlData {
         match self {
             Self::Dropdown(data) => w.dropdown = data.clone(),
             Self::Progress(data) => w.progress = data.clone(),
+            Self::Image { resource, fit } => {
+                w.image = resource.clone();
+                w.image_fit = *fit;
+            }
         }
     }
 }
@@ -53,6 +65,31 @@ impl UiLayoutEditorState {
         }
         let draft = self.control_draft.as_mut().unwrap();
         let name = match &mut draft.value {
+            ControlData::Image { resource, fit } => {
+                ui.label("Image draft: Apply commits resource and fit together");
+                ui.horizontal(|ui| {
+                    egui::ComboBox::from_id_salt(("widget_image", &w.id))
+                        .selected_text(format!("Resource: {resource}"))
+                        .show_ui(ui, |ui| {
+                            ui.selectable_value(resource, String::new(), "Empty");
+                            for id in doc.images.keys() {
+                                ui.selectable_value(resource, id.clone(), id);
+                            }
+                        });
+                    egui::ComboBox::from_id_salt(("widget_image_fit", &w.id))
+                        .selected_text(format!("Fit: {fit:?}"))
+                        .show_ui(ui, |ui| {
+                            for value in [
+                                kiln_core::ui::UiImageFit::Contain,
+                                kiln_core::ui::UiImageFit::Cover,
+                                kiln_core::ui::UiImageFit::Stretch,
+                            ] {
+                                ui.selectable_value(fit, value, format!("{value:?}"));
+                            }
+                        });
+                });
+                "Image"
+            }
             ControlData::Progress(p) => {
                 ui.label("Progress draft: Apply commits bounds and value together");
                 ui.horizontal_wrapped(|ui| {

@@ -12,7 +12,9 @@ use wgpu::util::DeviceExt;
 use wgpu::{Device, Queue};
 
 use crate::camera::Camera;
-use crate::texture::{create_rgba8_texture_with_options, TextureId, FULL_UV};
+use crate::texture::{
+    create_rgba8_texture_with_options, create_srgba8_texture_with_options, TextureId, FULL_UV,
+};
 
 /// Maximum sprites per frame (prevents unbounded allocations).
 pub const MAX_SPRITES: usize = 16_384;
@@ -496,9 +498,37 @@ impl SpriteRenderer {
         rgba: &[u8],
         options: [bool; 2],
     ) -> TextureId {
+        self.create_color_texture(device, queue, label, size, rgba, options, false)
+    }
+    /// Upload sRGB artwork with linear alpha and per-asset filtering/mipmaps.
+    pub fn create_texture_srgba_with_options(
+        &mut self,
+        device: &Device,
+        queue: &Queue,
+        label: &str,
+        size: [u32; 2],
+        rgba: &[u8],
+        options: [bool; 2],
+    ) -> TextureId {
+        self.create_color_texture(device, queue, label, size, rgba, options, true)
+    }
+    #[allow(clippy::too_many_arguments)] // Existing upload options plus an explicit color encoding.
+    fn create_color_texture(
+        &mut self,
+        device: &Device,
+        queue: &Queue,
+        label: &str,
+        size: [u32; 2],
+        rgba: &[u8],
+        options: [bool; 2],
+        srgb: bool,
+    ) -> TextureId {
         let [width, height] = size;
-        let (texture, view) =
-            create_rgba8_texture_with_options(device, queue, label, size, rgba, options[1]);
+        let (texture, view) = if srgb {
+            create_srgba8_texture_with_options(device, queue, label, size, rgba, options[1])
+        } else {
+            create_rgba8_texture_with_options(device, queue, label, size, rgba, options[1])
+        };
         let filter = if options[0] {
             wgpu::FilterMode::Nearest
         } else {

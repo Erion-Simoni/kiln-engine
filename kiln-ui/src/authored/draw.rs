@@ -36,6 +36,15 @@ pub fn clip_quad(mut q: UiQuad, clip: Rect) -> Option<UiQuad> {
 impl UiRuntime {
     /// Draw into physical viewport coordinates, using the same layout as interaction.
     pub fn draw(&self, fonts: &UiFonts, viewport: UiViewport) -> Vec<UiQuad> {
+        self.draw_with_images(fonts, &UiImages::default(), viewport)
+    }
+    /// Draw named images with handles owned by the same overlay renderer.
+    pub fn draw_with_images(
+        &self,
+        fonts: &UiFonts,
+        images: &UiImages,
+        viewport: UiViewport,
+    ) -> Vec<UiQuad> {
         let Some(screen) = self.document.screens.get(&self.active) else {
             return Vec::new();
         };
@@ -47,7 +56,14 @@ impl UiRuntime {
             let w = &screen.widgets[row.index];
             let b = row.bounds;
             let mut quads = Vec::new();
-            if w.kind != UiKind::Label {
+            if w.kind == UiKind::Image {
+                let mut tint = w.color;
+                if !row.enabled {
+                    tint[3] *= 0.4;
+                }
+                quads.extend(images.quads(&w.image, b, w.image_fit, tint));
+            }
+            if !matches!(w.kind, UiKind::Label | UiKind::Image) {
                 let active =
                     self.focus.as_deref() == Some(&w.id) || self.hovered.as_deref() == Some(&w.id);
                 let mut color = if active

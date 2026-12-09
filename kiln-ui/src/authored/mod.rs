@@ -2,8 +2,10 @@
 mod controls;
 mod draw;
 mod dropdown;
+pub mod images;
 pub use controls::UiValue;
 pub use draw::{clip_quad, MAX_UI_QUADS};
+pub use images::UiImages;
 pub mod fonts;
 pub mod layout;
 mod navigation;

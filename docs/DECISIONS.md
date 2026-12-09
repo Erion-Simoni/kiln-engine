@@ -3195,3 +3195,49 @@ relocated native/browser exports of one inventory/dialogue workflow. Runtime v28
 for new kinds/value/builtin; no dependencies, preferences or game-save version
 change. Images, long/scrolled lists, IME/text entry, localization/accessibility and
 full inventory/dialogue content acceptance remain open.
+
+## ADR-0138 — Named saved UI images and bounded resource publication (2026-12-09)
+
+A09: extend UiDocument with up to 64 named PNG resources (relative normal paths,
+normalized nonempty UV rectangles) and a decorative Image widget selecting a
+resource ID, fit (Contain/Cover/Stretch), tint and optional existing caption.
+Empty image means an empty slot. Reuse typed ui_get_value/ui_set_value text IDs;
+registered resources preload so script swaps need no asynchronous upload. Persist
+only optional image IDs in version-1 snapshots, never GPU handles. Invalid refs,
+UVs/types/restores refuse the whole candidate. Keep draw(fonts, viewport) as a
+source-compatible wrapper; hosts use draw_with_images with the owning overlay
+bank. Missing bank entries show a bounded visible placeholder, not white content.
+
+Use the existing image dependency for PNG decode: at most 16 MiB encoded, 4096 per
+axis and 64 MiB aggregate RGBA8 for unique paths in one UI bank. Preflight all
+headers/decodes/references before any upload. Deduplicate the same PNG across
+named UV regions. Native file reads are bounded; browser array-buffer size checks
+precede Rust copies, with HTTP/JS transfer accounting still outside this bank.
+Each overlay owns its textures separately from world/font resources. Rendering
+keeps geometry/UV clipping together; fit arithmetic stays finite for extreme
+normalized crops. No new dependency or global engine image-limit change.
+
+Editor resource import validates the full candidate before file publication,
+never overwrites a different PNG, rejects escaping/symlink destinations and leaves
+copied files when Undo removes a registration. Resource crops and widget selection/
+fit use Apply/Cancel and ordinary UI history. Removing a referenced registration
+refuses; removal never deletes the file. Preview caches definitions/observed file
+metadata, reloads on change and retains its last valid bank on failed reload.
+Play/restart preflight images before replacing the old run/bank. Native/browser
+preparation and CLI validate registered images, even those only scripts reference.
+
+Add UI image paths to the common resource-reference walker for move/delete guards,
+keeping named IDs and saved selections stable across asset moves. Expand the
+existing inventory/dialogue flow with atlas item icons and portrait swaps rather
+than another disconnected demo. Verify model/decode/budget/geometry, import/
+history/collision/refusal/move/save, editor preview/Play and relocated native/
+browser image pixels and F5/F9. Runtime v29; no save/preferences version change.
+Long lists, text entry/IME, accessibility/localization and hardware acceptance
+remain open; no A09/A12/G2D sign-off or release publication is implied.
+
+ADR-0138 replay refinement: UI PNG bytes are treated as sRGB color, uploaded via
+an explicit sRGBA sprite method while existing linear RGBA/font uploads retain
+their contract. The native pixel replay exposed double encoding of midtones with
+the old linear upload. sRGBA mip colors average in linear light; alpha stays
+linear. Editor egui previews already accept unmultiplied sRGBA bytes. Actual
+source-color assertions remain unchanged across native/browser hosts.

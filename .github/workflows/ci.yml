@@ -274,6 +274,11 @@ jobs:
         run: |
           python3 tests/native/ui_choices_smoke.py
           python3 tests/native/ui_choices_export_smoke.py
+      - name: Saved UI image resources, drafts and export refusals
+        run: |
+          python3 tests/native/ui_images_smoke.py
+          KILN_CHOICES_EXPORT_EVIDENCE=target/a09-images-native python3 tests/native/ui_choices_export_smoke.py
+          python3 tests/native/ui_image_refusals.py --native-only
       - name: Author joint drafts and save through combined-course trigger removal
         run: |
           python3 tests/native/physics_course_smoke.py
@@ -370,6 +375,14 @@ jobs:
             target/a09-choices-editor/editor/*.log
             target/a09-choices-editor/reopened/*.png
             target/a09-choices-editor/reopened/*.log
+            target/a09-images-editor/**/*.json
+            target/a09-images-editor/**/*.png
+            target/a09-images-editor/**/*.log
+            target/a09-images-native/**/*.json
+            target/a09-images-native/**/*.png
+            target/a09-images-native/**/*.log
+            target/a09-images-refusals/**/*.log
+            target/a09-images-refusals/result.json
             target/a09-choices-native/*.json
             target/a09-choices-native/*.log
             target/a09-choices-native/player/*.png
@@ -652,6 +665,8 @@ jobs:
         run: |
           node tests/web/ui_choices.cjs target/debug/web-runtime
           WEB_CHOICES_EVIDENCE=target/a09-choices-browser-no-physics node tests/web/ui_choices.cjs target/web-no-physics-runtime
+      - name: Refuse invalid UI images and mismatched image runtimes
+        run: python3 tests/native/ui_image_refusals.py
       - name: Save and reload active trigger overlaps in the relocated browser game
         run: node tests/web/contact_save.cjs target/debug/web-runtime
       - name: Save through the combined platform course and checkpoint removal
@@ -697,6 +712,8 @@ jobs:
             target/a09-choices-browser*/*.log
             target/a09-choices-browser*/*.png
             target/a09-choices-browser*/failure.txt
+            target/a09-images-refusals/**/*.log
+            target/a09-images-refusals/result.json
             target/task7-web-evidence/
             target/task8-browser-export-evidence/
             target/a03-atlas-recipe/result.json

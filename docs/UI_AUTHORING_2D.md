@@ -1,6 +1,6 @@
 # Saved 2D UI screens
 
-Task 7 has project-backed UI: panels, labels, buttons, sliders, toggles, dropdowns and progress bars, responsive anchors,
+Task 7 has project-backed UI: panels, labels, buttons, sliders, toggles, dropdowns, progress bars and images, responsive anchors,
 custom fonts, focus/navigation, script events and pausing. Native editor Play,
 the player and browser share layout, state machine, draw quads and general saved
 game/UI restoration. See GAME_SAVING_2D.md for the save contract.
@@ -13,7 +13,7 @@ game/UI restoration. See GAME_SAVING_2D.md for the save contract.
 2. Enter a screen name and click **Add screen**. Choose the global Initial screen
    and Pause screen; optional per-scene initial overrides support levels/HUDs.
    Empty initial screen means no active UI. IDs remain stable across saves.
-3. Add a Panel, Label, Button, Slider, Toggle, Dropdown or Progress. Select it in the widget list or on the canvas.
+3. Add a Panel, Label, Button, Slider, Toggle, Dropdown, Progress or Image. Select it in the widget list or on the canvas.
    Drag to move, with configurable snapping; edit size, colors, font/alignment,
    visibility and enabled state in Properties. Earlier/Later changes paint order.
 4. Set a Parent and an anchor/pivot preset. Anchors/pivots range from 0 to 1;
@@ -43,6 +43,9 @@ script payloads, independent preferences and legacy save defaults.
 
 [Dropdown choices and progress](UI_CHOICES_AND_PROGRESS_2D.md) add bounded stable
 choices, text-valued events, script-driven bars and dynamic save state.
+
+[Saved images](UI_IMAGES_2D.md) add named PNG regions, fit/tint, script swaps and
+saved image IDs through the same document and history.
 
 ## Fonts
 
@@ -106,7 +109,7 @@ if script_phase() == "ui_event" {
 | `ui_screen()` | Current active screen ID, or empty |
 | `ui_event_name()` / `ui_event_widget()` / `ui_event_screen()` | Current callback fields; empty outside that callback |
 | `ui_clicked(id)` | Whether that widget activated/changed by input this tick |
-| `ui_get_value(id)` / `ui_set_value(id, value)` | Typed numeric/boolean/choice value access; setters emit no events |
+| `ui_get_value(id)` / `ui_set_value(id, value)` | Typed numeric/boolean/choice/image value access; setters emit no events |
 | `ui_event_value()` | Latest control value for a change event; false otherwise |
 | `ui_set_text(id, value)` | Format a script value for an active-screen widget; false if missing/over budget |
 | `ui_set_visible(id, bool)` / `ui_set_enabled(id, bool)` | Update an active-screen widget; repair focus; false if missing |

@@ -7,9 +7,10 @@ impl TabViewer<'_> {
         }
         if let Some(project) = self.current_project.as_mut() {
             let fonts = project.ui.fonts.len();
+            let images = project.ui.images.len();
             self.ui_layout_editor
                 .render(ui, project, self.asset_browser.root());
-            if fonts != project.ui.fonts.len() {
+            if fonts != project.ui.fonts.len() || images != project.ui.images.len() {
                 if let Some(root) = self.asset_browser.root().map(Path::to_path_buf) {
                     self.asset_browser.scan(&root);
                 }

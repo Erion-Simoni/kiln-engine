@@ -16,6 +16,7 @@ if script_phase()=="ui_event" {
  if ui_event_name()=="confirm" && ui_get_value("reply")=="help" {
   game_set("has_key",true);game_set("health",100.0);game_set("revision",game_get("revision",0)+1);
   ui_set_text("message","Key earned. Equip it in inventory.");
+  ui_set_value("portrait","keeper_happy");
  }
  if ui_event_name()=="play" {ui_show_screen("hud");}
 }
@@ -31,6 +32,7 @@ if script_phase()=="update" || script_phase()=="ui_event" {
   ui_set_value("health",game_get("health",40.0));
   let complete=0.0;if game_get("has_key",false) {complete=1.0;}ui_set_value("quest",complete);
   game_set("selected",ui_get_value("item"));
+  ui_set_value("item_icon",ui_get_value("item"));
  }
  state_set("last_screen",ui_screen());
 }

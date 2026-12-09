@@ -15,6 +15,8 @@ pub struct UiDocument {
     pub scene_screens: BTreeMap<String, String>,
     pub screens: BTreeMap<String, UiScreen>,
     pub fonts: BTreeMap<String, UiFont>,
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub images: BTreeMap<String, UiImage>,
 }
 impl Default for UiDocument {
     fn default() -> Self {
@@ -25,6 +27,7 @@ impl Default for UiDocument {
             scene_screens: BTreeMap::new(),
             screens: BTreeMap::new(),
             fonts: BTreeMap::new(),
+            images: BTreeMap::new(),
         }
     }
 }
@@ -70,6 +73,7 @@ pub enum UiKind {
     Toggle,
     Dropdown,
     Progress,
+    Image,
 }
 
 impl UiKind {
@@ -227,6 +231,61 @@ impl UiProgress {
     }
 }
 
+/// Named PNG resource; multiple names may select regions of one file.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UiImage {
+    pub path: String,
+    pub uv: [f32; 4],
+}
+impl Default for UiImage {
+    fn default() -> Self {
+        Self {
+            path: String::new(),
+            uv: [0.0, 0.0, 1.0, 1.0],
+        }
+    }
+}
+impl UiImage {
+    /// Require exported project-relative paths and finite nonempty normalized UVs.
+    pub fn validate(&self) -> Result<(), String> {
+        if self.path.is_empty()
+            || self.path.len() > 1024
+            || self.path.contains(['\\', ':'])
+            || self.path.chars().any(char::is_control)
+            || self
+                .path
+                .split('/')
+                .any(|p| p.is_empty() || p.starts_with('.'))
+        {
+            return Err("UI image requires a normal exported project-relative path".into());
+        }
+        if self
+            .uv
+            .iter()
+            .any(|v| !v.is_finite() || !(0.0..=1.0).contains(v))
+            || self.uv[0] >= self.uv[2]
+            || self.uv[1] >= self.uv[3]
+        {
+            return Err("UI image UV rectangle must be finite, normalized and nonempty".into());
+        }
+        Ok(())
+    }
+}
+/// Fit the cropped source region to the widget while preserving UV clipping.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum UiImageFit {
+    #[default]
+    Contain,
+    Cover,
+    Stretch,
+}
+impl UiImageFit {
+    fn is_default(&self) -> bool {
+        *self == Self::Contain
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum UiAction {
     #[default]
@@ -268,6 +327,10 @@ pub struct UiWidget {
     #[serde(skip_serializing_if = "UiSlider::is_default")]
     pub slider: UiSlider,
     pub checked: bool,
+    #[serde(default, skip_serializing_if = "String::is_empty")]
+    pub image: String,
+    #[serde(default, skip_serializing_if = "UiImageFit::is_default")]
+    pub image_fit: UiImageFit,
     #[serde(skip_serializing_if = "UiDropdown::is_default")]
     pub dropdown: UiDropdown,
     #[serde(skip_serializing_if = "UiProgress::is_default")]
@@ -299,6 +362,8 @@ impl Default for UiWidget {
             kind: UiKind::Button,
             slider: UiSlider::default(),
             checked: false,
+            image: String::new(),
+            image_fit: UiImageFit::Contain,
             dropdown: UiDropdown::default(),
             progress: UiProgress::default(),
             layout: UiLayout::default(),
@@ -331,6 +396,17 @@ impl UiDocument {
         }
         if self.screens.len() > 128 || self.fonts.len() > 16 {
             return Err("UI screen/font limit exceeded".into());
+        }
+        if self.images.len() > 64 {
+            return Err("UI supports at most 64 named images".into());
+        }
+        for (id, image) in &self.images {
+            if id.is_empty() || id.len() > 128 || id.chars().any(char::is_control) {
+                return Err("Invalid UI image ID".into());
+            }
+            image
+                .validate()
+                .map_err(|e| format!("UI image '{id}': {e}"))?;
         }
         for name in [&self.initial_screen, &self.pause_screen]
             .into_iter()
@@ -366,6 +442,7 @@ impl UiDocument {
                         UiKind::Slider => 3,
                         UiKind::Toggle | UiKind::Progress => 2,
                         UiKind::Dropdown => 3 + w.dropdown.options.len(),
+                        UiKind::Image => 4,
                         UiKind::Label => 0,
                         _ => 1,
                     }) + if w.kind == UiKind::Panel {
@@ -407,6 +484,9 @@ impl UiDocument {
         w: &UiWidget,
     ) -> Result<(), String> {
         let bad = || format!("Invalid UI widget '{}' in '{screen_id}'", w.id);
+        if !w.image.is_empty() && !self.images.contains_key(&w.image) {
+            return Err(format!("Missing UI image '{}' on '{}'", w.image, w.id));
+        }
         w.slider
             .validate()
             .map_err(|error| format!("{}: {error}", bad()))?;
@@ -418,7 +498,7 @@ impl UiDocument {
             .map_err(|e| format!("{}: {e}", bad()))?;
         if matches!(
             w.kind,
-            UiKind::Slider | UiKind::Toggle | UiKind::Dropdown | UiKind::Progress
+            UiKind::Slider | UiKind::Toggle | UiKind::Dropdown | UiKind::Progress | UiKind::Image
         ) && w.action != UiAction::Event
         {
             return Err("Value controls use events; screen actions require buttons".into());
