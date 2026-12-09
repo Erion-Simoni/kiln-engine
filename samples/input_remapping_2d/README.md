@@ -1,6 +1,6 @@
 # Persistent action remapping
 
-Open `kiln.toml` in matching **v27** tools. Choose Remap Fire and press a fresh
+Open `kiln.toml` in matching **v28** tools. Choose Remap Fire and press a fresh
 key/chord or gamepad button. Escape or Cancel Capture cancels. Restore Defaults
 restores the authored bindings. Select Play and hold the action: the blue marker
 moves and the proof turns green. Escape reopens settings.

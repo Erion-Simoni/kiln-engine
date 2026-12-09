@@ -9,6 +9,10 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Added
 
+- Authored Dropdown/Progress controls with Apply/Cancel history, stable text IDs,
+  bounded popup input, typed events, dynamic options and save state. The inventory/
+  dialogue example connects consumed items, rewards and equipment to gameplay.
+
 - Persistent keyboard/chord and gamepad-button remapping with capture feedback,
   reset, preferences and old-save independence across native/browser hosts.
   Input defaults now have editor capture cancellation and Undo/Redo history.
@@ -52,9 +56,10 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Compatibility and limitations
 
-- The current checked feature checkpoint uses runtime contract **v27**; use
-  matching editor/exporter/player/browser tools. New input-remapping builtins require
+- The current checked feature checkpoint uses runtime contract **v28**; use
+  matching editor/exporter/player/browser tools. New authored controls/value payloads/options builtin require
   a matching runtime. Gameplay save version stays 1 with optional control fields.
+- Rust `UiValue` includes `Text` and is `Clone` rather than `Copy`.
 - G2D remains open. General exact dynamic-physics restoration, physical reference
   hardware and independent developer acceptance remain incomplete. Existing 3D
   types/preview are scaffolding; they are not an integrated 3D game runtime.

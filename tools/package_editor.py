@@ -263,6 +263,7 @@ def installation_readme(platform):
         'Open examples/contact_save_2d/kiln.toml to save inside a trigger without repeated enter callbacks.\n'
         'Open examples/settings_controls_2d/kiln.toml for saved sliders/toggles and gameplay preferences.\n'
         'Open examples/input_remapping_2d/kiln.toml for persistent keyboard/controller remapping.\n'
+        'Open examples/inventory_dialogue_2d/kiln.toml for saved dropdown choices and progress bars.\n'
         + system +
         'This candidate does not certify physical-device compatibility.\n'
         'Keep all project and third-party license texts; provenance limits are recorded in bundle.json.\n'
@@ -351,6 +352,7 @@ def prepare(args):
         copy_tree(REPO/'samples/contact_save_2d', root/'examples/contact_save_2d')
         copy_tree(REPO/'samples/settings_controls_2d', root/'examples/settings_controls_2d')
         copy_tree(REPO/'samples/input_remapping_2d', root/'examples/input_remapping_2d')
+        copy_tree(REPO/'samples/inventory_dialogue_2d', root/'examples/inventory_dialogue_2d')
         copy_tree(REPO/'samples/materials2d', root/'examples/materials2d')
         copy_file(REPO/'Cargo.lock', root/'Cargo.lock')
         if identity['platform'] == 'linux':

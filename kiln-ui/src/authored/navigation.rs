@@ -31,6 +31,7 @@ impl UiRuntime {
         {
             self.pressed = None;
         }
+        self.repair_dropdown();
     }
     pub(super) fn navigate(&mut self, direction: &str) {
         let Some(screen) = self.document.screens.get(&self.active) else {

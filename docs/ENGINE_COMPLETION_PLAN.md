@@ -917,6 +917,19 @@ in [input remapping](INPUT_REMAPPING_2D.md) and its [checkpoint](evidence/A09_IN
 Per-device/multiplayer/analog capture, physical hardware, localization and
 accessibility remain open; this is not A09 acceptance.
 
+**Choice/progress checkpoint 2026-12-09:** authored Dropdown/Progress now use the
+same saved UI, scripts, renderer and game snapshots. Dropdowns carry up to eight
+stable-ID choices with enabled flags and text events; Progress is a finite
+unsnapped decorative value. Apply/Cancel drafts validate whole candidates and
+commit one Undo. Popups draw/hit above ordinary controls, consume disabled/outside
+clicks, support keyboard/gamepad/touch and keep transient input out of saves.
+Dynamic option replacement preserves surviving IDs or clears removed ones.
+The inventory/dialogue flow consumes a potion, earns/enables/equips a key and
+updates health/quest progress. Runtime v28 is required; game save version stays 1.
+See [guide](UI_CHOICES_AND_PROGRESS_2D.md) and [evidence](evidence/A09_UI_CHOICES_AND_PROGRESS.md).
+Images, longer/scrolled lists, text entry/IME, localization/accessibility and full
+inventory/dialogue/hardware acceptance remain open; this does not accept A09/A12.
+
 ### A10 — Audio, preferences and game persistence
 
 **Status:** PARTIAL. **Depends on:** A04, A09.
@@ -1284,13 +1297,13 @@ The old instruction to restart A01 is superseded by this queue and `STATE.md`.
 Completed software substeps do not accept whole milestones; use STATE.md and
 the linked checkpoint evidence for current executed outcomes.
 
-1. **A09 next connected UI batch:** extend the completed controls and persistent
-   remapping with inventory/dialogue widgets (images/progress/lists or text entry)
-   and their data/script/save workflows. Keep authoring, validation, runtime and
-   native/browser paths together. Reuse existing UI/input foundations;
-   localization/accessibility, analog capture, per-device/multiplayer/device
-   breadth and physical acceptance remain open. Continue A09–A12 in substantial
-   connected batches.
+1. **A09 next connected UI batch:** extend saved controls/choices/progress and
+   persistent remapping with images, longer/scrolled inventory lists or text
+   entry/IME. Keep authored data, validation, scripts, save/restart and exported
+   native/browser workflows together. Reuse existing UI/input foundations;
+   localization/accessibility, very-brief-chord/analog/per-device/multiplayer/
+   device breadth and physical acceptance remain open. Continue A09–A12 in
+   substantial connected batches.
 2. **A01/A03/A07 current-source triage (RV02/RV03):** native atlas source-identity
    and renamed-bake pixel failures now reproduce and pass locally with readiness
    checks. Fresh hosted gates and Skybridge's reported clip failure remain open;

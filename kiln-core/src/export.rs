@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 pub const EXPORT_PROTOCOL: u32 = 1;
 /// Shared language/project/runtime compatibility revision; bump for semantic additions.
-pub const RUNTIME_CONTRACT: &str = "kiln-authoring-v27";
+pub const RUNTIME_CONTRACT: &str = "kiln-authoring-v28";
 /// Resident packed payload budget shared by the current eager native player and exporter.
 pub const MAX_RESIDENT_ARCHIVE_BYTES: u64 = 256 * 1024 * 1024;
 pub const MAX_RECEIPT_BYTES: u64 = 16 * 1024 * 1024;

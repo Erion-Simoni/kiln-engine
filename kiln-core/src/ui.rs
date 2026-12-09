@@ -68,12 +68,17 @@ pub enum UiKind {
     Button,
     Slider,
     Toggle,
+    Dropdown,
+    Progress,
 }
 
 impl UiKind {
     /// Widgets participating in focus, navigation and pointer interaction.
     pub fn interactive(self) -> bool {
-        matches!(self, Self::Button | Self::Slider | Self::Toggle)
+        matches!(
+            self,
+            Self::Button | Self::Slider | Self::Toggle | Self::Dropdown
+        )
     }
 }
 
@@ -143,6 +148,85 @@ impl UiSlider {
     }
 }
 
+/// Bounded stable-ID choice displayed in an authored dropdown.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct UiOption {
+    pub id: String,
+    pub text: String,
+    #[serde(default = "enabled_option")]
+    pub enabled: bool,
+}
+fn enabled_option() -> bool {
+    true
+}
+/// Bounded popup choices; empty selection/options support empty inventories.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UiDropdown {
+    pub options: Vec<UiOption>,
+    pub selected: String,
+}
+impl UiDropdown {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+    /// Validate IDs, labels, resource bounds and stable selected reference.
+    pub fn validate(&self) -> Result<(), String> {
+        if self.options.len() > 8 {
+            return Err("Dropdown supports at most eight options".into());
+        }
+        let mut ids = HashSet::new();
+        for option in &self.options {
+            if option.id.is_empty()
+                || option.id.len() > 128
+                || option.id.chars().any(char::is_control)
+                || !ids.insert(&option.id)
+                || option.text.chars().count() > 256
+            {
+                return Err("Dropdown option ID/label is invalid or duplicated".into());
+            }
+        }
+        if !self.selected.is_empty() && !ids.contains(&self.selected) {
+            return Err("Dropdown selected ID is missing".into());
+        }
+        Ok(())
+    }
+}
+/// Decorative unsnapped numeric progress value.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UiProgress {
+    pub minimum: f64,
+    pub maximum: f64,
+    pub value: f64,
+}
+impl Default for UiProgress {
+    fn default() -> Self {
+        Self {
+            minimum: 0.0,
+            maximum: 1.0,
+            value: 0.0,
+        }
+    }
+}
+impl UiProgress {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+    /// Refuse nonfinite/unordered ranges and values outside bounded endpoints.
+    pub fn validate(&self) -> Result<(), String> {
+        if [self.minimum, self.maximum, self.value]
+            .iter()
+            .any(|v| !v.is_finite() || v.abs() > 1_000_000.0)
+            || self.minimum >= self.maximum
+            || !(self.minimum..=self.maximum).contains(&self.value)
+        {
+            return Err("Progress requires finite ordered bounds and an in-range value".into());
+        }
+        Ok(())
+    }
+}
+
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub enum UiAction {
     #[default]
@@ -184,6 +268,10 @@ pub struct UiWidget {
     #[serde(skip_serializing_if = "UiSlider::is_default")]
     pub slider: UiSlider,
     pub checked: bool,
+    #[serde(skip_serializing_if = "UiDropdown::is_default")]
+    pub dropdown: UiDropdown,
+    #[serde(skip_serializing_if = "UiProgress::is_default")]
+    pub progress: UiProgress,
     pub layout: UiLayout,
     pub visible: bool,
     pub enabled: bool,
@@ -211,6 +299,8 @@ impl Default for UiWidget {
             kind: UiKind::Button,
             slider: UiSlider::default(),
             checked: false,
+            dropdown: UiDropdown::default(),
+            progress: UiProgress::default(),
             layout: UiLayout::default(),
             visible: true,
             enabled: true,
@@ -274,13 +364,27 @@ impl UiDocument {
                 .map(|w| {
                     (match w.kind {
                         UiKind::Slider => 3,
-                        UiKind::Toggle => 2,
+                        UiKind::Toggle | UiKind::Progress => 2,
+                        UiKind::Dropdown => 3 + w.dropdown.options.len(),
                         UiKind::Label => 0,
                         _ => 1,
                     }) + if w.kind == UiKind::Panel {
                         0
                     } else {
-                        w.text.chars().count() * if w.font.is_empty() { 21 } else { 1 }
+                        let choices = if w.kind == UiKind::Dropdown {
+                            let lengths: Vec<_> = w
+                                .dropdown
+                                .options
+                                .iter()
+                                .map(|o| o.text.chars().count())
+                                .collect();
+                            lengths.iter().sum::<usize>()
+                                + lengths.iter().max().copied().unwrap_or(0)
+                                + 1
+                        } else {
+                            0
+                        };
+                        (w.text.chars().count() + choices) * if w.font.is_empty() { 21 } else { 1 }
                     }
                 })
                 .sum();
@@ -306,10 +410,18 @@ impl UiDocument {
         w.slider
             .validate()
             .map_err(|error| format!("{}: {error}", bad()))?;
-        if matches!(w.kind, UiKind::Slider | UiKind::Toggle) && w.action != UiAction::Event {
-            return Err(
-                "Slider/Toggle controls emit value events; screen actions require buttons".into(),
-            );
+        w.progress
+            .validate()
+            .map_err(|e| format!("{}: {e}", bad()))?;
+        w.dropdown
+            .validate()
+            .map_err(|e| format!("{}: {e}", bad()))?;
+        if matches!(
+            w.kind,
+            UiKind::Slider | UiKind::Toggle | UiKind::Dropdown | UiKind::Progress
+        ) && w.action != UiAction::Event
+        {
+            return Err("Value controls use events; screen actions require buttons".into());
         }
         if w.text.chars().count() > 4096
             || !w.font_size.is_finite()

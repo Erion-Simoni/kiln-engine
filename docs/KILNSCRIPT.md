@@ -845,3 +845,13 @@ project defaults for that player. Overrides are independent preferences, so an
 older gameplay save does not replace them. Exact Ctrl/Shift/Alt chords are
 honored by action queries. See [input remapping](INPUT_REMAPPING_2D.md) for limits,
 events, reserved keys, focus/release rules and failure preservation.
+
+## Dropdown and progress values
+
+`ui_get_value(id)`/`ui_set_value(id,value)` also handle Dropdown text IDs and
+Progress numbers. Input selection events carry the stable ID in `ui_event_value()`;
+progress and programmatic setters emit no input events.
+`ui_set_options(id, [[id,label,enabled],...])` atomically replaces bounded choices,
+preserving the selection if its ID survives. Invalid candidates preserve state.
+See [dropdown/progress UI](UI_CHOICES_AND_PROGRESS_2D.md) for draft authoring,
+popup input, limits and dynamic save contracts.

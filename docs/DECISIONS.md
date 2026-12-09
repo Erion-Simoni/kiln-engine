@@ -3156,3 +3156,42 @@ restart/save independence and corruption/failure preservation. Bump runtime to
 v27 for new script builtins; no dependencies or game-save schema change. Analog
 capture, physical controller/device breadth, localization/accessibility remain
 open A09 work.
+
+## ADR-0137 — Authored dropdown choices and progress values (2026-12-09)
+
+A09: extend the existing UiDocument/runtime/editor/native/browser path with
+Dropdown and Progress, not a second widget system. Dropdown options carry stable
+IDs, display text and enabled flags, with at most eight options per control;
+empty selection is allowed. IDs are unique/nonempty <=128 bytes, labels <=256
+characters. Input skips disabled options; typed script assignment may display an
+existing disabled selection. Progress has finite ordered +/-1,000,000 bounds and
+an in-range unsnapped numeric value; it is decorative and never focusable.
+
+Dropdown activation opens a transient viewport-bounded overlay that draws/hits
+above ordinary controls. Pointer/touch release selects one enabled option; outside
+press closes without activating the control underneath. Arrow keys/Home/End
+move the pending option, Enter/Space/gamepad accept commits, Escape/gamepad cancel
+closes without changing screen/value, Tab closes before normal navigation.
+Closed Left/Right selects an adjacent enabled option; held keys do not repeat.
+Focus loss/load/screen changes/hide/disable/option replacement cancel the popup.
+Open popups capture gameplay even on nonmodal screens. No open/highlight/pointer
+state is saved. Full scrolling/list/container behavior remains separate work.
+
+Extend UiValue with text IDs and reuse get/set/event/clicked contracts. Add
+ui_set_options(id, [[id,label,enabled],...]) as a validated atomic candidate update;
+it preserves an existing selected ID or clears a removed one, closes transient
+capture and emits no synthetic change event. Include optional dynamic options,
+selection and progress fields in version-1 snapshots; missing fields retain
+authored defaults and invalid/kind-mismatched restore preserves the current run.
+Budget all popup/closed text/geometry against the existing 16,384-quad ceiling.
+Bake authored option labels through existing font resources; dynamic glyphs use
+the existing Extra characters/fallback contract, not shaping/RTL support.
+
+Editor Progress range/value and Dropdown options/selection are Apply/Cancel drafts
+with whole-document Undo/Redo and Save-before-Apply preservation. Validate full
+candidate UI, including budgets/references, before publishing. Verify exact data,
+input/clipping/disabled/overlay semantics, scripts and save/load plus real editor,
+relocated native/browser exports of one inventory/dialogue workflow. Runtime v28
+for new kinds/value/builtin; no dependencies, preferences or game-save version
+change. Images, long/scrolled lists, IME/text entry, localization/accessibility and
+full inventory/dialogue content acceptance remain open.

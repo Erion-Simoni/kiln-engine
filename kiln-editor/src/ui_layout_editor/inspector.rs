@@ -2,10 +2,12 @@ use super::*;
 use kiln_core::ui::UiAction;
 impl UiLayoutEditorState {
     pub(super) fn inspect(&mut self, ui: &mut egui::Ui, doc: &mut UiDocument) {
+        let validation_doc = doc.clone();
         let font_ids: Vec<_> = doc.fonts.keys().cloned().collect();
         let screens: Vec<_> = doc.screens.keys().cloned().collect();
         let Some(screen) = doc.screens.get_mut(&self.selected_screen) else {
             self.slider_draft = None;
+            self.control_draft = None;
             return;
         };
         let ids: Vec<_> = screen.widgets.iter().map(|w| w.id.clone()).collect();
@@ -21,6 +23,7 @@ impl UiLayoutEditorState {
             .position(|w| w.id == self.selected_widget)
         else {
             self.slider_draft = None;
+            self.control_draft = None;
             return;
         };
         let w = &mut screen.widgets[index];
@@ -88,6 +91,7 @@ impl UiLayoutEditorState {
                 ui.checkbox(&mut w.layout.stretch[1], "Stretch height");
             });
             ui.label("Stretched size adds to parent size; negative values create margins.");
+            self.inspect_choice_control(ui, w, &validation_doc);
             if w.kind != UiKind::Panel {
                 ui.label("Text (newlines supported)");
                 ui.text_edit_multiline(&mut w.text);
@@ -183,7 +187,7 @@ impl UiLayoutEditorState {
             if w.kind == UiKind::Toggle {
                 ui.checkbox(&mut w.checked, "Initially checked");
             }
-            if matches!(w.kind, UiKind::Slider | UiKind::Toggle) {
+            if matches!(w.kind, UiKind::Slider | UiKind::Toggle | UiKind::Dropdown) {
                 ui.horizontal(|ui| {
                     ui.label("Value-change event (blank uses widget ID)");
                     ui.text_edit_singleline(&mut w.event);

@@ -1,11 +1,12 @@
 //! Typed value access and bounded control input on the shared authored runtime.
 use super::*;
 
-/// Value carried by a Slider/Toggle change event.
-#[derive(Debug, Clone, Copy, PartialEq)]
+/// Typed control value, including stable dropdown option IDs.
+#[derive(Debug, Clone, PartialEq)]
 pub enum UiValue {
     Number(f64),
     Boolean(bool),
+    Text(String),
 }
 
 impl UiRuntime {
@@ -21,6 +22,8 @@ impl UiRuntime {
         match w.kind {
             UiKind::Slider => Some(UiValue::Number(w.slider.value)),
             UiKind::Toggle => Some(UiValue::Boolean(w.checked)),
+            UiKind::Progress => Some(UiValue::Number(w.progress.value)),
+            UiKind::Dropdown => Some(UiValue::Text(w.dropdown.selected.clone())),
             _ => None,
         }
     }
@@ -41,11 +44,25 @@ impl UiRuntime {
                 w.slider.value = w.slider.snap(value)
             }
             (UiKind::Toggle, UiValue::Boolean(value)) => w.checked = value,
+            (UiKind::Progress, UiValue::Number(value))
+                if value.is_finite()
+                    && (w.progress.minimum..=w.progress.maximum).contains(&value) =>
+            {
+                w.progress.value = value
+            }
+            (UiKind::Dropdown, UiValue::Text(value))
+                if value.is_empty() || w.dropdown.options.iter().any(|o| o.id == value) =>
+            {
+                w.dropdown.selected = value
+            }
             _ => return false,
+        }
+        if w.kind == UiKind::Dropdown && self.open_dropdown_widget() == Some(id) {
+            self.dismiss_dropdown();
         }
         true
     }
-    fn change(&mut self, id: &str, value: UiValue, events: &mut Vec<UiEvent>) {
+    pub(super) fn change(&mut self, id: &str, value: UiValue, events: &mut Vec<UiEvent>) {
         let before = self.value(id);
         if !self.set_value(id, value) || self.value(id) == before {
             return;
@@ -101,7 +118,11 @@ impl UiRuntime {
         true
     }
     pub(super) fn slider(&self, id: &str) -> bool {
-        matches!(self.value(id), Some(UiValue::Number(_)))
+        self.document.screens.get(&self.active).is_some_and(|s| {
+            s.widgets
+                .iter()
+                .any(|w| w.id == id && w.kind == UiKind::Slider)
+        })
     }
     pub(super) fn drag_slider(
         &mut self,
@@ -131,12 +152,15 @@ impl UiRuntime {
         self.change(id, UiValue::Number(value), events);
     }
     pub(super) fn activate_control(&mut self, id: &str, events: &mut Vec<UiEvent>) -> bool {
+        if self.open_dropdown(id) {
+            return true;
+        }
         match self.value(id) {
             Some(UiValue::Boolean(value)) => {
                 self.change(id, UiValue::Boolean(!value), events);
                 true
             }
-            Some(UiValue::Number(_)) => true,
+            Some(UiValue::Number(_) | UiValue::Text(_)) => true,
             None => false,
         }
     }

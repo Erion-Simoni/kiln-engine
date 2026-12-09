@@ -50,7 +50,9 @@ impl UiRuntime {
             if w.kind != UiKind::Label {
                 let active =
                     self.focus.as_deref() == Some(&w.id) || self.hovered.as_deref() == Some(&w.id);
-                let mut color = if active && matches!(w.kind, UiKind::Button | UiKind::Toggle) {
+                let mut color = if active
+                    && matches!(w.kind, UiKind::Button | UiKind::Toggle | UiKind::Dropdown)
+                {
                     w.focus_color
                 } else {
                     w.color
@@ -107,41 +109,58 @@ impl UiRuntime {
                     color,
                 ));
             }
-            if w.kind != UiKind::Panel && !w.text.is_empty() {
-                let font = fonts.fonts.get(&w.font);
-                let measure = font
-                    .map(|f| f.measure(&w.text, w.font_size))
-                    .unwrap_or_else(|| {
-                        let (x, y) = TextRenderer::new().measure(&w.text, w.font_size);
-                        [x, y]
-                    });
-                let text_start = if w.kind == UiKind::Toggle {
+            if w.kind == UiKind::Progress {
+                let fraction = ((w.progress.value - w.progress.minimum)
+                    / (w.progress.maximum - w.progress.minimum))
+                    as f32;
+                let mut color = w.focus_color;
+                if !row.enabled {
+                    color[3] *= 0.4;
+                }
+                quads.push(UiQuad::rect(b.x, b.y, b.width * fraction, b.height, color));
+            }
+            if w.kind != UiKind::Panel {
+                let label = if w.kind == UiKind::Dropdown {
+                    w.dropdown
+                        .options
+                        .iter()
+                        .find(|o| o.id == w.dropdown.selected)
+                        .map(|o| o.text.as_str())
+                        .unwrap_or(&w.text)
+                } else {
+                    &w.text
+                };
+                let start = if w.kind == UiKind::Toggle {
                     indicator + 12.0
                 } else {
                     0.0
                 };
-                let text_height = if w.kind == UiKind::Slider {
+                let right = if w.kind == UiKind::Dropdown {
+                    b.height.min(b.width) * 0.7
+                } else {
+                    0.0
+                };
+                let height = if w.kind == UiKind::Slider {
                     b.height * 0.6
                 } else {
                     b.height
                 };
-                let origin = [
-                    b.x + text_start + (b.width - text_start - measure[0]) * w.text_align[0],
-                    b.y + (text_height - measure[1]) * w.text_align[1],
-                ];
-                let text = if let Some(font) = font {
-                    font.render(&w.text, origin, w.font_size, w.text_color)
-                } else {
-                    TextRenderer::new()
-                        .render(&w.text, origin[0], origin[1], w.font_size, w.text_color)
-                        .into_iter()
-                        .map(|instance| UiQuad {
-                            texture: TextureId::WHITE,
-                            instance,
-                        })
-                        .collect()
-                };
-                quads.extend(text);
+                quads.extend(text_quads(
+                    fonts,
+                    w,
+                    label,
+                    Rect::new(b.x + start, b.y, (b.width - start - right).max(0.0), height),
+                    w.text_color,
+                ));
+                if w.kind == UiKind::Dropdown {
+                    quads.extend(text_quads(
+                        fonts,
+                        w,
+                        "v",
+                        Rect::new(b.right() - right, b.y, right, b.height),
+                        w.text_color,
+                    ));
+                }
             }
             for mut q in quads.into_iter().filter_map(|q| clip_quad(q, row.clip)) {
                 if out.len() >= MAX_UI_QUADS {
@@ -155,6 +174,86 @@ impl UiRuntime {
                 out.push(q);
             }
         }
+        if let Some(id) = self.open_dropdown_widget() {
+            if let Some(w) = screen.widgets.iter().find(|w| w.id == id) {
+                let rows = self.dropdown_rows();
+                let clip = Rect::new(0.0, 0.0, viewport.logical_size[0], viewport.logical_size[1]);
+                let mut quads = Vec::new();
+                if let (Some((_, first)), Some((_, last))) = (rows.first(), rows.last()) {
+                    quads.push(UiQuad::rect(
+                        first.x - 1.0,
+                        first.y - 1.0,
+                        first.width + 2.0,
+                        last.bottom() - first.y + 2.0,
+                        [0.02, 0.02, 0.03, 1.0],
+                    ));
+                }
+                for (index, bounds) in rows {
+                    let option = &w.dropdown.options[index];
+                    let mut color = if self.dropdown_highlight() == Some(index) && option.enabled {
+                        w.focus_color
+                    } else {
+                        w.color
+                    };
+                    color[3] = 1.0;
+                    let mut text = w.text_color;
+                    if !option.enabled {
+                        text[3] *= 0.4;
+                    }
+                    quads.push(UiQuad::rect(
+                        bounds.x,
+                        bounds.y,
+                        bounds.width,
+                        bounds.height,
+                        color,
+                    ));
+                    quads.extend(text_quads(fonts, w, &option.text, bounds, text));
+                }
+                for mut q in quads.into_iter().filter_map(|q| clip_quad(q, clip)) {
+                    if out.len() >= MAX_UI_QUADS {
+                        return out;
+                    }
+                    q.instance.position = [
+                        viewport.area[0] + q.instance.position[0] * viewport.scale,
+                        viewport.area[1] + q.instance.position[1] * viewport.scale,
+                    ];
+                    q.instance.size = q.instance.size.map(|v| v * viewport.scale);
+                    out.push(q);
+                }
+            }
+        }
         out
     }
+}
+fn text_quads(
+    fonts: &UiFonts,
+    w: &kiln_core::ui::UiWidget,
+    text: &str,
+    bounds: Rect,
+    color: [f32; 4],
+) -> Vec<UiQuad> {
+    let font = fonts.fonts.get(&w.font);
+    let measure = font
+        .map(|f| f.measure(text, w.font_size))
+        .unwrap_or_else(|| TextRenderer::new().measure(text, w.font_size).into());
+    let origin = [
+        bounds.x + (bounds.width - measure[0]) * w.text_align[0],
+        bounds.y + (bounds.height - measure[1]) * w.text_align[1],
+    ];
+    let quads = if let Some(font) = font {
+        font.render(text, origin, w.font_size, color)
+    } else {
+        TextRenderer::new()
+            .render(text, origin[0], origin[1], w.font_size, color)
+            .into_iter()
+            .map(|instance| UiQuad {
+                texture: TextureId::WHITE,
+                instance,
+            })
+            .collect()
+    };
+    quads
+        .into_iter()
+        .filter_map(|q| clip_quad(q, bounds))
+        .collect()
 }

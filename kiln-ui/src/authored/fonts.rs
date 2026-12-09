@@ -132,10 +132,11 @@ impl UiFonts {
                 .extra_chars
                 .chars()
                 .chain(document.screens.values().flat_map(|s| {
-                    s.widgets
-                        .iter()
-                        .filter(|w| w.font == *id)
-                        .flat_map(|w| w.text.chars())
+                    s.widgets.iter().filter(|w| w.font == *id).flat_map(|w| {
+                        w.text
+                            .chars()
+                            .chain(w.dropdown.options.iter().flat_map(|o| o.text.chars()))
+                    })
                 }));
             match read(&asset.path).and_then(|bytes| build_atlas(&bytes, chars)) {
                 Ok(mut atlas) => {

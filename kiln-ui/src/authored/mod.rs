@@ -1,6 +1,7 @@
 //! Saved screens: layout, input, focus and quads shared by all native hosts.
 mod controls;
 mod draw;
+mod dropdown;
 pub use controls::UiValue;
 pub use draw::{clip_quad, MAX_UI_QUADS};
 pub mod fonts;
@@ -77,6 +78,8 @@ pub struct UiRuntime {
     previous: UiInput,
     clicked: Vec<String>,
     logical_size: [f32; 2],
+    dropdown: Option<dropdown::DropdownPopup>,
+    dropdown_block_input: bool,
 }
 
 impl UiRuntime {
@@ -97,6 +100,7 @@ impl UiRuntime {
     }
     /// Discard pointer capture and held edges when a host loses focus.
     pub fn reset_input(&mut self) {
+        self.dismiss_dropdown();
         self.previous = UiInput {
             pointer_down: true,
             up: true,
@@ -133,10 +137,13 @@ impl UiRuntime {
             .is_some_and(|s| s.pause_game)
     }
     pub fn captures_input(&self) -> bool {
-        self.document
-            .screens
-            .get(&self.active)
-            .is_some_and(|s| s.modal)
+        self.dropdown.is_some()
+            || self.dropdown_block_input
+            || self
+                .document
+                .screens
+                .get(&self.active)
+                .is_some_and(|s| s.modal)
     }
     pub fn resolved(&self) -> Vec<ResolvedWidget> {
         self.document
@@ -158,6 +165,7 @@ impl UiRuntime {
                 return Err("UI screen stack limit exceeded".into());
             }
             self.stack.push((self.active.clone(), self.focus.clone()));
+            self.dismiss_dropdown();
             self.active = screen.into();
             self.pressed = None;
             self.hovered = None;
@@ -167,6 +175,7 @@ impl UiRuntime {
         Ok(())
     }
     pub fn close(&mut self) {
+        self.dismiss_dropdown();
         self.active.clear();
         self.stack.clear();
         self.focus = None;
@@ -174,6 +183,7 @@ impl UiRuntime {
         self.hovered = None;
     }
     pub fn back(&mut self) {
+        self.dismiss_dropdown();
         let (screen, focus) = self.stack.pop().unwrap_or_default();
         self.active = screen;
         self.focus = focus;
@@ -227,11 +237,37 @@ impl UiRuntime {
     }
     /// Resolve input every host tick, including while the active screen pauses gameplay.
     pub fn update(&mut self, input: UiInput, size: [f32; 2]) -> Result<Vec<UiEvent>, String> {
+        if size.iter().any(|v| !v.is_finite() || *v <= 0.0) {
+            return Err("UI viewport must have positive finite logical dimensions".into());
+        }
         self.logical_size = size;
         self.clicked.clear();
         self.repair_focus();
         let mut events = Vec::new();
         let edges = UiInput::from_keys(input.pressed_keys.iter().map(String::as_str));
+        if self.dropdown.is_none()
+            && !input.pointer_down
+            && ![
+                input.up,
+                input.down,
+                input.left,
+                input.right,
+                input.next,
+                input.previous,
+                input.accept,
+                input.cancel,
+                input.home,
+                input.end,
+            ]
+            .into_iter()
+            .any(|v| v)
+        {
+            self.dropdown_block_input = false;
+        }
+        if self.dropdown_input(&input, &edges, &mut events) {
+            self.previous = input;
+            return Ok(events);
+        }
         if (input.cancel && !self.previous.cancel) || edges.cancel {
             if self.active.is_empty()
                 || self
@@ -272,16 +308,22 @@ impl UiRuntime {
                 _ => edges.previous,
             };
             if (pressed && !before) || edge {
-                if !self.adjust_slider(direction, &mut events) {
+                if !self.adjust_choice(direction, &mut events)
+                    && !self.adjust_slider(direction, &mut events)
+                {
                     self.navigate(direction);
                 }
                 break;
             }
         }
-        if (input.home && !self.previous.home) || edges.home {
+        if ((input.home && !self.previous.home) || edges.home)
+            && !self.adjust_choice("home", &mut events)
+        {
             self.adjust_slider("home", &mut events);
         }
-        if (input.end && !self.previous.end) || edges.end {
+        if ((input.end && !self.previous.end) || edges.end)
+            && !self.adjust_choice("end", &mut events)
+        {
             self.adjust_slider("end", &mut events);
         }
         let hit = input.pointer.and_then(|point| self.hit(point));

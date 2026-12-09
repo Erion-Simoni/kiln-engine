@@ -21,6 +21,12 @@ pub struct WidgetSnapshot {
     pub slider_value: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub checked: Option<bool>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub progress_value: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dropdown_options: Option<Vec<kiln_core::ui::UiOption>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub dropdown_selected: Option<String>,
 }
 
 impl UiRuntime {
@@ -48,6 +54,12 @@ impl UiRuntime {
                                 slider_value: (w.kind == super::UiKind::Slider)
                                     .then_some(w.slider.value),
                                 checked: (w.kind == super::UiKind::Toggle).then_some(w.checked),
+                                progress_value: (w.kind == super::UiKind::Progress)
+                                    .then_some(w.progress.value),
+                                dropdown_options: (w.kind == super::UiKind::Dropdown)
+                                    .then(|| w.dropdown.options.clone()),
+                                dropdown_selected: (w.kind == super::UiKind::Dropdown)
+                                    .then(|| w.dropdown.selected.clone()),
                             })
                             .collect(),
                     )
@@ -102,6 +114,24 @@ impl UiRuntime {
                         return Err("Saved slider kind changed".into());
                     }
                     widget.slider.value = value;
+                }
+                if let Some(value) = saved.progress_value {
+                    if widget.kind != super::UiKind::Progress {
+                        return Err("Saved progress kind changed".into());
+                    }
+                    widget.progress.value = value;
+                }
+                if let Some(options) = &saved.dropdown_options {
+                    if widget.kind != super::UiKind::Dropdown {
+                        return Err("Saved dropdown kind changed".into());
+                    }
+                    widget.dropdown.options = options.clone();
+                }
+                if let Some(selected) = &saved.dropdown_selected {
+                    if widget.kind != super::UiKind::Dropdown {
+                        return Err("Saved dropdown kind changed".into());
+                    }
+                    widget.dropdown.selected = selected.clone();
                 }
                 if let Some(value) = saved.checked {
                     if widget.kind != super::UiKind::Toggle {

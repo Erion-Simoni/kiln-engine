@@ -1,4 +1,5 @@
 //! Saved screen authoring. Both UI tabs use this single project-backed model.
+mod choice_controls;
 mod fonts;
 mod inspector;
 use egui::{Color32, Pos2, Rect, Sense, Vec2};
@@ -14,6 +15,7 @@ use std::{collections::HashMap, path::Path};
 #[derive(Default)]
 pub struct UiLayoutEditorState {
     slider_draft: Option<SliderDraft>,
+    control_draft: Option<choice_controls::ControlDraft>,
     owner: String,
     pub selected_screen: String,
     pub selected_widget: String,
@@ -113,6 +115,7 @@ impl UiLayoutEditorState {
             self.redo.clear();
             self.edit_base = None;
             self.slider_draft = None;
+            self.control_draft = None;
             self.preview_source = None;
             self.selected_widget.clear();
             self.font_stamp.clear();
@@ -177,7 +180,7 @@ impl UiLayoutEditorState {
                 ui.checkbox(&mut screen.modal, "Capture input");
                 ui.checkbox(&mut screen.allow_cancel, "Back allowed");
             });
-            ui.horizontal(|ui| {
+            ui.horizontal_wrapped(|ui| {
                 ui.label("Add:");
                 for kind in [
                     UiKind::Panel,
@@ -185,6 +188,8 @@ impl UiLayoutEditorState {
                     UiKind::Button,
                     UiKind::Slider,
                     UiKind::Toggle,
+                    UiKind::Dropdown,
+                    UiKind::Progress,
                 ] {
                     if ui.button(format!("{kind:?}")).clicked() {
                         self.selected_widget = add_widget(screen, kind);
@@ -530,8 +535,24 @@ pub fn add_widget(screen: &mut UiScreen, kind: UiKind) -> String {
         w.layout.size = [280.0, 160.0];
         w.color = [0.05, 0.07, 0.12, 0.95];
     }
-    if kind == UiKind::Label {
+    if matches!(kind, UiKind::Label | UiKind::Progress) {
         w.blocks_pointer = false;
+    }
+    if kind == UiKind::Dropdown {
+        w.text = "Choose...".into();
+        w.dropdown.options = vec![
+            kiln_core::ui::UiOption {
+                id: "option_0".into(),
+                text: "First option".into(),
+                enabled: true,
+            },
+            kiln_core::ui::UiOption {
+                id: "option_1".into(),
+                text: "Second option".into(),
+                enabled: true,
+            },
+        ];
+        w.dropdown.selected = "option_0".into();
     }
     screen.widgets.push(w);
     id
