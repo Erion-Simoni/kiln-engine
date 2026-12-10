@@ -4,6 +4,7 @@ mod draw;
 mod dropdown;
 pub mod images;
 mod list;
+mod scroll;
 pub use controls::UiValue;
 pub use draw::{clip_quad, MAX_UI_QUADS};
 pub use images::UiImages;
@@ -90,6 +91,8 @@ pub struct UiRuntime {
     dropdown: Option<dropdown::DropdownPopup>,
     dropdown_block_input: bool,
     list_capture: Option<list::ListCapture>,
+    scroll_capture: Option<scroll::ScrollCapture>,
+    authored_scroll: std::collections::BTreeMap<(String, String), f64>,
 }
 
 impl UiRuntime {
@@ -97,6 +100,17 @@ impl UiRuntime {
         document.validate()?;
         let mut ui = Self {
             document: document.clone(),
+            authored_scroll: document
+                .screens
+                .iter()
+                .flat_map(|(id, screen)| {
+                    screen
+                        .widgets
+                        .iter()
+                        .filter(|w| w.kind == UiKind::Scroll)
+                        .map(move |w| ((id.clone(), w.id.clone()), w.scroll.offset))
+                })
+                .collect(),
             logical_size: document.reference_size,
             ..Default::default()
         };
@@ -202,6 +216,7 @@ impl UiRuntime {
         self.pressed = None;
         self.hovered = None;
         self.repair_focus();
+        self.reveal_focus();
     }
     pub fn set_text(&mut self, id: &str, text: &str) -> bool {
         if text.chars().count() > 4096 {
@@ -309,6 +324,10 @@ impl UiRuntime {
             self.previous = input;
             return Ok(events);
         }
+        if self.scroll_input(&input, &edges) {
+            self.previous = input;
+            return Ok(events);
+        }
         for (direction, pressed, before) in [
             ("up", input.up, self.previous.up),
             ("down", input.down, self.previous.down),
@@ -384,6 +403,8 @@ impl UiRuntime {
             }
         }
         if activation.is_none() && ((input.accept && !self.previous.accept) || edges.accept) {
+            self.reveal_focus();
+            self.capture_scroll_focus_input();
             activation = self.focus.clone();
         }
         self.previous = input;
@@ -417,7 +438,7 @@ impl UiRuntime {
         }
         Ok(events)
     }
-    fn hit(&self, point: [f32; 2]) -> Option<String> {
+    fn pointer_owner(&self, point: [f32; 2]) -> Option<(String, bool)> {
         let screen = self.document.screens.get(&self.active)?;
         for row in self.resolved().iter().rev() {
             let w = &screen.widgets[row.index];
@@ -425,15 +446,15 @@ impl UiRuntime {
                 && row.clip.width > 0.0
                 && row.clip.height > 0.0
                 && row.clip.contains_point(point[0], point[1])
+                && (w.kind.interactive() || (w.kind == UiKind::Panel && w.blocks_pointer))
             {
-                if w.kind.interactive() {
-                    return row.enabled.then(|| w.id.clone());
-                }
-                if w.kind == UiKind::Panel && w.blocks_pointer {
-                    return None;
-                }
+                return Some((w.id.clone(), row.enabled && w.kind.interactive()));
             }
         }
         None
+    }
+    fn hit(&self, point: [f32; 2]) -> Option<String> {
+        self.pointer_owner(point)
+            .and_then(|(id, enabled)| enabled.then_some(id))
     }
 }

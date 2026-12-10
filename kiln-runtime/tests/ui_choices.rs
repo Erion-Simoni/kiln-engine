@@ -475,3 +475,113 @@ fn list_builtin_accepts_more_than_eight_options_and_invalid_restore_is_atomic() 
         21
     );
 }
+
+#[test]
+fn rich_card_children_scroll_click_and_restore_without_start_or_synthetic_clicks() {
+    let (mut s, mut w) = launch();
+    click(&mut s, &mut w, 240.0, 218.0);
+    click(&mut s, &mut w, 250.0, 220.0);
+    assert_eq!(s.host_ui().active_screen(), "satchel");
+    s.host_mut()
+        .queue_ui_scroll([0.0, 0.0, 320.0, 240.0], [180.0, 100.0], 3);
+    tick(&mut s, &mut w);
+    let fraction = widget(&s, "satchel", "cards_scroll").scroll.offset;
+    assert!((fraction - 120.0 / 344.0).abs() < 1e-9);
+    assert_eq!(s.host_ui().focused(), Some("take_0"));
+    assert_eq!(s.entity_script_state("ui", "card_clicks"), None);
+    click(&mut s, &mut w, 180.0, 100.0);
+    assert_eq!(
+        s.host_mut().game_value("inspected_card"),
+        Some(&Value::Str("card_2".into()))
+    );
+    assert_eq!(
+        s.entity_script_state("ui", "card_clicks"),
+        Some(&Value::I64(1))
+    );
+    key(&mut s, &mut w, "Tab");
+    assert_eq!(s.host_ui().focused(), Some("take_3"));
+    assert!((widget(&s, "satchel", "cards_scroll").scroll.offset - 136.0 / 344.0).abs() < 1e-6);
+    let json = s.snapshot(&w).unwrap().to_json().unwrap();
+    let (mut restored, mut world) = GameSave::from_json(&json)
+        .unwrap()
+        .restore(&project(), read, |_| None)
+        .unwrap();
+    tick(&mut restored, &mut world);
+    assert_eq!(restored.host_ui().active_screen(), "satchel");
+    assert_eq!(restored.host_ui().focused(), Some("take_3"));
+    assert_eq!(
+        widget(&restored, "satchel", "cards_scroll").scroll.offset,
+        widget(&s, "satchel", "cards_scroll").scroll.offset
+    );
+    assert_eq!(
+        restored.entity_script_state("ui", "starts"),
+        Some(&Value::I64(1))
+    );
+    click(&mut restored, &mut world, 80.0, 224.0);
+    assert_eq!(
+        widget(&restored, "satchel", "cards_scroll").scroll.offset,
+        0.0
+    );
+    assert_eq!(
+        restored.entity_script_state("ui", "card_clicks"),
+        Some(&Value::I64(1))
+    );
+}
+#[test]
+fn scroll_builtin_numeric_validation_and_legacy_json_restore_are_atomic() {
+    let (mut s, mut w) = launch();
+    click(&mut s, &mut w, 240.0, 218.0);
+    click(&mut s, &mut w, 250.0, 220.0);
+    for value in [
+        Value::Bool(true),
+        Value::Str("half".into()),
+        Value::F64(f64::INFINITY),
+        Value::F64(-0.1),
+        Value::F64(1.1),
+    ] {
+        let before = s.host_ui().snapshot();
+        assert_eq!(
+            s.host_mut()
+                .call_host(147, &[Value::Str("cards_scroll".into()), value])
+                .unwrap(),
+            Value::Bool(false)
+        );
+        assert_eq!(s.host_ui().snapshot(), before);
+    }
+    assert_eq!(
+        s.host_mut()
+            .call_host(147, &[Value::Str("cards_scroll".into()), Value::F64(0.5)])
+            .unwrap(),
+        Value::Bool(true)
+    );
+    assert_eq!(
+        s.host_mut()
+            .call_host(146, &[Value::Str("cards_scroll".into())])
+            .unwrap(),
+        Value::F64(0.5)
+    );
+    let saved = s.snapshot(&w).unwrap();
+    let json = saved.to_json().unwrap();
+    let mut bad: serde_json::Value = serde_json::from_str(&json).unwrap();
+    let row = bad["ui"]["widgets"]["satchel"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|r| r["id"] == "cards_scroll")
+        .unwrap();
+    row["scroll_offset"] = 1.1.into();
+    assert!(GameSave::from_json(&bad.to_string())
+        .unwrap()
+        .restore(&project(), read, |_| None)
+        .is_err());
+    assert_eq!(s.snapshot(&w).unwrap().to_json().unwrap(), json);
+    let mut legacy: serde_json::Value = serde_json::from_str(&json).unwrap();
+    for row in legacy["ui"]["widgets"]["satchel"].as_array_mut().unwrap() {
+        row.as_object_mut().unwrap().remove("scroll_offset");
+    }
+    let (old, _) = GameSave::from_json(&legacy.to_string())
+        .unwrap()
+        .restore(&project(), read, |_| None)
+        .unwrap();
+    assert_eq!(widget(&old, "satchel", "cards_scroll").scroll.offset, 0.0);
+}

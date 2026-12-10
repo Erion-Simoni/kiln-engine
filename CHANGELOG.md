@@ -9,6 +9,10 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Added
 
+- Saved vertical Scroll containers for ordinary child widgets, nested wheel
+  handling, focus reveal and persisted position. Rich inventory cards connect
+  images, buttons, inspection data and native/browser gameplay.
+
 - Saved scrolling List controls with bounded visible rows, keyboard/controller/
   pointer/touch input, independent browsing position, script options and saved
   state. The existing inventory example gains a catalogue/inspection workflow.
@@ -67,7 +71,7 @@ remaining gates are in the [completion plan](docs/ENGINE_COMPLETION_PLAN.md).
 
 ### Compatibility and limitations
 
-- The current checked feature checkpoint uses runtime contract **v30**; use
+- The current checked feature checkpoint uses runtime contract **v31**; use
   matching editor/exporter/player/browser tools. New named-image resources and controls/value payloads/options builtin require
   a matching runtime. Gameplay save version stays 1 with optional control fields.
 - Rust `UiValue` includes `Text` and is `Clone` rather than `Copy`.

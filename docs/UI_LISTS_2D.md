@@ -1,11 +1,11 @@
 # Saved scrolling lists
 
-Use matching **v30** editor/exporter/player/browser tools. List extends the
+Use matching **v31** editor/exporter/player/browser tools. List extends the
 [authored UI](UI_AUTHORING_2D.md), [typed choices](UI_CHOICES_AND_PROGRESS_2D.md)
 and [named images](UI_IMAGES_2D.md) with a scrolling viewport containing up to
 256 stable-ID choices. It is a specialized vertical list container. Dropdown
-retains its eight-choice bound; arbitrary scrolling widget hierarchies remain
-separate work.
+retains its eight-choice bound; use [Scroll containers](UI_SCROLL_CONTAINERS_2D.md) for ordinary child widget
+hierarchies.
 
 ## Authoring
 
@@ -84,7 +84,7 @@ moving gameplay. Save/load retains browsing position and selection without
 rerunning the controller Start callback.
 
 [Executed evidence](evidence/A09_UI_LISTS.md) covers the actual software checks.
-General nested scroll containers, horizontal/inertial scrolling, arbitrary row
+Horizontal/inertial scrolling and virtualized arbitrary row
 widgets, list filtering/search, nine-slice/tooltips/drag-drop/UI animation,
 text entry/IME, localization/accessibility and physical hardware acceptance remain
 open. This batch does not accept A09/A12/G2D.

@@ -50,3 +50,34 @@ if script_phase()=="update" || script_phase()=="ui_event" {
   ui_set_value("catalogue_icon",icon);
  }
 }
+
+if script_phase()=="ui_event" && ui_screen()=="satchel" {
+ if ui_event_name()=="cards_top" {ui_set_value("cards_scroll",0.0);}
+ if ui_event_name()=="card_0" {
+  state_set("card_clicks",state_get("card_clicks",0)+1);game_set("inspected_card","card_0");
+  ui_set_text("receipt","Inspected: Health potion");
+ }
+ if ui_event_name()=="card_1" {
+  state_set("card_clicks",state_get("card_clicks",0)+1);game_set("inspected_card","card_1");
+  ui_set_text("receipt","Inspected: Brass key");
+ }
+ if ui_event_name()=="card_2" {
+  state_set("card_clicks",state_get("card_clicks",0)+1);game_set("inspected_card","card_2");
+  ui_set_text("receipt","Inspected: Town map");
+ }
+ if ui_event_name()=="card_3" {
+  state_set("card_clicks",state_get("card_clicks",0)+1);game_set("inspected_card","card_3");
+  ui_set_text("receipt","Inspected: Ruby relic");
+ }
+ if ui_event_name()=="card_4" {
+  state_set("card_clicks",state_get("card_clicks",0)+1);game_set("inspected_card","card_4");
+  ui_set_text("receipt","Inspected: Ancient key");
+ }
+ if ui_event_name()=="card_5" {
+  state_set("card_clicks",state_get("card_clicks",0)+1);game_set("inspected_card","card_5");
+  ui_set_text("receipt","Inspected: Final chart");
+ }
+}
+if (script_phase()=="update" || script_phase()=="ui_event") && ui_screen()=="satchel" {
+ game_set("cards_position",ui_get_value("cards_scroll"));
+}

@@ -1,6 +1,6 @@
 # Saved 2D UI screens
 
-Task 7 has project-backed UI: panels, labels, buttons, sliders, toggles, dropdowns, progress bars, images and lists, responsive anchors,
+Task 7 has project-backed UI: panels, labels, buttons, sliders, toggles, dropdowns, progress bars, images, lists and scroll containers, responsive anchors,
 custom fonts, focus/navigation, script events and pausing. Native editor Play,
 the player and browser share layout, state machine, draw quads and general saved
 game/UI restoration. See GAME_SAVING_2D.md for the save contract.
@@ -13,7 +13,7 @@ game/UI restoration. See GAME_SAVING_2D.md for the save contract.
 2. Enter a screen name and click **Add screen**. Choose the global Initial screen
    and Pause screen; optional per-scene initial overrides support levels/HUDs.
    Empty initial screen means no active UI. IDs remain stable across saves.
-3. Add a Panel, Label, Button, Slider, Toggle, Dropdown, Progress, Image or List. Select it in the widget list or on the canvas.
+3. Add a Panel, Label, Button, Slider, Toggle, Dropdown, Progress, Image, List or Scroll. Select it in the widget list or on the canvas.
    Drag to move, with configurable snapping; edit size, colors, font/alignment,
    visibility and enabled state in Properties. Earlier/Later changes paint order.
 4. Set a Parent and an anchor/pivot preset. Anchors/pivots range from 0 to 1;
@@ -49,6 +49,9 @@ saved image IDs through the same document and history.
 
 [Scrolling lists](UI_LISTS_2D.md) provide a bounded visible window, stable choices,
 wheel/swipe/keyboard navigation and independent saved browsing position.
+
+[Scroll containers](UI_SCROLL_CONTAINERS_2D.md) hold ordinary child widgets with
+shared clipping, nested scrolling, focus reveal and saved normalized position.
 
 ## Fonts
 

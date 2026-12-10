@@ -617,3 +617,14 @@ virtualized drawing is not virtualized glyph storage. Native/browser wheel queue
 retain at most 64 events, each clamped to +/-256 row steps. Long labels or multiple
 lists can still exceed screen/font budgets and refuse publication. No hardware
 frame-time acceptance follows from the twenty-choice teaching example.
+
+## A09 child scroll bounds — 2026-12-10
+
+Scroll content height stays within 0..1,000,000 logical pixels; normalized offset
+is finite within 0..1. Each container budgets a background and two scrollbar
+quads. Every child still counts toward the existing 1024-widget/screen, depth-32,
+font and 16,384-quad limits even when clipped off screen. General child content is
+not an unlimited virtualized row store. Existing wheel queue bounds remain 64
+events and +/-256 steps/event, with 40 logical pixels/step. Authored fraction
+baselines are per-document runtime metadata for legacy restoration. No hardware
+frame-time or total process-memory acceptance follows from this small fixture.

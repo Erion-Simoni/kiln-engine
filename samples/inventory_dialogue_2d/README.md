@@ -1,6 +1,6 @@
 # Saved inventory and dialogue UI
 
-Open `kiln.toml` in matching **v30** tools. Use the potion: health rises from 40 to
+Open `kiln.toml` in matching **v31** tools. Use the potion: health rises from 40 to
 60 and the potion disappears. Select Town map, F5/F9 and verify it stays consumed.
 Open Dialogue, choose Help and Confirm. Return to Inventory, select/equip Brass
 key and choose Play. The proof becomes green and the hero blue; arrows move it.
@@ -29,3 +29,9 @@ items; the locked key is skipped. Select the final relic and Inspect to record
 it, then Back to game. F5/F9 preserves selection and first visible row separately.
 UI Designer's List Properties stages viewport and choices in one Apply/Cancel.
 See `docs/UI_LISTS_2D.md`; arbitrary nested scroll containers remain open.
+
+Inventory cards on the HUD opens a general Scroll viewport containing six image/
+label/button Panels. Wheel browses without selecting, Tab reveals off-screen
+buttons, and vertical swipes cancel a pending button click. Inspection updates
+saved game data; Back to top uses a script fraction setter. F5/F9 preserves
+position and focus independently. See `docs/UI_SCROLL_CONTAINERS_2D.md`.

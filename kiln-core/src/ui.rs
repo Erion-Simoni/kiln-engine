@@ -75,6 +75,7 @@ pub enum UiKind {
     Progress,
     Image,
     List,
+    Scroll,
 }
 
 impl UiKind {
@@ -82,7 +83,7 @@ impl UiKind {
     pub fn interactive(self) -> bool {
         matches!(
             self,
-            Self::Button | Self::Slider | Self::Toggle | Self::Dropdown | Self::List
+            Self::Button | Self::Slider | Self::Toggle | Self::Dropdown | Self::List | Self::Scroll
         )
     }
 }
@@ -264,6 +265,42 @@ impl UiList {
             .unwrap_or(0)
     }
 }
+/// A vertical viewport for ordinary child widgets; offset is a 0..1 fraction.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UiScroll {
+    pub content_height: f32,
+    pub offset: f64,
+}
+impl Default for UiScroll {
+    fn default() -> Self {
+        Self {
+            content_height: 480.0,
+            offset: 0.0,
+        }
+    }
+}
+impl UiScroll {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+    pub fn validate(&self) -> Result<(), String> {
+        if !self.content_height.is_finite()
+            || !(0.0..=1_000_000.0).contains(&self.content_height)
+            || !self.offset.is_finite()
+            || !(0.0..=1.0).contains(&self.offset)
+        {
+            return Err("Scroll requires content height 0..1000000 and finite offset 0..1".into());
+        }
+        Ok(())
+    }
+    pub fn maximum(&self, viewport_height: f32) -> f32 {
+        (self.content_height - viewport_height).max(0.0)
+    }
+    pub fn pixels(&self, viewport_height: f32) -> f32 {
+        (self.offset * f64::from(self.maximum(viewport_height))) as f32
+    }
+}
 /// Decorative unsnapped numeric progress value.
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
@@ -397,6 +434,8 @@ pub struct UiWidget {
     pub checked: bool,
     #[serde(skip_serializing_if = "UiList::is_default")]
     pub list: UiList,
+    #[serde(skip_serializing_if = "UiScroll::is_default")]
+    pub scroll: UiScroll,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub image: String,
     #[serde(default, skip_serializing_if = "UiImageFit::is_default")]
@@ -433,6 +472,7 @@ impl Default for UiWidget {
             slider: UiSlider::default(),
             checked: false,
             list: UiList::default(),
+            scroll: UiScroll::default(),
             image: String::new(),
             image_fit: UiImageFit::Contain,
             dropdown: UiDropdown::default(),
@@ -514,10 +554,11 @@ impl UiDocument {
                         UiKind::Toggle | UiKind::Progress => 2,
                         UiKind::Dropdown => 3 + w.dropdown.options.len(),
                         UiKind::Image => 4,
+                        UiKind::Scroll => 3,
                         UiKind::List => 3 + w.list.visible_rows.min(12),
                         UiKind::Label => 0,
                         _ => 1,
-                    }) + if w.kind == UiKind::Panel {
+                    }) + if matches!(w.kind, UiKind::Panel | UiKind::Scroll) {
                         0
                     } else {
                         let choices = if w.kind == UiKind::List {
@@ -561,6 +602,9 @@ impl UiDocument {
         if !w.image.is_empty() && !self.images.contains_key(&w.image) {
             return Err(format!("Missing UI image '{}' on '{}'", w.image, w.id));
         }
+        w.scroll
+            .validate()
+            .map_err(|error| format!("{}: {error}", bad()))?;
         w.list
             .validate()
             .map_err(|error| format!("{}: {error}", bad()))?;
@@ -581,6 +625,7 @@ impl UiDocument {
                 | UiKind::Progress
                 | UiKind::Image
                 | UiKind::List
+                | UiKind::Scroll
         ) && w.action != UiAction::Event
         {
             return Err("Value controls use events; screen actions require buttons".into());

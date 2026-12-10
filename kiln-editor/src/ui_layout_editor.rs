@@ -178,7 +178,9 @@ impl UiLayoutEditorState {
                 !list_preview,
                 egui::Checkbox::new(&mut self.preview_mode, "Preview"),
             )
-            .on_disabled_hover_text("Use Play or an exported game for interactive List preview");
+            .on_disabled_hover_text(
+                "Use Play or an exported game for interactive scrolling preview",
+            );
             if ui.button("Restart preview").clicked() {
                 self.preview_source = None;
             }
@@ -218,6 +220,7 @@ impl UiLayoutEditorState {
                     UiKind::Progress,
                     UiKind::Image,
                     UiKind::List,
+                    UiKind::Scroll,
                 ] {
                     if ui.button(format!("{kind:?}")).clicked() {
                         self.selected_widget = add_widget(screen, kind);
@@ -584,6 +587,11 @@ pub fn add_widget(screen: &mut UiScreen, kind: UiKind) -> String {
     if matches!(kind, UiKind::Label | UiKind::Progress | UiKind::Image) {
         w.blocks_pointer = false;
     }
+    if kind == UiKind::Scroll {
+        w.layout.size = [260.0, 140.0];
+        w.text.clear();
+        w.color = [0.06, 0.08, 0.14, 1.0];
+    }
     if kind == UiKind::List {
         w.layout.size = [240.0, 120.0];
         w.text.clear();
@@ -655,7 +663,9 @@ pub fn delete_screen(doc: &mut UiDocument, id: &str) {
 }
 
 fn list_screen(doc: &UiDocument, screen: &str) -> bool {
-    doc.screens
-        .get(screen)
-        .is_some_and(|s| s.widgets.iter().any(|w| w.kind == UiKind::List))
+    doc.screens.get(screen).is_some_and(|s| {
+        s.widgets
+            .iter()
+            .any(|w| matches!(w.kind, UiKind::List | UiKind::Scroll))
+    })
 }

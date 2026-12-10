@@ -19,6 +19,7 @@ impl UiRuntime {
         }
         self.pressed = None;
         self.list_capture = None;
+        self.scroll_capture = None;
     }
     /// Atomically replace active-screen options; keep valid selection or clear it.
     pub fn set_options(&mut self, id: &str, options: Vec<UiOption>) -> bool {
@@ -118,6 +119,8 @@ impl UiRuntime {
         if let Some(value) = value {
             self.change(&id, UiValue::Text(value), events);
         }
+        self.reveal_focus();
+        self.capture_scroll_focus_input();
         true
     }
     /// Popup rows stay within the logical viewport, independent of ancestor clipping.

@@ -1,6 +1,6 @@
 # Saved dropdowns and progress bars
 
-Open `samples/inventory_dialogue_2d/kiln.toml` in matching **v30** tools. This
+Open `samples/inventory_dialogue_2d/kiln.toml` in matching **v31** tools. This
 extends the [saved UI](UI_AUTHORING_2D.md) and [value controls](UI_CONTROLS_2D.md)
 with stable inventory/dialogue choices and decorative numeric progress.
 

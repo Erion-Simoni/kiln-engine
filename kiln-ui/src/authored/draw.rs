@@ -78,6 +78,9 @@ impl UiRuntime {
                 }
                 quads.push(UiQuad::rect(b.x, b.y, b.width, b.height, color));
             }
+            if w.kind == UiKind::Scroll {
+                quads.extend(self.scroll_quads(w, b, row.enabled));
+            }
             if w.kind == UiKind::List {
                 quads.extend(self.list_quads(w, b, row.enabled, fonts));
             }
@@ -138,7 +141,7 @@ impl UiRuntime {
                 }
                 quads.push(UiQuad::rect(b.x, b.y, b.width * fraction, b.height, color));
             }
-            if !matches!(w.kind, UiKind::Panel | UiKind::List) {
+            if !matches!(w.kind, UiKind::Panel | UiKind::List | UiKind::Scroll) {
                 let label = if w.kind == UiKind::Dropdown {
                     w.dropdown
                         .options

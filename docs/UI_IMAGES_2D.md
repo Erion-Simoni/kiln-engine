@@ -1,6 +1,6 @@
 # Saved UI images
 
-Use matching **v30** editor, exporter, player and browser tools. Images extend
+Use matching **v31** editor, exporter, player and browser tools. Images extend
 [the saved UI document](UI_AUTHORING_2D.md), not a separate widget system. The
 inventory/dialogue example now displays item icons, a changing portrait and a HUD
 badge from two small PNG atlases.
@@ -79,6 +79,6 @@ average in linear light. Image geometry and optional text count against existing
 quad budgets. Scene and UI texture ownership remain separate.
 
 [Executed checks and receipts](evidence/A09_UI_IMAGES.md) describe the actual
-software acceptance. Nine-slice, UI animation, drag/drop, scrolling lists, text
+software acceptance. Nine-slice, UI animation, drag/drop, list filtering, text
 entry/IME, localization/accessibility, physical devices and full A09/A12/G2D
 acceptance remain open.

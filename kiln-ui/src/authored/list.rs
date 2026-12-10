@@ -79,6 +79,7 @@ impl UiRuntime {
         if let Some(value) = value {
             self.change(&id, UiValue::Text(value), events);
         }
+        self.reveal_focus();
         self.dropdown_block_input = true;
         self.list_capture = None;
         true
