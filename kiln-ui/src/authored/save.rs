@@ -29,6 +29,12 @@ pub struct WidgetSnapshot {
     pub dropdown_options: Option<Vec<kiln_core::ui::UiOption>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dropdown_selected: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list_options: Option<Vec<kiln_core::ui::UiOption>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list_selected: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list_first_visible: Option<usize>,
 }
 
 impl UiRuntime {
@@ -49,6 +55,12 @@ impl UiRuntime {
                             .widgets
                             .iter()
                             .map(|w| WidgetSnapshot {
+                                list_options: (w.kind == super::UiKind::List)
+                                    .then(|| w.list.choices.options.clone()),
+                                list_selected: (w.kind == super::UiKind::List)
+                                    .then(|| w.list.choices.selected.clone()),
+                                list_first_visible: (w.kind == super::UiKind::List)
+                                    .then_some(w.list.first_visible),
                                 id: w.id.clone(),
                                 text: w.text.clone(),
                                 visible: w.visible,
@@ -117,6 +129,23 @@ impl UiRuntime {
                         return Err("Saved slider kind changed".into());
                     }
                     widget.slider.value = value;
+                }
+                if saved.list_options.is_some()
+                    || saved.list_selected.is_some()
+                    || saved.list_first_visible.is_some()
+                {
+                    if widget.kind != super::UiKind::List {
+                        return Err("Saved list kind changed".into());
+                    }
+                    if let Some(value) = &saved.list_options {
+                        widget.list.choices.options = value.clone();
+                    }
+                    if let Some(value) = &saved.list_selected {
+                        widget.list.choices.selected = value.clone();
+                    }
+                    if let Some(value) = saved.list_first_visible {
+                        widget.list.first_visible = value;
+                    }
                 }
                 if let Some(image) = &saved.image {
                     if widget.kind != super::UiKind::Image {

@@ -18,6 +18,11 @@ if script_phase()=="ui_event" {
   ui_set_text("message","Key earned. Equip it in inventory.");
   ui_set_value("portrait","keeper_happy");
  }
+ if ui_event_widget()=="catalogue_items" {state_set("catalogue_events",state_get("catalogue_events",0)+1);game_set("last_catalogue_event",ui_event_value());}
+ if ui_event_name()=="inspect" {
+  game_set("inspected_item",ui_get_value("catalogue_items"));
+  ui_set_text("inspection","Inspection saved.");
+ }
  if ui_event_name()=="play" {ui_show_screen("hud");}
 }
 if script_phase()=="update" || script_phase()=="ui_event" {
@@ -35,4 +40,13 @@ if script_phase()=="update" || script_phase()=="ui_event" {
   ui_set_value("item_icon",ui_get_value("item"));
  }
  state_set("last_screen",ui_screen());
+}
+
+if script_phase()=="update" || script_phase()=="ui_event" {
+ if ui_screen()=="library" {
+  let selected=ui_get_value("catalogue_items");
+  game_set("catalogue_selected",selected);
+  let icon="map";if selected=="potion" {icon="potion";}if selected=="key" {icon="key";}
+  ui_set_value("catalogue_icon",icon);
+ }
 }

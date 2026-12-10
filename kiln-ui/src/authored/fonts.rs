@@ -136,6 +136,7 @@ impl UiFonts {
                         w.text
                             .chars()
                             .chain(w.dropdown.options.iter().flat_map(|o| o.text.chars()))
+                            .chain(w.list.choices.options.iter().flat_map(|o| o.text.chars()))
                     })
                 }));
             match read(&asset.path).and_then(|bytes| build_atlas(&bytes, chars)) {

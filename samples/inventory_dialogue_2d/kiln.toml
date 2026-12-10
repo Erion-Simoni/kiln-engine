@@ -174,3 +174,85 @@ image="key"
 text=""
 color=[1.0,1.0,1.0,1.0]
 layout={offset=[280.0,10.0],size=[24.0,24.0]}
+
+[[ui.screens.hud.widgets]]
+id="browse"
+kind="Button"
+text="Browse items"
+font_size=10.0
+layout={offset=[10.0,210.0],size=[110.0,20.0]}
+action={ShowScreen="library"}
+[ui.screens.library]
+name="Item catalogue"
+pause_game=true
+modal=true
+allow_cancel=true
+default_focus="catalogue_items"
+[[ui.screens.library.widgets]]
+id="background"
+kind="Panel"
+layout={offset=[0.0,0.0],size=[0.0,0.0],stretch=[true,true]}
+color=[0.04,0.06,0.1,1.0]
+[[ui.screens.library.widgets]]
+id="heading"
+kind="Label"
+text="ITEM CATALOGUE"
+font_size=14.0
+layout={offset=[20.0,8.0],size=[280.0,26.0]}
+[[ui.screens.library.widgets]]
+id="catalogue_items"
+kind="List"
+text=""
+font_size=10.0
+text_align=[0.05,0.5]
+color=[0.08,0.12,0.2,1.0]
+focus_color=[0.15,0.4,0.65,1.0]
+layout={offset=[20.0,42.0],size=[240.0,108.0]}
+list={visible_rows=4,first_visible=0,choices={selected="potion",options=[
+{id="potion",text="Health potion",enabled=true},
+{id="key",text="Brass key (locked)",enabled=false},
+{id="map",text="Town map",enabled=true},
+{id="relic_00",text="Relic 00",enabled=true},
+{id="relic_01",text="Relic 01",enabled=true},
+{id="relic_02",text="Relic 02",enabled=true},
+{id="relic_03",text="Relic 03",enabled=true},
+{id="relic_04",text="Relic 04",enabled=true},
+{id="relic_05",text="Relic 05",enabled=true},
+{id="relic_06",text="Relic 06",enabled=true},
+{id="relic_07",text="Relic 07",enabled=true},
+{id="relic_08",text="Relic 08",enabled=true},
+{id="relic_09",text="Relic 09",enabled=true},
+{id="relic_10",text="Relic 10",enabled=true},
+{id="relic_11",text="Relic 11",enabled=true},
+{id="relic_12",text="Relic 12",enabled=true},
+{id="relic_13",text="Relic 13",enabled=true},
+{id="relic_14",text="Relic 14",enabled=true},
+{id="relic_15",text="Relic 15",enabled=true},
+{id="relic_16",text="Relic 16",enabled=true},
+]}}
+[[ui.screens.library.widgets]]
+id="catalogue_icon"
+kind="Image"
+image="potion"
+text=""
+color=[1.0,1.0,1.0,1.0]
+blocks_pointer=false
+layout={offset=[270.0,46.0],size=[32.0,32.0]}
+[[ui.screens.library.widgets]]
+id="inspect"
+text="Inspect"
+font_size=10.0
+event="inspect"
+layout={offset=[20.0,166.0],size=[120.0,26.0]}
+[[ui.screens.library.widgets]]
+id="inspection"
+kind="Label"
+text="Choose and inspect a relic"
+font_size=9.0
+layout={offset=[20.0,196.0],size=[280.0,20.0]}
+[[ui.screens.library.widgets]]
+id="back"
+text="Back to game"
+font_size=10.0
+action="Back"
+layout={offset=[180.0,218.0],size=[120.0,18.0]}

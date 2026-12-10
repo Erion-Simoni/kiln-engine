@@ -338,3 +338,140 @@ fn image_save_uses_named_ids_survives_asset_moves_and_legacy_restore_is_atomic()
         .is_err());
     assert_eq!(s.snapshot(&w).unwrap().to_json().unwrap(), json);
 }
+
+#[test]
+fn catalogue_list_real_scripts_scroll_select_inspect_and_restore_without_start() {
+    let (mut s, mut w) = launch();
+    click(&mut s, &mut w, 240.0, 218.0);
+    click(&mut s, &mut w, 60.0, 220.0);
+    assert_eq!(s.host_ui().active_screen(), "library");
+    click(&mut s, &mut w, 100.0, 80.0);
+    assert_eq!(
+        widget(&s, "library", "catalogue_items")
+            .list
+            .choices
+            .selected,
+        "potion"
+    );
+    s.host_mut()
+        .queue_ui_scroll([0.0, 0.0, 320.0, 240.0], [100.0, 90.0], 8);
+    tick(&mut s, &mut w);
+    assert_eq!(
+        widget(&s, "library", "catalogue_items").list.first_visible,
+        8
+    );
+    assert_eq!(s.entity_script_state("ui", "catalogue_events"), None);
+    key(&mut s, &mut w, "End");
+    assert_eq!(
+        widget(&s, "library", "catalogue_items")
+            .list
+            .choices
+            .selected,
+        "relic_16"
+    );
+    assert_eq!(
+        s.host_mut().game_value("last_catalogue_event"),
+        Some(&Value::Str("relic_16".into()))
+    );
+    assert_eq!(widget(&s, "library", "catalogue_icon").image, "map");
+    click(&mut s, &mut w, 80.0, 180.0);
+    assert_eq!(
+        s.host_mut().game_value("inspected_item"),
+        Some(&Value::Str("relic_16".into()))
+    );
+    let json = s.snapshot(&w).unwrap().to_json().unwrap();
+    let saved = GameSave::from_json(&json).unwrap();
+    let (mut fresh, mut world) = saved.restore(&project(), read, |_| None).unwrap();
+    tick(&mut fresh, &mut world);
+    let list = &widget(&fresh, "library", "catalogue_items").list;
+    assert_eq!(list.first_visible, 16);
+    assert_eq!(list.choices.selected, "relic_16");
+    assert_eq!(
+        fresh.entity_script_state("ui", "starts"),
+        Some(&Value::I64(1))
+    );
+    let mut legacy: serde_json::Value = serde_json::from_str(&json).unwrap();
+    for row in legacy["ui"]["widgets"]["library"].as_array_mut().unwrap() {
+        for key in ["list_options", "list_selected", "list_first_visible"] {
+            row.as_object_mut().unwrap().remove(key);
+        }
+    }
+    let (old, _) = GameSave::from_json(&legacy.to_string())
+        .unwrap()
+        .restore(&project(), read, |_| None)
+        .unwrap();
+    assert_eq!(
+        widget(&old, "library", "catalogue_items")
+            .list
+            .first_visible,
+        0
+    );
+    assert_eq!(
+        widget(&old, "library", "catalogue_items")
+            .list
+            .choices
+            .selected,
+        "potion"
+    );
+}
+#[test]
+fn list_builtin_accepts_more_than_eight_options_and_invalid_restore_is_atomic() {
+    let (mut s, mut w) = launch();
+    click(&mut s, &mut w, 240.0, 218.0);
+    click(&mut s, &mut w, 60.0, 220.0);
+    let entries = Value::Array(
+        (0..30)
+            .map(|i| {
+                Value::Array(vec![
+                    Value::Str(format!("id_{i}")),
+                    Value::Str(format!("Item {i}")),
+                    Value::Bool(i != 5),
+                ])
+            })
+            .collect(),
+    );
+    assert_eq!(
+        s.host_mut()
+            .call_host(155, &[Value::Str("catalogue_items".into()), entries])
+            .unwrap(),
+        Value::Bool(true)
+    );
+    assert_eq!(
+        s.host_mut()
+            .call_host(
+                147,
+                &[
+                    Value::Str("catalogue_items".into()),
+                    Value::Str("id_29".into())
+                ]
+            )
+            .unwrap(),
+        Value::Bool(true)
+    );
+    assert_eq!(
+        widget(&s, "library", "catalogue_items").list.first_visible,
+        26
+    );
+    let before = s.snapshot(&w).unwrap().to_json().unwrap();
+    let mut bad: serde_json::Value = serde_json::from_str(&before).unwrap();
+    let row = bad["ui"]["widgets"]["library"]
+        .as_array_mut()
+        .unwrap()
+        .iter_mut()
+        .find(|r| r["id"] == "catalogue_items")
+        .unwrap();
+    row["list_first_visible"] = 999.into();
+    assert!(GameSave::from_json(&bad.to_string())
+        .unwrap()
+        .restore(&project(), read, |_| None)
+        .is_err());
+    assert_eq!(s.snapshot(&w).unwrap().to_json().unwrap(), before);
+    s.host_mut().reset_ui_input();
+    s.host_mut()
+        .queue_ui_scroll([0.0, 0.0, 320.0, 240.0], [100.0, 90.0], -5);
+    tick(&mut s, &mut w);
+    assert_eq!(
+        widget(&s, "library", "catalogue_items").list.first_visible,
+        21
+    );
+}

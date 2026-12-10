@@ -279,6 +279,11 @@ jobs:
           python3 tests/native/ui_images_smoke.py
           KILN_CHOICES_EXPORT_EVIDENCE=target/a09-images-native python3 tests/native/ui_choices_export_smoke.py
           python3 tests/native/ui_image_refusals.py --native-only
+      - name: Saved scrolling lists, viewport drafts and relocated native input
+        run: |
+          python3 tests/native/ui_lists_smoke.py
+          python3 tests/native/ui_lists_export_smoke.py
+          python3 tests/native/ui_list_refusals.py --native-only
       - name: Author joint drafts and save through combined-course trigger removal
         run: |
           python3 tests/native/physics_course_smoke.py
@@ -383,6 +388,14 @@ jobs:
             target/a09-images-native/**/*.log
             target/a09-images-refusals/**/*.log
             target/a09-images-refusals/result.json
+            target/a09-lists-editor/**/*.json
+            target/a09-lists-editor/**/*.png
+            target/a09-lists-editor/**/*.log
+            target/a09-lists-native/**/*.json
+            target/a09-lists-native/**/*.png
+            target/a09-lists-native/**/*.log
+            target/a09-lists-refusals/**/*.log
+            target/a09-lists-refusals/result.json
             target/a09-choices-native/*.json
             target/a09-choices-native/*.log
             target/a09-choices-native/player/*.png
@@ -665,6 +678,11 @@ jobs:
         run: |
           node tests/web/ui_choices.cjs target/debug/web-runtime
           WEB_CHOICES_EVIDENCE=target/a09-choices-browser-no-physics node tests/web/ui_choices.cjs target/web-no-physics-runtime
+      - name: Scrolling lists with keyboard, touch, gamepad and saved browsing state
+        run: |
+          node tests/web/ui_lists.cjs target/debug/web-runtime
+          WEB_LISTS_EVIDENCE=target/a09-lists-browser-no-physics node tests/web/ui_lists.cjs target/web-no-physics-runtime
+          python3 tests/native/ui_list_refusals.py
       - name: Refuse invalid UI images and mismatched image runtimes
         run: python3 tests/native/ui_image_refusals.py
       - name: Save and reload active trigger overlaps in the relocated browser game
@@ -708,6 +726,11 @@ jobs:
             target/a09-remap-browser*/*.log
             target/a09-remap-browser*/*.png
             target/a09-remap-browser*/failure.txt
+            target/a09-lists-browser*/*.json
+            target/a09-lists-browser*/*.png
+            target/a09-lists-browser*/failure.txt
+            target/a09-lists-refusals/**/*.log
+            target/a09-lists-refusals/result.json
             target/a09-choices-browser*/*.json
             target/a09-choices-browser*/*.log
             target/a09-choices-browser*/*.png

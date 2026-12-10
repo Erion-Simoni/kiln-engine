@@ -24,6 +24,7 @@ impl UiRuntime {
             UiKind::Toggle => Some(UiValue::Boolean(w.checked)),
             UiKind::Progress => Some(UiValue::Number(w.progress.value)),
             UiKind::Dropdown => Some(UiValue::Text(w.dropdown.selected.clone())),
+            UiKind::List => Some(UiValue::Text(w.list.choices.selected.clone())),
             UiKind::Image => Some(UiValue::Text(w.image.clone())),
             _ => None,
         }
@@ -56,6 +57,12 @@ impl UiRuntime {
                 w.slider.value = w.slider.snap(value)
             }
             (UiKind::Toggle, UiValue::Boolean(value)) => w.checked = value,
+            (UiKind::List, UiValue::Text(value))
+                if value.is_empty() || w.list.choices.options.iter().any(|o| o.id == value) =>
+            {
+                w.list.choices.selected = value;
+                w.list.reveal_selection();
+            }
             (UiKind::Image, UiValue::Text(value)) => w.image = value,
             (UiKind::Progress, UiValue::Number(value))
                 if value.is_finite()

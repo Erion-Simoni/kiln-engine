@@ -1,103 +1,110 @@
 # Kiln Session Handoff
 
-Branch fix/a01-ci-baseline. Current checkpoint: A09 saved named UI images,
-2026-12-09, following 4b3f0b3 (dropdown/progress inventory/dialogue). The user
-continues to authorize larger connected batches and skipping exhausted/external
-gates. ADR-0138 owns this image/resource/authoring/script/export batch.
+Branch fix/a01-ci-baseline. Current checkpoint: A09 saved scrolling List,
+2026-12-10, following 9ee5c6f (named images). The user authorizes larger connected
+batches and skipping exhausted/unavailable gates. ADR-0139 owns this batch.
 A09/A12/G2D remain PARTIAL; integrated 3D stays gated.
 
 ## Done
 
-- Shared Image widgets and up to 64 named PNG resources/atlas crops on the existing
-  UI document. Contain/Cover/Stretch, tint, optional captions, anchors and parent
-  geometry/UV clipping use shared drawing. Images are decorative; empty slots are
-  blank and low-level missing banks show a visible checker. Old draw API remains.
-- Unique-source preflight/decode before uploads or export publication. Limits:
-  16 MiB encoded/file, 4096/dimension, 64 MiB aggregate unique RGBA8 per bank.
-  Shared crops upload once. Native reads are bounded and refuse observed path
-  escapes/symlinks. Editor/native/browser overlay banks are separate from scene
-  textures/fonts. Bank ownership is replaced on reload; failed preview refresh
-  retains the same project's last valid bank and reports an error.
-- Editor Fonts / Images import, crop Apply/Cancel and widget image/fit Apply/Cancel
-  use whole-document UI history. Invalid drafts preserve authored data and Save
-  excludes drafts. External import validates before copying, refuses conflicting
-  bytes/observed links, retains files on Undo/unregister and guards referenced
-  removal. Shared asset dependency/path rewriting covers image paths/identities.
-- ui_get_value/ui_set_value share strict text resource IDs on the active screen;
-  empty clears, unknown names/wrong types/off-screen IDs refuse. No synthetic
-  input events or arbitrary script paths. Optional snapshot image fields retain
-  swaps across saves and moves; legacy missing fields use authored defaults;
-  invalid/kind-changed restore refuses atomically. Save/preferences stay version 1.
-- Inventory/dialogue example extended in place with potion/map/key icons, changing
-  keeper portrait and HUD badge, using two original tiny PNG fixtures. Scripts
-  connect selected/earned items and dialogue to named swaps. Existing controls,
-  dynamic inventory/progress, gameplay and save behavior remain covered.
-- Native pixel replay exposed double-encoded PNG midtones. Explicit sRGBA artwork
-  uploads now match egui preview/source colors; existing linear RGBA/font upload
-  contracts remain. Optional sRGB mip colors average in linear light with linear
-  alpha. Export/preview font character collection now includes dropdown labels.
-- Runtime v29; no dependency or release. Matching editor/player/CLI and full/
-  fonts-only browser SDKs rebuilt. Prior v28 SDK preserved in
-  target/a09-images-prior-web-runtime-v28/. New guide/evidence, sample provenance,
-  budgets/changelog/plan and CI authoring/pixel/refusal artifact wiring added.
+- List kind on existing UI document, layout, fonts, drawing, input, scripts and
+  snapshots. Up to 256 stable-ID choices, 1–12 visible rows, optional empty
+  selection and independent integer first-visible row. Dropdown remains capped
+  at eight. Only the visible window draws; worst-window budgeting stays within
+  16,384 screen quads. All labels still enter font baking and validation.
+- Selection and scrolling are separate. Up/Down/Home/End/PageUp/PageDown skip
+  disabled choices and reveal selection. Tab/Left/Right use normal navigation;
+  held directions act once. Matching pointer release selects; disabled/blank rows
+  do not click through. Wheel, swipe and scrollbar scrolling do not select or
+  create value events. Capture cancels on reset/hide/disable/options/screen/load,
+  including nonmodal gameplay capture through release. Parent clips apply to
+  row backgrounds, text, scrollbar and hits.
+- Wheel positions and bounded row events survive host/fixed-tick boundaries in
+  editor Play, player and browser. Queues cap at 64 events, +/-256 rows/event.
+  Touch cancellation clears pending gesture input rather than selecting a row.
+- ui_get_value/ui_set_value share strict active-screen text IDs. Setters reveal
+  selection and create no synthetic event. ui_set_options supports List's larger
+  count, preserves surviving selection/first-visible anchor and clamps position.
+  Invalid types/IDs/count/budget replacements remain atomic. Version-1 snapshots
+  add optional options/selection/first-row fields; authored visible-row count
+  stays static. Legacy defaults and invalid/kind-changed atomic restore work.
+- UI Designer Add List and compact choices/viewport drafts use Apply/Cancel,
+  one UI Undo/exact Redo, invalid publication refusal and normal save/reopen.
+  Static authoring preview renders lists. Interactive List authoring Preview is
+  disabled with guidance to use Play/exports, because its native preview/close
+  gate exhausted three attempts. Other screen types keep interactive preview.
+- Existing inventory/dialogue sample gains HUD Browse items -> catalogue with
+  twenty choices, locked key, seventeen relics, image selection preview,
+  inspection game data and Back to moving gameplay. No disconnected example or
+  parallel widget model. Guide/evidence/budgets/plan/sample provenance/CI updated.
+- Runtime v30; game save/preferences stay version 1. No dependency or release.
+  Native editor/player/CLI and full/fonts-only WASM SDKs rebuilt. Prior v29 SDK
+  preserved at target/a09-lists-prior-web-runtime-v29/; old SDKs/caches/saves kept.
 
 ## Executed validation
 
-- Final locked full workspace: 1,170 Rust tests pass (14 new). just check passes
-  after the shared renderer fix; fonts-enabled UI and final editor image suites
-  pass. Strict full/fonts-only WASM Clippy/build/preparation and 55 Python checks
-  pass. Affected tools finish rebuilding before serial isolated GUI replays.
-- Tests cover resource IDs/paths/UVs/count/bounds, bad PNG/dimensions/encoded and
-  aggregate limits with zero uploads, unique-path deduplication, fit/clipping,
-  extreme finite geometry, tint/alpha, passive input, empty/missing bank behavior,
-  strict builtins, real scripts, legacy/invalid JSON and unchanged live state.
-  Editor data tests cover collision-safe import/history, guarded removal, exact
-  save/reopen, asset identity/path moves and observed symlink refusal without
-  outside directory creation. Mip test preserves existing linear behavior.
-- Actual editor PNG import/crop/assignment/fit replay passes Save-before-Apply,
-  Cancel, invalid crop, one Apply/Undo/exact Redo, removal guards/file retention,
-  Add/Undo, painted crop preview and normal save/reopen. The second replay fixes
-  a harness assumption: Redo restores document data, not resource-picker selection.
-  It explicitly reselects the resource and compares exact f32 roundtrips.
-- Exact editor-saved project passes relocated native export with authoring source
-  hidden, unrelated cwd and empty developer-tool PATH. At 640x480, all eight
-  checked icon/portrait/restored pixels match original PNG RGB bytes. Actual F5/F9
-  across fresh processes retains swaps, choices/progress and Start count 1; old
-  disabled/outside/popup/equipment/movement assertions remain. Proof has 4096
-  green / 256 blue pixels. Initial color failure is resolved, not waived.
-- Both relocated nested browser variants pass nine exact image checks, pointer/
-  touch/keyboard/software Gamepad API, dynamic inventory/dialogue, actual F5/F9,
-  Start once and gameplay movement. Proof has 1024 green / 64 blue pixels and no
-  page errors. Missing/corrupt image responses retain error gate/hidden gameplay/
-  unchanged storage; repaired responses recover via Reload -> Ready -> Play.
-  A harness initially expected a disabled button; the established error contract
-  provides Reload game, which is now asserted and exercised instead.
-- Eleven CLI refusals validate specific missing/corrupt/oversized PNG, bad UV,
-  unknown name and actual old v28 SDK errors before publication. Native CI runs
-  five native cases; browser CI runs all and synthesizes an old contract only if
-  no historical SDK exists. Matching resources are checked, not generic failures.
-- Previous dropdown/progress editor and slider/toggle browser regressions pass.
-  The editor replay finishes invalid drafts/history/reopen, actual Play/F5/F9,
-  inventory/dialogue/equipment/movement and authored/source preservation. It
-  exposed a fixed-corner resize assumption and a normal-Quit timeout; the helper
-  now observes the painted border before resizing, verifies width and captures
-  close-timeout screenshots. The final fresh replay passes on attempt 3; no
-  assertions were removed and no new exhausted gate remains.
-- Logs: target/a09-images-*.log. Screenshots/snapshots/results:
-  a09-images-{editor,native,browser,browser-no-physics,refusals}/ under target/.
-  Existing-control regressions use a09-images-choices-editor-final/ and
-  a09-images-controls-browser/. Contract UI_IMAGES_2D.md; checkpoint
-  evidence/A09_UI_IMAGES.md. Seven result receipts are checked in
-  target/a09-images-validation.json. Python/JS syntax, CI YAML, local Markdown
-  links/whitespace and pinned mdBook 0.4.52 build pass. Generated artifacts stay
-  outside Git. Local tests and CI wiring do not establish fresh hosted CI or release acceptance.
+- Locked full workspace: 1,183 Rust tests pass (13 new). Ten UI behavior/model/
+  drawing tests, two real runtime/script/save tests and one editor history/
+  persistence test. just check passes; final focused editor data/Clippy/build
+  passes after guarding unsupported interactive authoring preview. Strict full/
+  fonts-only WASM Clippy/build/preparation and 55 Python checks pass.
+- Tests cover bounds/IDs/roundtrip/budget/virtualized draw, disabled/held/page
+  navigation, independent wheel/clamping, row matching and outside release,
+  swipe/scrollbar capture, anchored dynamic replacement, invalid atomic typed
+  mutation/restore, legacy fields, input cancellation and parent text/hit clipping.
+  Runtime verifies 30 dynamic options, actual catalogue scripts, icon swaps,
+  inspection values, save/legacy restoration and controller Start count 1.
+- Guarded real editor replay passes draft Save/Cancel/Apply, invalid offset,
+  one Apply/Undo/exact Redo, normal save/reopen, Add/Undo and exact source
+  restoration. Clicking the disabled interactive Preview leaves authoring usable.
+  Receipt: target/a09-lists-editor-guarded/result.json. Earlier authoring-only
+  replay also passes; failed interactive attempts retain screenshots/logs.
+- Exact editor-saved project passes relocated native export at 640x480, source
+  hidden, unrelated cwd, empty developer-tool PATH. Typed pointer selection,
+  wheel without selection, clipping, keyboard pages/endpoints/held edge, swipe,
+  actual F5/F9 across fresh processes, independent position/selection, inspection
+  and Back/movement pass. Five image/row/clipping pixels match expected bytes.
+  Initial wheel harness assumed one notch = one row; X11 reports three lines.
+  Final test measures the step and asserts proportional/clamped browsing and
+  typed selected row identity, without changing the product or dropping checks.
+- Both relocated nested browser variants pass five exact pixel checks, disabled
+  rows, wheel without selection, typed pointer selection, keyboard endpoints/
+  pages/held edges, software Gamepad API and actual CDP touch swipe/cancel.
+  Actual F5/F9 across fresh runtime restores independent first-row/selection with
+  Start once; inspection/back/movement pass, with no page errors. The first
+  harness required changed localStorage bytes for unchanged paused saves. Final
+  replay observes actual successful Storage.setItem calls from F5, then asserts
+  saved data; identical valid snapshots no longer time out.
+- Thirteen native/web invalid exports refuse before output publication for the
+  intended error: visible-row/offset limits, duplicate/missing selection, >256
+  choices, quad overflow and old v29 SDK. Native CI runs six native cases without
+  SDK; browser runs all and can synthesize an old contract if historical SDK is
+  absent. Result: target/a09-lists-refusals/result.json.
+- Existing choice/image and slider/toggle browser regressions pass, retaining
+  old image pixels, popup/input isolation, preferences, source-refusal recovery,
+  actual saves and movement assertions. Seven passing receipts are verified in
+  target/a09-lists-validation.json; blocked preview attempts are excluded.
+  Python/JS syntax, CI YAML, 644 local Markdown targets/whitespace and pinned
+  mdBook 0.4.52 build pass. Builds precede serial isolated GUI/browser replays.
+- Logs and receipts: target/a09-lists-*.log and a09-lists-{editor-guarded,native,
+  browser,browser-no-physics,refusals}/ under target/. Contract UI_LISTS_2D.md;
+  evidence evidence/A09_UI_LISTS.md. Generated artifacts remain outside Git;
+  local checks and CI wiring are not fresh hosted CI or release acceptance.
 
 ## Remaining acceptance and prior limitations
 
-- Dropdown remains bounded to eight choices. Longer/scrolled lists/containers,
-  tooltips/nine-slice/drag-drop/UI animation, text entry/IME, localization/font
-  fallback/shaping/RTL/plurals/accessibility and full inventory/dialogue content
-  acceptance remain open. Image software support does not accept A09/A12/G2D.
+- Native interactive-authoring List preview/close: BLOCKED after 3 attempts this
+  session. Attempts 1/2 exercised wheel routing and attempt 3 pointer preview;
+  draft/history/preview rendering passed, then normal close timed out. All
+  screenshots/logs retained in a09-lists-editor*, including normal-close-timeout.
+  Optional canvas wheel routing was removed and List interactive Preview is
+  disabled. Do not retry without changed evidence or explicit direction. Normal
+  authoring/save/reopen and native/browser runtime input pass independently.
+- List is a specialized vertical container, not arbitrary nested scroll widgets.
+  General containers, horizontal/inertial scrolling, arbitrary row widgets,
+  searching/filtering, tooltips/nine-slice/drag-drop/UI animation, text entry/IME,
+  localization/font fallback/shaping/RTL/plurals/accessibility and full content/
+  physical hardware acceptance remain open. A09/A12/G2D are not accepted.
 - Input remains merged: all very brief modifier chords between ticks, Meta/layout
   breadth, analog capture, per-device/multiplayer routing, glyphs/vibration/
   dead-zone controls and full touch/hot-plug/physical hardware acceptance remain
@@ -122,14 +129,14 @@ A09/A12/G2D remain PARTIAL; integrated 3D stays gated.
 
 ## Next
 
-Continue with a connected A09 saved scrolling list/container workflow, reusing
-existing controls, resource banks and typed values. Include authored drafts,
-validation/budgets, clipping/focus/input, scripts, saves and native/browser exports
-in one substantial batch. Text entry/IME and localization/accessibility remain
-separate open breadth. Advance independent Phase A work when only unavailable/
-exhausted gates remain; preserve G2D and old attempt counts. A10-A12 and external
-acceptance remain in ENGINE_COMPLETION_PLAN.md; do not repeat completed image or
-choice batches merely because A09 remains partial.
+Continue a connected A09 general saved scroll-container batch, using clipped
+child widgets and focus reveal on the existing resource/input/save foundations.
+Keep drafts/history/validation, scripts and matching native/browser exports
+connected. Text entry/IME and localization/accessibility remain separate work.
+Advance independent Phase A work when only exhausted/external gates remain;
+preserve G2D and all attempt counts. Do not repeat this completed List batch or
+the exhausted List preview/close gate on the next continuation.
 
-Origin/master remained c3bf0c1 at fetch; this branch continues from 4b3f0b3.
-No rebase, force push or master merge was needed for this batch.
+Master advanced to d44e258 (PR #31), containing 9ee5c6f with an identical committed
+tree. Verified ancestry/tree equality and safely fast-forwarded the feature
+branch with working changes preserved. No rebase or force push.

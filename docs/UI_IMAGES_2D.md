@@ -1,6 +1,6 @@
 # Saved UI images
 
-Use matching **v29** editor, exporter, player and browser tools. Images extend
+Use matching **v30** editor, exporter, player and browser tools. Images extend
 [the saved UI document](UI_AUTHORING_2D.md), not a separate widget system. The
 inventory/dialogue example now displays item icons, a changing portrait and a HUD
 badge from two small PNG atlases.

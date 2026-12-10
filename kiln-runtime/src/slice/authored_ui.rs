@@ -18,6 +18,14 @@ impl SliceHost {
             self.ui_pointer_edges.push((point, down));
         }
     }
+    /// Preserve wheel position and bounded row steps until the next UI tick.
+    pub fn queue_ui_scroll(&mut self, area: [f32; 4], point: [f32; 2], rows: i32) {
+        if rows != 0 && self.ui_scroll_edges.len() < 64 {
+            let point =
+                UiViewport::new(area, self.ui.document().reference_size).logical_point(point);
+            self.ui_scroll_edges.push((point, rows.clamp(-256, 256)));
+        }
+    }
     pub fn queue_ui_key(&mut self, key: &str) {
         if self.ui_key_edges.len() < 64 {
             self.ui_key_edges.push(key.into());
@@ -28,6 +36,7 @@ impl SliceHost {
         self.ui.reset_input();
         self.ui_key_edges.clear();
         self.ui_pointer_edges.clear();
+        self.ui_scroll_edges.clear();
     }
     pub fn ui_runtime(&self) -> &UiRuntime {
         &self.ui
@@ -90,7 +99,7 @@ impl SliceHost {
                 let Value::Array(entries) = &args[1] else {
                     return Ok(Value::Bool(false));
                 };
-                if entries.len() > 8 {
+                if entries.len() > 256 {
                     return Ok(Value::Bool(false));
                 }
                 let mut options = Vec::new();
@@ -187,6 +196,7 @@ impl SliceSession {
             next_key.into_iter().collect()
         };
         input.pointer_events = std::mem::take(&mut host.ui_pointer_edges);
+        input.scroll_events = std::mem::take(&mut host.ui_scroll_edges);
         input.pointer = host.ui_pointer;
         input.pointer_down = host.ui_pointer_down;
         let size = if host.ui_size[0] > 0.0 {

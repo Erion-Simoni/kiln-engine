@@ -32,6 +32,14 @@ impl UiRuntime {
             self.pressed = None;
         }
         self.repair_dropdown();
+        if self
+            .list_capture
+            .as_ref()
+            .is_some_and(|c| !available.contains(&c.widget))
+        {
+            self.list_capture = None;
+            self.dropdown_block_input = true;
+        }
     }
     pub(super) fn navigate(&mut self, direction: &str) {
         let Some(screen) = self.document.screens.get(&self.active) else {

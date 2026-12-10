@@ -941,6 +941,18 @@ save/preferences remain version 1. See [guide](UI_IMAGES_2D.md) and
 [evidence](evidence/A09_UI_IMAGES.md). Longer/scrolled lists, text entry/IME,
 localization/accessibility and full A09/A12/G2D acceptance remain open.
 
+**Scrolling-list checkpoint 2026-12-10:** the shared saved List control supports
+up to 256 stable-ID choices with a 1–12-row virtualized viewport. Wheel, swipe and
+scrollbar browsing stay independent of typed selection; keyboard/controller
+navigation reveals enabled choices. Apply/Cancel history, bounded resource/input
+validation, anchored dynamic replacement and optional snapshot scroll/options/
+selection share existing paths. The inventory example adds a catalogue/inspection
+flow connected to images, saved game data and moving gameplay. Runtime v30;
+save/preferences remain version 1. See [guide](UI_LISTS_2D.md) and
+[evidence](evidence/A09_UI_LISTS.md). General arbitrary-child scroll containers,
+text entry/IME, localization/accessibility and full A09/A12/G2D acceptance remain
+open.
+
 ### A10 — Audio, preferences and game persistence
 
 **Status:** PARTIAL. **Depends on:** A04, A09.
@@ -1308,13 +1320,12 @@ The old instruction to restart A01 is superseded by this queue and `STATE.md`.
 Completed software substeps do not accept whole milestones; use STATE.md and
 the linked checkpoint evidence for current executed outcomes.
 
-1. **A09 next connected UI batch:** add saved scrolling inventory lists/containers
-   on the controls/choices/progress, named-image and persistent-remapping foundation.
-   Keep text entry/IME visible as separate remaining breadth. Include authored
-   data, validation, scripts, save/restart and native/browser exports together. Reuse existing UI/input foundations;
-   localization/accessibility, very-brief-chord/analog/per-device/multiplayer/
-   device breadth and physical acceptance remain open. Continue A09–A12 in
-   substantial connected batches.
+1. **A09 next connected UI batch:** general saved scroll containers with clipped
+   child widgets and focus reveal, building on the bounded List/input/resource
+   foundation. Keep authored drafts, validation/budgets, scripts, saves and
+   native/browser workflows together. Text entry/IME, localization/accessibility,
+   very-brief-chord/analog/per-device/multiplayer/physical-device acceptance remain
+   open. Continue A09–A12 in substantial connected batches.
 2. **A01/A03/A07 current-source triage (RV02/RV03):** native atlas source-identity
    and renamed-bake pixel failures now reproduce and pass locally with readiness
    checks. Fresh hosted gates and Skybridge's reported clip failure remain open;

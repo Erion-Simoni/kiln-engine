@@ -78,6 +78,9 @@ impl UiRuntime {
                 }
                 quads.push(UiQuad::rect(b.x, b.y, b.width, b.height, color));
             }
+            if w.kind == UiKind::List {
+                quads.extend(self.list_quads(w, b, row.enabled, fonts));
+            }
             if w.kind == UiKind::Slider {
                 let fraction = ((w.slider.value - w.slider.minimum)
                     / (w.slider.maximum - w.slider.minimum)) as f32;
@@ -135,7 +138,7 @@ impl UiRuntime {
                 }
                 quads.push(UiQuad::rect(b.x, b.y, b.width * fraction, b.height, color));
             }
-            if w.kind != UiKind::Panel {
+            if !matches!(w.kind, UiKind::Panel | UiKind::List) {
                 let label = if w.kind == UiKind::Dropdown {
                     w.dropdown
                         .options
@@ -241,7 +244,7 @@ impl UiRuntime {
         out
     }
 }
-fn text_quads(
+pub(super) fn text_quads(
     fonts: &UiFonts,
     w: &kiln_core::ui::UiWidget,
     text: &str,

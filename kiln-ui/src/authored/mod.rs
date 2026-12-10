@@ -3,6 +3,7 @@ mod controls;
 mod draw;
 mod dropdown;
 pub mod images;
+mod list;
 pub use controls::UiValue;
 pub use draw::{clip_quad, MAX_UI_QUADS};
 pub use images::UiImages;
@@ -35,6 +36,10 @@ pub struct UiInput {
     pub cancel: bool,
     pub home: bool,
     pub end: bool,
+    pub page_up: bool,
+    pub page_down: bool,
+    /// Bounded logical row steps, positive toward later items.
+    pub scroll_events: Vec<(Option<[f32; 2]>, i32)>,
 }
 
 impl UiInput {
@@ -53,6 +58,8 @@ impl UiInput {
                 "Escape" | "GamepadCancel" | "GamepadPause" => input.cancel = true,
                 "Home" => input.home = true,
                 "End" => input.end = true,
+                "PageUp" => input.page_up = true,
+                "PageDown" => input.page_down = true,
                 _ => {}
             }
         }
@@ -82,6 +89,7 @@ pub struct UiRuntime {
     logical_size: [f32; 2],
     dropdown: Option<dropdown::DropdownPopup>,
     dropdown_block_input: bool,
+    list_capture: Option<list::ListCapture>,
 }
 
 impl UiRuntime {
@@ -115,6 +123,8 @@ impl UiRuntime {
             cancel: true,
             home: true,
             end: true,
+            page_up: true,
+            page_down: true,
             ..Default::default()
         };
         self.pressed = None;
@@ -260,6 +270,8 @@ impl UiRuntime {
                 input.cancel,
                 input.home,
                 input.end,
+                input.page_up,
+                input.page_down,
             ]
             .into_iter()
             .any(|v| v)
@@ -290,6 +302,10 @@ impl UiRuntime {
             {
                 self.back();
             }
+            self.previous = input;
+            return Ok(events);
+        }
+        if self.list_input(&input, &edges, &mut events) {
             self.previous = input;
             return Ok(events);
         }

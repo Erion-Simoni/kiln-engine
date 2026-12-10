@@ -125,6 +125,7 @@ impl UiLayoutEditorState {
                     w.text
                         .chars()
                         .chain(w.dropdown.options.iter().flat_map(|o| o.text.chars()))
+                        .chain(w.list.choices.options.iter().flat_map(|o| o.text.chars()))
                         .filter(|c| !c.is_ascii())
                 })
             })

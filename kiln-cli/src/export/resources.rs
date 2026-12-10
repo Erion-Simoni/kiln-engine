@@ -206,6 +206,14 @@ pub fn validate(project: &Project, root: &Path) -> Result<()> {
                             .text
                             .chars()
                             .chain(widget.dropdown.options.iter().flat_map(|o| o.text.chars()))
+                            .chain(
+                                widget
+                                    .list
+                                    .choices
+                                    .options
+                                    .iter()
+                                    .flat_map(|o| o.text.chars()),
+                            )
                     })
             }));
         kiln_ui::authored::fonts::build_atlas(&fs::read(resource(root, &font.path)?)?, chars)

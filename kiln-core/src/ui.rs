@@ -74,6 +74,7 @@ pub enum UiKind {
     Dropdown,
     Progress,
     Image,
+    List,
 }
 
 impl UiKind {
@@ -81,7 +82,7 @@ impl UiKind {
     pub fn interactive(self) -> bool {
         matches!(
             self,
-            Self::Button | Self::Slider | Self::Toggle | Self::Dropdown
+            Self::Button | Self::Slider | Self::Toggle | Self::Dropdown | Self::List
         )
     }
 }
@@ -179,6 +180,9 @@ impl UiDropdown {
         if self.options.len() > 8 {
             return Err("Dropdown supports at most eight options".into());
         }
+        self.validate_choices()
+    }
+    fn validate_choices(&self) -> Result<(), String> {
         let mut ids = HashSet::new();
         for option in &self.options {
             if option.id.is_empty()
@@ -194,6 +198,70 @@ impl UiDropdown {
             return Err("Dropdown selected ID is missing".into());
         }
         Ok(())
+    }
+}
+/// A bounded vertical choice container with an independent visible window.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct UiList {
+    pub choices: UiDropdown,
+    pub visible_rows: usize,
+    pub first_visible: usize,
+}
+impl Default for UiList {
+    fn default() -> Self {
+        Self {
+            choices: UiDropdown::default(),
+            visible_rows: 4,
+            first_visible: 0,
+        }
+    }
+}
+impl UiList {
+    fn is_default(&self) -> bool {
+        self == &Self::default()
+    }
+    pub fn validate(&self) -> Result<(), String> {
+        if self.choices.options.len() > 256 || !(1..=12).contains(&self.visible_rows) {
+            return Err("List supports at most 256 choices and 1..12 visible rows".into());
+        }
+        self.choices.validate_choices()?;
+        if self.first_visible > self.maximum_first() {
+            return Err("List first visible row is out of range".into());
+        }
+        Ok(())
+    }
+    pub fn maximum_first(&self) -> usize {
+        self.choices.options.len().saturating_sub(self.visible_rows)
+    }
+    /// Reveal a selected stable ID; scrolling alone never changes the selection.
+    pub fn reveal_selection(&mut self) {
+        if let Some(index) = self
+            .choices
+            .options
+            .iter()
+            .position(|o| o.id == self.choices.selected)
+        {
+            if index < self.first_visible {
+                self.first_visible = index;
+            } else if index >= self.first_visible.saturating_add(self.visible_rows) {
+                self.first_visible = index + 1 - self.visible_rows;
+            }
+        }
+        self.first_visible = self.first_visible.min(self.maximum_first());
+    }
+    /// Budget the worst visible text window, including all disabled choices.
+    pub fn visible_text_cost(&self) -> usize {
+        self.choices
+            .options
+            .windows(
+                self.visible_rows
+                    .max(1)
+                    .min(self.choices.options.len().max(1)),
+            )
+            .map(|rows| rows.iter().map(|o| o.text.chars().count()).sum())
+            .max()
+            .unwrap_or(0)
     }
 }
 /// Decorative unsnapped numeric progress value.
@@ -327,6 +395,8 @@ pub struct UiWidget {
     #[serde(skip_serializing_if = "UiSlider::is_default")]
     pub slider: UiSlider,
     pub checked: bool,
+    #[serde(skip_serializing_if = "UiList::is_default")]
+    pub list: UiList,
     #[serde(default, skip_serializing_if = "String::is_empty")]
     pub image: String,
     #[serde(default, skip_serializing_if = "UiImageFit::is_default")]
@@ -362,6 +432,7 @@ impl Default for UiWidget {
             kind: UiKind::Button,
             slider: UiSlider::default(),
             checked: false,
+            list: UiList::default(),
             image: String::new(),
             image_fit: UiImageFit::Contain,
             dropdown: UiDropdown::default(),
@@ -443,12 +514,15 @@ impl UiDocument {
                         UiKind::Toggle | UiKind::Progress => 2,
                         UiKind::Dropdown => 3 + w.dropdown.options.len(),
                         UiKind::Image => 4,
+                        UiKind::List => 3 + w.list.visible_rows.min(12),
                         UiKind::Label => 0,
                         _ => 1,
                     }) + if w.kind == UiKind::Panel {
                         0
                     } else {
-                        let choices = if w.kind == UiKind::Dropdown {
+                        let choices = if w.kind == UiKind::List {
+                            w.list.visible_text_cost()
+                        } else if w.kind == UiKind::Dropdown {
                             let lengths: Vec<_> = w
                                 .dropdown
                                 .options
@@ -487,6 +561,9 @@ impl UiDocument {
         if !w.image.is_empty() && !self.images.contains_key(&w.image) {
             return Err(format!("Missing UI image '{}' on '{}'", w.image, w.id));
         }
+        w.list
+            .validate()
+            .map_err(|error| format!("{}: {error}", bad()))?;
         w.slider
             .validate()
             .map_err(|error| format!("{}: {error}", bad()))?;
@@ -498,7 +575,12 @@ impl UiDocument {
             .map_err(|e| format!("{}: {e}", bad()))?;
         if matches!(
             w.kind,
-            UiKind::Slider | UiKind::Toggle | UiKind::Dropdown | UiKind::Progress | UiKind::Image
+            UiKind::Slider
+                | UiKind::Toggle
+                | UiKind::Dropdown
+                | UiKind::Progress
+                | UiKind::Image
+                | UiKind::List
         ) && w.action != UiAction::Event
         {
             return Err("Value controls use events; screen actions require buttons".into());

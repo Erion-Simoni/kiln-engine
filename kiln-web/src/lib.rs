@@ -122,6 +122,7 @@ struct WebInput {
     keys: std::collections::HashSet<String>,
     key_edges: Vec<String>,
     pointer_edges: Vec<([f32; 2], bool)>,
+    scroll_edges: Vec<([f32; 2], i32)>,
     pointer_present: bool,
     mouse_x: f64,
     mouse_y: f64,
@@ -456,6 +457,7 @@ impl App {
         keys.extend(input::gamepad_keys());
         let mut key_edges = std::mem::take(&mut self.input.key_edges);
         let mut pointer_edges = std::mem::take(&mut self.input.pointer_edges);
+        let mut scroll_edges = std::mem::take(&mut self.input.scroll_edges);
         let mut transition = None;
         let mut restored = false;
         self.game_loop.tick(|dt| {
@@ -467,6 +469,9 @@ impl App {
                 host.set_pressed_keys(&keys);
                 for key in key_edges.drain(..) {
                     host.queue_ui_key(&key);
+                }
+                for (point, rows) in scroll_edges.drain(..) {
+                    host.queue_ui_scroll(viewport, point, rows);
                 }
                 for (point, down) in pointer_edges.drain(..) {
                     host.queue_ui_pointer(viewport, point, down);
@@ -541,6 +546,7 @@ impl App {
         // Do not drop quick edges when RAF ran before the next fixed tick.
         self.input.key_edges.splice(0..0, key_edges);
         self.input.pointer_edges.splice(0..0, pointer_edges);
+        self.input.scroll_edges.splice(0..0, scroll_edges);
         self.input.mouse_just_pressed = false;
         if let Some(id) = transition {
             if let Err(error) = self.transition(&id) {
