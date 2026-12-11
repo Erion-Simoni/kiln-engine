@@ -5,6 +5,8 @@ use kiln_core::ui::{UiDropdown, UiOption, UiProgress};
 #[derive(Clone, PartialEq)]
 enum ControlData {
     Dropdown(UiDropdown),
+    Scroll(kiln_core::ui::UiScroll),
+    List(kiln_core::ui::UiList),
     Progress(UiProgress),
     Image {
         resource: String,
@@ -14,6 +16,8 @@ enum ControlData {
 impl ControlData {
     fn read(w: &UiWidget) -> Option<Self> {
         match w.kind {
+            UiKind::Scroll => Some(Self::Scroll(w.scroll.clone())),
+            UiKind::List => Some(Self::List(w.list.clone())),
             UiKind::Dropdown => Some(Self::Dropdown(w.dropdown.clone())),
             UiKind::Progress => Some(Self::Progress(w.progress.clone())),
             UiKind::Image => Some(Self::Image {
@@ -25,6 +29,8 @@ impl ControlData {
     }
     fn apply(&self, w: &mut UiWidget) {
         match self {
+            Self::Scroll(data) => w.scroll = data.clone(),
+            Self::List(data) => w.list = data.clone(),
             Self::Dropdown(data) => w.dropdown = data.clone(),
             Self::Progress(data) => w.progress = data.clone(),
             Self::Image { resource, fit } => {
@@ -65,6 +71,27 @@ impl UiLayoutEditorState {
         }
         let draft = self.control_draft.as_mut().unwrap();
         let name = match &mut draft.value {
+            ControlData::Scroll(data) => {
+                ui.label("Scroll draft: content height and initial position apply together");
+                ui.horizontal_wrapped(|ui| {
+                    ui.add(
+                        egui::DragValue::new(&mut data.content_height)
+                            .prefix("Content height ")
+                            .range(0.0..=1_000_000.0),
+                    );
+                    ui.add(
+                        egui::DragValue::new(&mut data.offset)
+                            .prefix("Position ")
+                            .speed(0.01)
+                            .range(0.0..=1.0),
+                    );
+                });
+                "Scroll"
+            }
+            ControlData::List(data) => {
+                super::list_editor::draft(ui, &w.id, data);
+                "List"
+            }
             ControlData::Image { resource, fit } => {
                 ui.label("Image draft: Apply commits resource and fit together");
                 ui.horizontal(|ui| {

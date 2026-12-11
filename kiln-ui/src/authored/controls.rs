@@ -24,6 +24,8 @@ impl UiRuntime {
             UiKind::Toggle => Some(UiValue::Boolean(w.checked)),
             UiKind::Progress => Some(UiValue::Number(w.progress.value)),
             UiKind::Dropdown => Some(UiValue::Text(w.dropdown.selected.clone())),
+            UiKind::Scroll => Some(UiValue::Number(w.scroll.offset)),
+            UiKind::List => Some(UiValue::Text(w.list.choices.selected.clone())),
             UiKind::Image => Some(UiValue::Text(w.image.clone())),
             _ => None,
         }
@@ -49,6 +51,7 @@ impl UiRuntime {
         else {
             return false;
         };
+        let scroll_before = (w.kind == UiKind::Scroll).then_some(w.scroll.offset);
         match (w.kind, value) {
             (UiKind::Slider, UiValue::Number(value))
                 if value.is_finite() && (w.slider.minimum..=w.slider.maximum).contains(&value) =>
@@ -56,6 +59,17 @@ impl UiRuntime {
                 w.slider.value = w.slider.snap(value)
             }
             (UiKind::Toggle, UiValue::Boolean(value)) => w.checked = value,
+            (UiKind::Scroll, UiValue::Number(value))
+                if value.is_finite() && (0.0..=1.0).contains(&value) =>
+            {
+                w.scroll.offset = value
+            }
+            (UiKind::List, UiValue::Text(value))
+                if value.is_empty() || w.list.choices.options.iter().any(|o| o.id == value) =>
+            {
+                w.list.choices.selected = value;
+                w.list.reveal_selection();
+            }
             (UiKind::Image, UiValue::Text(value)) => w.image = value,
             (UiKind::Progress, UiValue::Number(value))
                 if value.is_finite()
@@ -70,7 +84,16 @@ impl UiRuntime {
             }
             _ => return false,
         }
-        if w.kind == UiKind::Dropdown && self.open_dropdown_widget() == Some(id) {
+        let moved_scroll = scroll_before.is_some_and(|before| before != w.scroll.offset);
+        if moved_scroll {
+            self.cancel_scrolled_child(id);
+        }
+        if self.document.screens[&self.active]
+            .widgets
+            .iter()
+            .any(|w| w.id == id && w.kind == UiKind::Dropdown)
+            && self.open_dropdown_widget() == Some(id)
+        {
             self.dismiss_dropdown();
         }
         true
@@ -128,6 +151,8 @@ impl UiRuntime {
             _ => return false,
         };
         self.change(&id, UiValue::Number(value), events);
+        self.reveal_focus();
+        self.capture_scroll_focus_input();
         true
     }
     pub(super) fn slider(&self, id: &str) -> bool {

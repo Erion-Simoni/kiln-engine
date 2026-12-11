@@ -3,6 +3,7 @@ mod choice_controls;
 mod fonts;
 mod images;
 mod inspector;
+mod list_editor;
 use egui::{Color32, Pos2, Rect, Sense, Vec2};
 pub use fonts::import_font;
 pub use images::{import_image, remove_image};
@@ -150,6 +151,10 @@ impl UiLayoutEditorState {
     }
     pub fn render(&mut self, ui: &mut egui::Ui, project: &mut Project, root: Option<&Path>) {
         self.sync(project);
+        let list_preview = list_screen(&project.ui, &self.selected_screen);
+        if list_preview {
+            self.preview_mode = false;
+        }
         ui.heading("Saved UI Screens");
         ui.label("Save Project preserves these screens. Preview tests navigation; script events run in Play.");
         let mut action = 0;
@@ -169,7 +174,13 @@ impl UiLayoutEditorState {
             {
                 action = 2;
             }
-            ui.checkbox(&mut self.preview_mode, "Preview");
+            ui.add_enabled(
+                !list_preview,
+                egui::Checkbox::new(&mut self.preview_mode, "Preview"),
+            )
+            .on_disabled_hover_text(
+                "Use Play or an exported game for interactive scrolling preview",
+            );
             if ui.button("Restart preview").clicked() {
                 self.preview_source = None;
             }
@@ -208,6 +219,8 @@ impl UiLayoutEditorState {
                     UiKind::Dropdown,
                     UiKind::Progress,
                     UiKind::Image,
+                    UiKind::List,
+                    UiKind::Scroll,
                 ] {
                     if ui.button(format!("{kind:?}")).clicked() {
                         self.selected_widget = add_widget(screen, kind);
@@ -351,6 +364,9 @@ impl UiLayoutEditorState {
             self.preview_source = Some(key);
         }
         let pointer = ui.input(|i| i.pointer.interact_pos());
+        if list_screen(doc, &self.selected_screen) {
+            self.preview_mode = false;
+        }
         if self.preview_mode {
             let mut input = ui.input(|i| {
                 let keys: Vec<_> = i.keys_down.iter().map(|k| format!("{k:?}")).collect();
@@ -571,6 +587,23 @@ pub fn add_widget(screen: &mut UiScreen, kind: UiKind) -> String {
     if matches!(kind, UiKind::Label | UiKind::Progress | UiKind::Image) {
         w.blocks_pointer = false;
     }
+    if kind == UiKind::Scroll {
+        w.layout.size = [260.0, 140.0];
+        w.text.clear();
+        w.color = [0.06, 0.08, 0.14, 1.0];
+    }
+    if kind == UiKind::List {
+        w.layout.size = [240.0, 120.0];
+        w.text.clear();
+        w.list.choices.options = (0..12)
+            .map(|i| kiln_core::ui::UiOption {
+                id: format!("item_{i}"),
+                text: format!("Item {i}"),
+                enabled: true,
+            })
+            .collect();
+        w.list.choices.selected = "item_0".into();
+    }
     if kind == UiKind::Dropdown {
         w.text = "Choose...".into();
         w.dropdown.options = vec![
@@ -627,4 +660,12 @@ pub fn delete_screen(doc: &mut UiDocument, id: &str) {
             }
         }
     }
+}
+
+fn list_screen(doc: &UiDocument, screen: &str) -> bool {
+    doc.screens.get(screen).is_some_and(|s| {
+        s.widgets
+            .iter()
+            .any(|w| matches!(w.kind, UiKind::List | UiKind::Scroll))
+    })
 }

@@ -3241,3 +3241,76 @@ their contract. The native pixel replay exposed double encoding of midtones with
 the old linear upload. sRGBA mip colors average in linear light; alpha stays
 linear. Editor egui previews already accept unmultiplied sRGBA bytes. Actual
 source-color assertions remain unchanged across native/browser hosts.
+
+## ADR-0139 — Saved bounded scrolling lists
+
+A09's next connected batch adds a List control to the existing authored UI.
+It contains up to 256 stable-ID choices and a 1–12-row viewport, drawing only
+that visible window. It is a specialized vertical list container; arbitrary
+nested scrolling containers, inertial scrolling and text entry remain separate.
+Reuse UiOption, typed text values/events, ui_set_options, normal layout/clipping,
+fonts, UI draft/history and optional game snapshots. Dropdown remains capped at
+8. List choice/viewport drafts publish atomically; no dependency is added.
+
+Selection and integer first-visible row are independent: wheel, swipe and track
+scrolling do not select or emit change events. Up/Down/Home/End/PageUp/PageDown
+skip disabled choices, reveal the selection and emit one typed change. Tab and
+Left/Right leave the control through existing navigation. Pointer/touch select
+on matching release; swipes and scrollbar drags never also activate a row or an
+underlying widget. Capture resets on focus loss/hide/disable/screen/load/options
+replacement, including nonmodal gameplay input consumption through release.
+
+The existing quad budget counts the worst visible window, not all 256 rows;
+all label lengths, IDs and font characters remain validated. Hosts normalize
+wheel deltas into bounded queued rows in the shared UI input path. Snapshot
+fields are optional dynamic options/selection/scroll, leaving authored viewport
+size static; legacy snapshots default and invalid restores remain atomic.
+Extend the existing inventory/dialogue flow, validate actual editor authoring,
+save/restart, relocated native/browser exports, and keep old assertions intact.
+Runtime contract advances to v30; save/preferences remain version 1. No release
+or A09/G2D acceptance is implied.
+
+ADR-0139 acceptance boundary: the native interactive-authoring List preview/close
+gate exhausted three attempts. List screens retain static authoring preview and
+disable the interactive Preview checkbox; users exercise input through Play or
+exported games. Other screen preview remains available. Authored drafts/history/
+save/reopen and runtime/native/browser checks proceed independently. Do not
+retry this blocked preview gate without changed evidence or user direction.
+
+## ADR-0140 — Saved vertical scroll containers and focus reveal
+
+A09 adds a Scroll kind holding ordinary child widgets, including nested Scroll,
+images, panels, controls and Lists. It reuses UiLayout, UI history, host wheel/
+pointer edges, typed script values and optional snapshots. No dependency or new
+widget system. Content height is finite within 0..1,000,000 logical pixels;
+offset is a normalized finite 0..1 value so validation is independent of dynamic
+viewport size. Effective scroll range is max(content height - viewport height,0).
+
+Layout shares transformed content coordinates and ancestor clipping for drawing
+and hits. A separate reachable focus clip includes positions scroll ancestors
+can reveal; ordinary clipping/hidden/disabled ancestry still excludes targets.
+Keyboard navigation reveals chosen children from inner to outer containers,
+while wheel browsing preserves existing focus and restored offsets. Containers
+can take focus for arrows/pages/endpoints. Wheel goes to the nearest enabled
+scroll ancestor under the top pointer owner and bubbles at nested boundaries.
+Sliders/Lists retain their own gestures. Background/button swipes arm without
+activation and cancel pending child clicks once vertical panning begins; track
+and thumb gestures consume input. Normal reset/hide/disable/screen/load cancels
+capture. Scrolling emits no synthetic child/value events.
+
+Container drafts stage content height and initial fraction together. Snapshots
+add optional normalized offsets, preserving legacy authored defaults and atomic
+invalid/kind-changed refusal. All children still count toward the existing screen
+widget/quad/font budgets; clipping does not create an unlimited content budget.
+Interactive authoring preview stays disabled on Scroll/List screens because the
+List preview/close gate is exhausted; static authoring, Play and exports proceed
+independently. Extend the current inventory example with rich child cards and
+saved game data, and validate editor history/persistence plus native/browser
+input/save/export. Runtime v31; saves/preferences remain version 1. Horizontal/
+inertial scrolling and full accessibility/hardware acceptance remain separate.
+
+ADR-0140 restore refinement: retain authored Scroll fractions separately from the
+live UI copy. Initial focus reveal may move the live viewport, but a legacy save
+without offset fields must still restore the authored fraction. Reset candidate
+Scroll defaults before applying optional saved overrides; the baseline map is
+not serialized and follows document ownership.

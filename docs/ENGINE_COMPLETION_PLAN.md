@@ -941,6 +941,34 @@ save/preferences remain version 1. See [guide](UI_IMAGES_2D.md) and
 [evidence](evidence/A09_UI_IMAGES.md). Longer/scrolled lists, text entry/IME,
 localization/accessibility and full A09/A12/G2D acceptance remain open.
 
+**Scrolling-list checkpoint 2026-12-10:** the shared saved List control supports
+up to 256 stable-ID choices with a 1–12-row virtualized viewport. Wheel, swipe and
+scrollbar browsing stay independent of typed selection; keyboard/controller
+navigation reveals enabled choices. Apply/Cancel history, bounded resource/input
+validation, anchored dynamic replacement and optional snapshot scroll/options/
+selection share existing paths. The inventory example adds a catalogue/inspection
+flow connected to images, saved game data and moving gameplay. Runtime v30;
+save/preferences remain version 1. See [guide](UI_LISTS_2D.md) and
+[evidence](evidence/A09_UI_LISTS.md). General arbitrary-child scroll containers,
+text entry/IME, localization/accessibility and full A09/A12/G2D acceptance remain
+open.
+
+**Child-container checkpoint 2026-12-10:** saved vertical Scroll contains ordinary
+child widgets and nested viewports, with shared transformed geometry, image/text
+clipping and pointer ownership. Reachable focus navigation reveals children from
+inner to outer containers; wheel browsing and restored focus remain independent.
+Button swipes cancel activation, nested wheel events bubble at boundaries and
+child Slider/List gestures stay local. Normalized positions use existing numeric
+script values and optional version-1 snapshot fields; authored baselines survive
+startup focus reveal for legacy restores. Editor content/position drafts retain
+Apply/Cancel/history and save/reopen. The inventory adds rich image/label/button
+cards connected to inspection data and movement. Runtime v31; no dependency or
+save/preferences version change. See [guide](UI_SCROLL_CONTAINERS_2D.md) and
+[evidence](evidence/A09_UI_SCROLL_CONTAINERS.md). Interactive authoring preview
+for List/Scroll remains guarded; its prior three-attempt gate is not retried.
+Horizontal/inertial scrolling, text entry/IME, localization/accessibility and
+full A09/A12/G2D acceptance remain open.
+
 ### A10 — Audio, preferences and game persistence
 
 **Status:** PARTIAL. **Depends on:** A04, A09.
@@ -1308,13 +1336,13 @@ The old instruction to restart A01 is superseded by this queue and `STATE.md`.
 Completed software substeps do not accept whole milestones; use STATE.md and
 the linked checkpoint evidence for current executed outcomes.
 
-1. **A09 next connected UI batch:** add saved scrolling inventory lists/containers
-   on the controls/choices/progress, named-image and persistent-remapping foundation.
-   Keep text entry/IME visible as separate remaining breadth. Include authored
-   data, validation, scripts, save/restart and native/browser exports together. Reuse existing UI/input foundations;
-   localization/accessibility, very-brief-chord/analog/per-device/multiplayer/
-   device breadth and physical acceptance remain open. Continue A09–A12 in
-   substantial connected batches.
+1. **A09 next connected UI batch:** saved text entry and composition, with typed
+   script values/events, selection/editing/focus behavior, bounded text/resource
+   validation, drafts/history, saves and native/browser parity. Preserve input
+   capture and existing controls/scrolling. Localization/shaping/RTL/accessibility,
+   very-brief-chord/analog/per-device/multiplayer/physical-device acceptance remain
+   open. Continue A09–A12 in substantial connected batches, keeping the exhausted
+   interactive-authoring List/Scroll preview gate skipped.
 2. **A01/A03/A07 current-source triage (RV02/RV03):** native atlas source-identity
    and renamed-bake pixel failures now reproduce and pass locally with readiness
    checks. Fresh hosted gates and Skybridge's reported clip failure remain open;

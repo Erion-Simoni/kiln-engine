@@ -29,6 +29,14 @@ pub struct WidgetSnapshot {
     pub dropdown_options: Option<Vec<kiln_core::ui::UiOption>>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub dropdown_selected: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list_options: Option<Vec<kiln_core::ui::UiOption>>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list_selected: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub list_first_visible: Option<usize>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub scroll_offset: Option<f64>,
 }
 
 impl UiRuntime {
@@ -49,6 +57,14 @@ impl UiRuntime {
                             .widgets
                             .iter()
                             .map(|w| WidgetSnapshot {
+                                list_options: (w.kind == super::UiKind::List)
+                                    .then(|| w.list.choices.options.clone()),
+                                list_selected: (w.kind == super::UiKind::List)
+                                    .then(|| w.list.choices.selected.clone()),
+                                list_first_visible: (w.kind == super::UiKind::List)
+                                    .then_some(w.list.first_visible),
+                                scroll_offset: (w.kind == super::UiKind::Scroll)
+                                    .then_some(w.scroll.offset),
                                 id: w.id.clone(),
                                 text: w.text.clone(),
                                 visible: w.visible,
@@ -74,6 +90,18 @@ impl UiRuntime {
     /// Validate all overrides before installing them. Held input never survives load.
     pub fn restore_snapshot(&mut self, saved: &UiSnapshot) -> Result<(), String> {
         let mut candidate = self.clone();
+        for (screen_id, screen) in &mut candidate.document.screens {
+            for widget in &mut screen.widgets {
+                if widget.kind == super::UiKind::Scroll {
+                    if let Some(value) = candidate
+                        .authored_scroll
+                        .get(&(screen_id.clone(), widget.id.clone()))
+                    {
+                        widget.scroll.offset = *value;
+                    }
+                }
+            }
+        }
         if saved.stack.len() > 32 || saved.widgets.len() > candidate.document.screens.len() {
             return Err("Saved UI exceeds navigation/screen limits".into());
         }
@@ -117,6 +145,29 @@ impl UiRuntime {
                         return Err("Saved slider kind changed".into());
                     }
                     widget.slider.value = value;
+                }
+                if saved.list_options.is_some()
+                    || saved.list_selected.is_some()
+                    || saved.list_first_visible.is_some()
+                {
+                    if widget.kind != super::UiKind::List {
+                        return Err("Saved list kind changed".into());
+                    }
+                    if let Some(value) = &saved.list_options {
+                        widget.list.choices.options = value.clone();
+                    }
+                    if let Some(value) = &saved.list_selected {
+                        widget.list.choices.selected = value.clone();
+                    }
+                    if let Some(value) = saved.list_first_visible {
+                        widget.list.first_visible = value;
+                    }
+                }
+                if let Some(value) = saved.scroll_offset {
+                    if widget.kind != super::UiKind::Scroll {
+                        return Err("Saved Scroll kind changed".into());
+                    }
+                    widget.scroll.offset = value;
                 }
                 if let Some(image) = &saved.image {
                     if widget.kind != super::UiKind::Image {

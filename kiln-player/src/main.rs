@@ -594,7 +594,7 @@ impl PlayerApp {
         }
     }
 
-    fn queue_ui_pointer(&mut self, down: bool) {
+    fn ui_viewport(&self) -> [f32; 4] {
         let area = self
             .gpu
             .as_ref()
@@ -603,7 +603,10 @@ impl PlayerApp {
                 [0, 0, size.width, size.height]
             })
             .unwrap_or([0, 0, self.window_width, self.window_height]);
-        let viewport = self.camera.fit_viewport(area).map(|v| v as f32);
+        self.camera.fit_viewport(area).map(|v| v as f32)
+    }
+    fn queue_ui_pointer(&mut self, down: bool) {
+        let viewport = self.ui_viewport();
         if let Some(slice) = &mut self.slice {
             slice.host_mut().queue_ui_pointer(
                 viewport,
@@ -1478,7 +1481,14 @@ impl winit::application::ApplicationHandler for PlayerApp {
                     self.mouse_x = touch.location.x;
                     self.mouse_y = touch.location.y;
                 }
-                winit::event::TouchPhase::Ended | winit::event::TouchPhase::Cancelled => {
+                winit::event::TouchPhase::Cancelled => {
+                    self.mouse_pressed = false;
+                    self.mouse_present = false;
+                    if let Some(slice) = self.slice.as_mut() {
+                        slice.host_mut().reset_ui_input();
+                    }
+                }
+                winit::event::TouchPhase::Ended => {
                     self.mouse_x = touch.location.x;
                     self.mouse_y = touch.location.y;
                     self.mouse_pressed = false;
@@ -1486,6 +1496,22 @@ impl winit::application::ApplicationHandler for PlayerApp {
                     self.mouse_present = false;
                 }
             },
+            winit::event::WindowEvent::MouseWheel { delta, .. } => {
+                let rows = match delta {
+                    winit::event::MouseScrollDelta::LineDelta(_, y) => -y,
+                    winit::event::MouseScrollDelta::PixelDelta(p) => -p.y as f32 / 40.0,
+                };
+                if rows.is_finite() && rows != 0.0 && self.mouse_present {
+                    let area = self.ui_viewport();
+                    if let Some(slice) = self.slice.as_mut() {
+                        slice.host_mut().queue_ui_scroll(
+                            area,
+                            [self.mouse_x as f32, self.mouse_y as f32],
+                            (rows.abs().ceil().min(256.0) * rows.signum()) as i32,
+                        );
+                    }
+                }
+            }
             winit::event::WindowEvent::MouseInput {
                 state,
                 button: winit::event::MouseButton::Left,

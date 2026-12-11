@@ -8,15 +8,10 @@ impl UiRuntime {
         let rows = self.resolved();
         let available: Vec<_> = rows
             .iter()
-            .filter(|r| {
-                r.visible
-                    && r.enabled
-                    && r.clip.width > 0.0
-                    && r.clip.height > 0.0
-                    && screen.widgets[r.index].kind.interactive()
-            })
+            .filter(|r| r.navigable && r.enabled && screen.widgets[r.index].kind.interactive())
             .map(|r| screen.widgets[r.index].id.clone())
             .collect();
+        let before = self.focus.clone();
         if !self.focus.as_ref().is_some_and(|id| available.contains(id)) {
             self.focus = available
                 .iter()
@@ -31,21 +26,37 @@ impl UiRuntime {
         {
             self.pressed = None;
         }
+        if before != self.focus {
+            self.reveal_focus();
+        }
+        self.repair_scroll_capture();
         self.repair_dropdown();
+        if self
+            .list_capture
+            .as_ref()
+            .is_some_and(|c| !available.contains(&c.widget))
+        {
+            self.list_capture = None;
+            self.dropdown_block_input = true;
+        }
     }
     pub(super) fn navigate(&mut self, direction: &str) {
         let Some(screen) = self.document.screens.get(&self.active) else {
             return;
         };
         let rows = self.resolved();
+        let ancestors = self
+            .focus
+            .as_deref()
+            .map(|id| self.scroll_ancestors(id))
+            .unwrap_or_default();
         let buttons: Vec<_> = rows
             .iter()
+            .filter(|r| r.navigable && r.enabled && screen.widgets[r.index].kind.interactive())
             .filter(|r| {
-                r.visible
-                    && r.enabled
-                    && r.clip.width > 0.0
-                    && r.clip.height > 0.0
-                    && screen.widgets[r.index].kind.interactive()
+                ["next", "previous"].contains(&direction)
+                    || Some(screen.widgets[r.index].id.as_str()) == self.focus.as_deref()
+                    || !ancestors.contains(&screen.widgets[r.index].id)
             })
             .collect();
         let Some(current) = buttons
@@ -63,6 +74,11 @@ impl UiRuntime {
                 .any(|r| screen.widgets[r.index].id == *target)
             {
                 self.focus = Some(target.clone());
+                self.reveal_focus();
+                if !ancestors.is_empty() {
+                    self.dropdown_block_input = true;
+                }
+                self.capture_scroll_focus_input();
                 return;
             }
         }
@@ -92,13 +108,23 @@ impl UiRuntime {
                         "left" => (-dx, dy),
                         _ => (dx, dy),
                     };
-                    (along > 0.01).then_some((index, along + across.abs() * 3.0))
+                    let outside = ancestors.first().is_some_and(|parent| {
+                        !self
+                            .scroll_ancestors(&screen.widgets[row.index].id)
+                            .contains(parent)
+                    });
+                    (along > 0.01).then_some((index, outside, along + across.abs() * 3.0))
                 })
-                .min_by(|a, b| a.1.total_cmp(&b.1))
-                .map(|(index, _)| index)
+                .min_by(|a, b| a.1.cmp(&b.1).then_with(|| a.2.total_cmp(&b.2)))
+                .map(|(index, _, _)| index)
         };
         if let Some(index) = target {
             self.focus = Some(screen.widgets[buttons[index].index].id.clone());
+            self.reveal_focus();
+            if !ancestors.is_empty() {
+                self.dropdown_block_input = true;
+            }
+            self.capture_scroll_focus_input();
         }
     }
 }

@@ -606,3 +606,25 @@ process-memory or total-GPU-memory claim. Image fallback counts four quads plus
 optional caption text against the existing 16,384-quad budget. No new frame-time,
 reference hardware or release performance claim follows from the small fixtures.
 See [saved images](UI_IMAGES_2D.md).
+
+## A09 list bounds — 2026-12-10
+
+Saved List supports 256 choices and 1–12 visible rows. IDs/labels retain existing
+128-byte/256-character bounds. Startup validation budgets the worst consecutive
+visible label window plus row backgrounds and two scrollbar quads, within the
+existing 16,384-quad screen limit. All choices still count toward font baking;
+virtualized drawing is not virtualized glyph storage. Native/browser wheel queues
+retain at most 64 events, each clamped to +/-256 row steps. Long labels or multiple
+lists can still exceed screen/font budgets and refuse publication. No hardware
+frame-time acceptance follows from the twenty-choice teaching example.
+
+## A09 child scroll bounds — 2026-12-10
+
+Scroll content height stays within 0..1,000,000 logical pixels; normalized offset
+is finite within 0..1. Each container budgets a background and two scrollbar
+quads. Every child still counts toward the existing 1024-widget/screen, depth-32,
+font and 16,384-quad limits even when clipped off screen. General child content is
+not an unlimited virtualized row store. Existing wheel queue bounds remain 64
+events and +/-256 steps/event, with 40 logical pixels/step. Authored fraction
+baselines are per-document runtime metadata for legacy restoration. No hardware
+frame-time or total process-memory acceptance follows from this small fixture.

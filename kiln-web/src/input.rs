@@ -87,6 +87,8 @@ pub(super) fn install(app: &SharedApp, window: &web_sys::Window) {
             "Tab",
             "Home",
             "End",
+            "PageUp",
+            "PageDown",
             "Space",
             "F5",
             "F9",
@@ -153,6 +155,26 @@ pub(super) fn install(app: &SharedApp, window: &web_sys::Window) {
         }
     });
     let shared = app.clone();
+    listen(window, "wheel", move |event: web_sys::WheelEvent| {
+        if event
+            .target()
+            .is_none_or(|target| !target.is_instance_of::<web_sys::HtmlCanvasElement>())
+        {
+            return;
+        }
+        event.prevent_default();
+        if let Some(app) = shared.borrow_mut().as_mut() {
+            app.pointer(event.client_x() as f64, event.client_y() as f64, None);
+            let rows = event.delta_y() / if event.delta_mode() == 0 { 40.0 } else { 1.0 };
+            if rows.is_finite() && rows != 0.0 && app.input.scroll_edges.len() < 64 {
+                app.input.scroll_edges.push((
+                    [app.input.mouse_x as f32, app.input.mouse_y as f32],
+                    (rows.abs().ceil().min(256.0) * rows.signum()) as i32,
+                ));
+            }
+        }
+    });
+    let shared = app.clone();
     listen(window, "touchstart", move |event: web_sys::TouchEvent| {
         if let (Some(app), Some(touch)) = (shared.borrow_mut().as_mut(), event.touches().item(0)) {
             if event
@@ -191,7 +213,13 @@ pub(super) fn install(app: &SharedApp, window: &web_sys::Window) {
                     return;
                 }
                 event.prevent_default();
-                if let Some(touch) = event.changed_touches().item(0) {
+                if name == "touchcancel" {
+                    app.input.pointer_edges.clear();
+                    app.input.mouse_pressed = false;
+                    if let Some(slice) = app.slice.as_mut() {
+                        slice.host_mut().reset_ui_input();
+                    }
+                } else if let Some(touch) = event.changed_touches().item(0) {
                     app.pointer(
                         touch.client_x() as f64,
                         touch.client_y() as f64,

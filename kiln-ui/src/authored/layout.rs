@@ -1,5 +1,5 @@
 use crate::Rect;
-use kiln_core::ui::{UiScreen, UiWidget};
+use kiln_core::ui::{UiKind, UiScreen, UiWidget};
 
 /// The exact transform shared by authored UI rendering and hit testing.
 #[derive(Debug, Clone, Copy)]
@@ -40,6 +40,10 @@ pub struct ResolvedWidget {
     pub clip: Rect,
     pub visible: bool,
     pub enabled: bool,
+    /// Reachable through scroll reveal, while respecting ordinary clipping.
+    pub navigable: bool,
+    /// Potential visible area after scroll ancestors reveal this widget.
+    pub focus_clip: Rect,
 }
 
 pub fn intersect(a: Rect, b: Rect) -> Rect {
@@ -65,18 +69,20 @@ pub fn widget_bounds(widget: &UiWidget, parent: Rect) -> Rect {
     )
 }
 
-/// The document is validated before resolving; the depth bound is retained defensively.
+#[derive(Clone, Copy)]
+struct Space {
+    bounds: Rect,
+    clip: Rect,
+    focus_clip: Rect,
+    visible: bool,
+    enabled: bool,
+    navigable: bool,
+    depth: usize,
+}
+/// The document is validated before resolving; depth remains bounded defensively.
 pub fn resolve(screen: &UiScreen, size: [f32; 2]) -> Vec<ResolvedWidget> {
-    fn children(
-        screen: &UiScreen,
-        parent_id: &str,
-        parent: Rect,
-        clip: Rect,
-        flags: [bool; 2],
-        depth: usize,
-        out: &mut Vec<ResolvedWidget>,
-    ) {
-        if depth > 32 {
+    fn children(screen: &UiScreen, parent_id: &str, space: Space, out: &mut Vec<ResolvedWidget>) {
+        if space.depth > 32 {
             return;
         }
         for (index, w) in screen
@@ -85,30 +91,75 @@ pub fn resolve(screen: &UiScreen, size: [f32; 2]) -> Vec<ResolvedWidget> {
             .enumerate()
             .filter(|(_, w)| w.parent == parent_id)
         {
-            let bounds = widget_bounds(w, parent);
-            let clip = intersect(clip, bounds);
-            let visible = flags[0] && w.visible && clip.width > 0.0 && clip.height > 0.0;
-            let enabled = flags[1] && w.enabled;
+            let bounds = widget_bounds(w, space.bounds);
+            let clip = intersect(space.clip, bounds);
+            let focus_clip = intersect(space.focus_clip, bounds);
+            let inherited_visible = space.visible && w.visible;
+            let visible = inherited_visible && clip.width > 0.0 && clip.height > 0.0;
+            let enabled = space.enabled && w.enabled;
+            let navigable = inherited_visible
+                && space.navigable
+                && focus_clip.width > 0.0
+                && focus_clip.height > 0.0;
             out.push(ResolvedWidget {
                 index,
                 bounds,
                 clip,
                 visible,
                 enabled,
+                navigable,
+                focus_clip,
             });
-            children(
-                screen,
-                &w.id,
+            let mut next = Space {
                 bounds,
                 clip,
-                [visible, enabled],
-                depth + 1,
-                out,
-            );
+                focus_clip,
+                visible: inherited_visible,
+                enabled,
+                navigable,
+                depth: space.depth + 1,
+            };
+            if w.kind == UiKind::Scroll {
+                let width = (bounds.width - 12.0).max(0.0);
+                let maximum = w.scroll.maximum(bounds.height);
+                let offset = w.scroll.pixels(bounds.height);
+                next.bounds = Rect::new(
+                    bounds.x,
+                    bounds.y - offset,
+                    width,
+                    w.scroll.content_height.max(bounds.height),
+                );
+                next.clip = intersect(clip, Rect::new(bounds.x, bounds.y, width, bounds.height));
+                next.focus_clip = intersect(
+                    next.bounds,
+                    Rect::new(
+                        focus_clip.x,
+                        focus_clip.y - offset,
+                        focus_clip
+                            .width
+                            .min((bounds.x + width - focus_clip.x).max(0.0)),
+                        focus_clip.height + maximum,
+                    ),
+                );
+            }
+            children(screen, &w.id, next, out);
         }
     }
     let bounds = Rect::new(0.0, 0.0, size[0], size[1]);
     let mut out = Vec::new();
-    children(screen, "", bounds, bounds, [true, true], 0, &mut out);
+    children(
+        screen,
+        "",
+        Space {
+            bounds,
+            clip: bounds,
+            focus_clip: bounds,
+            visible: true,
+            enabled: true,
+            navigable: true,
+            depth: 0,
+        },
+        &mut out,
+    );
     out
 }

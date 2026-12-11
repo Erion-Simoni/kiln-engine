@@ -329,6 +329,31 @@ impl EditorApp {
             .egui_winit
             .egui_ctx()
             .input(|input| play_input_edges(input, pixels_per_point, text_input));
+        let scroll_edges: Vec<_> = self.egui_winit.egui_ctx().input(|i| {
+            let point = i
+                .pointer
+                .hover_pos()
+                .map(|p| [p.x * pixels_per_point, p.y * pixels_per_point]);
+            i.events
+                .iter()
+                .filter_map(|event| {
+                    if let egui::Event::MouseWheel { delta, unit, .. } = event {
+                        let rows = -delta.y
+                            / if *unit == egui::MouseWheelUnit::Point {
+                                40.0
+                            } else {
+                                1.0
+                            };
+                        if rows.is_finite() && rows != 0.0 {
+                            return point.map(|p| {
+                                (p, (rows.abs().ceil().min(256.0) * rows.signum()) as i32)
+                            });
+                        }
+                    }
+                    None
+                })
+                .collect()
+        });
         let EditorApp {
             world,
             play,
@@ -348,6 +373,9 @@ impl EditorApp {
                 play.slice.host_mut().queue_ui_key(&key);
             }
             if let Some(area) = ui_area {
+                for (point, rows) in scroll_edges {
+                    play.slice.host_mut().queue_ui_scroll(area, point, rows);
+                }
                 for (point, down) in pointer_edges {
                     play.slice.host_mut().queue_ui_pointer(area, point, down);
                 }

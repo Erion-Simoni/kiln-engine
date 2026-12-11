@@ -18,6 +18,8 @@ impl UiRuntime {
             self.dropdown_block_input = true;
         }
         self.pressed = None;
+        self.list_capture = None;
+        self.scroll_capture = None;
     }
     /// Atomically replace active-screen options; keep valid selection or clear it.
     pub fn set_options(&mut self, id: &str, options: Vec<UiOption>) -> bool {
@@ -25,20 +27,41 @@ impl UiRuntime {
         let Some(w) = candidate.screens.get_mut(&self.active).and_then(|s| {
             s.widgets
                 .iter_mut()
-                .find(|w| w.id == id && w.kind == UiKind::Dropdown)
+                .find(|w| w.id == id && matches!(w.kind, UiKind::Dropdown | UiKind::List))
         }) else {
             return false;
         };
-        let selected = if options.iter().any(|o| o.id == w.dropdown.selected) {
-            w.dropdown.selected.clone()
+        if w.kind == UiKind::List {
+            let anchor = w
+                .list
+                .choices
+                .options
+                .get(w.list.first_visible)
+                .map(|o| o.id.clone());
+            if !options.iter().any(|o| o.id == w.list.choices.selected) {
+                w.list.choices.selected.clear();
+            }
+            w.list.first_visible = anchor
+                .and_then(|id| options.iter().position(|o| o.id == id))
+                .unwrap_or(w.list.first_visible)
+                .min(options.len().saturating_sub(w.list.visible_rows));
+            w.list.choices.options = options;
         } else {
-            String::new()
-        };
-        w.dropdown = UiDropdown { options, selected };
+            let selected = if options.iter().any(|o| o.id == w.dropdown.selected) {
+                w.dropdown.selected.clone()
+            } else {
+                String::new()
+            };
+            w.dropdown = UiDropdown { options, selected };
+        }
         if candidate.validate().is_err() {
             return false;
         }
         self.document = candidate;
+        if self.list_capture.as_ref().is_some_and(|c| c.widget == id) {
+            self.list_capture = None;
+            self.dropdown_block_input = true;
+        }
         if self.open_dropdown_widget() == Some(id) {
             self.dismiss_dropdown();
         }
@@ -96,6 +119,8 @@ impl UiRuntime {
         if let Some(value) = value {
             self.change(&id, UiValue::Text(value), events);
         }
+        self.reveal_focus();
+        self.capture_scroll_focus_input();
         true
     }
     /// Popup rows stay within the logical viewport, independent of ancestor clipping.
